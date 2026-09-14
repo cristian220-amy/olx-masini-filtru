@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.4.1)
+   OLX Mașini - Filtru sub preț piață  (v1.4.2)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -747,31 +747,45 @@
       </div>
       <div id="olxmf-body" class="${settings.collapsed ? "olxmf-collapsed" : ""}">
         <div class="olxmf-row">
-          <label>Prag chilipir: <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span> sub prețul corect</label>
-          <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
-        </div>
-        <div class="olxmf-row">
-          <label>Curs € → lei</label>
-          <input type="number" id="olxmf-rate" min="1" max="10" step="0.1" value="${settings.euroRate}">
-        </div>
-        <div class="olxmf-row">
-          <label>Pagini extra pt. estimare: <span class="olxmf-val" id="olxmf-epval">${settings.extraPages}</span> <small>(mai multe = estimare mai stabilă, dar mai lent)</small></label>
-          <input type="range" id="olxmf-extrapages" min="0" max="8" step="1" value="${settings.extraPages}">
-        </div>
-        <div class="olxmf-row">
-          <label>Mod</label>
-          <div class="olxmf-modes">
-            <button data-mode="highlight" class="${settings.mode === "highlight" ? "olxmf-active" : ""}">Evidențiază</button>
-            <button data-mode="filter" class="${settings.mode === "filter" ? "olxmf-active" : ""}">Doar chilipiruri</button>
+          <div class="olxmf-row-top">
+            <label>Prag chilipir</label>
+            <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span>
           </div>
+          <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
+          <div class="olxmf-hint">sub prețul corect estimat</div>
         </div>
-        <div class="olxmf-row olxmf-checks">
-          <label><input type="checkbox" id="olxmf-hidejunk" ${settings.hideJunk ? "checked" : ""}> 🗑 Ascunde anunțuri gunoi <small>(fără preț, schimb, avariate)</small></label>
-          <label class="olxmf-sub"><input type="checkbox" id="olxmf-hidedealers" ${settings.hideDealers ? "checked" : ""}> Ascunde și dealerii</label>
-          <label><input type="checkbox" id="olxmf-sellerbadge" ${settings.sellerBadge ? "checked" : ""}> 🏷 Etichetă dealer / privat</label>
-          <label><input type="checkbox" id="olxmf-notify" ${settings.notify ? "checked" : ""}> 🔔 Notifică la chilipiruri noi</label>
+
+        <div class="olxmf-modes">
+          <button data-mode="highlight" class="${settings.mode === "highlight" ? "olxmf-active" : ""}">Evidențiază</button>
+          <button data-mode="filter" class="${settings.mode === "filter" ? "olxmf-active" : ""}">Doar chilipiruri</button>
         </div>
+
+        <details id="olxmf-advanced">
+          <summary>⚙ Setări avansate</summary>
+          <div class="olxmf-adv-body">
+            <div class="olxmf-row">
+              <div class="olxmf-row-top"><label>Curs € → lei</label></div>
+              <input type="number" id="olxmf-rate" min="1" max="10" step="0.1" value="${settings.euroRate}">
+            </div>
+            <div class="olxmf-row">
+              <div class="olxmf-row-top">
+                <label>Pagini extra estimare</label>
+                <span class="olxmf-val" id="olxmf-epval">${settings.extraPages}</span>
+              </div>
+              <input type="range" id="olxmf-extrapages" min="0" max="8" step="1" value="${settings.extraPages}">
+              <div class="olxmf-hint">eșantion mai mare = estimare mai stabilă, dar mai lent</div>
+            </div>
+            <div class="olxmf-toggles">
+              <label class="olxmf-toggle-row"><input type="checkbox" id="olxmf-hidejunk" ${settings.hideJunk ? "checked" : ""}> <span>🗑 Ascunde anunțuri gunoi</span></label>
+              <label class="olxmf-toggle-row olxmf-sub"><input type="checkbox" id="olxmf-hidedealers" ${settings.hideDealers ? "checked" : ""}> <span>Ascunde și dealerii</span></label>
+              <label class="olxmf-toggle-row"><input type="checkbox" id="olxmf-sellerbadge" ${settings.sellerBadge ? "checked" : ""}> <span>🏷 Etichetă dealer / privat</span></label>
+              <label class="olxmf-toggle-row"><input type="checkbox" id="olxmf-notify" ${settings.notify ? "checked" : ""}> <span>🔔 Notifică la chilipiruri noi</span></label>
+            </div>
+          </div>
+        </details>
+
         <div id="olxmf-stats"></div>
+
         <div id="olxmf-favs">
           <div id="olxmf-favs-head">
             <b>⭐ Favorite (<span id="olxmf-favcount">0</span>)</b>
@@ -779,9 +793,12 @@
           </div>
           <div id="olxmf-favs-list"></div>
         </div>
-        <button id="olxmf-sort">⬆ Sortează după chilipir</button>
-        <button id="olxmf-open">🔗 Deschide chilipirurile în tab-uri</button>
-        <button id="olxmf-rescan">↻ Rescanează</button>
+
+        <div class="olxmf-actions">
+          <button id="olxmf-sort" class="olxmf-btn olxmf-btn-primary">⬆ Sortează după chilipir</button>
+          <button id="olxmf-open" class="olxmf-btn olxmf-btn-secondary">🔗 Deschide chilipirurile în tab-uri</button>
+          <button id="olxmf-rescan" class="olxmf-btn olxmf-btn-ghost">↻ Rescanează</button>
+        </div>
       </div>
     `;
     document.body.appendChild(panel);
@@ -871,20 +888,22 @@
       return;
     }
     const sampleLine = s.extraPagesUsed
-      ? `Estimare bazată pe <b>${s.poolSize}</b> anunțuri (pagina curentă + ${s.extraPagesUsed} pagini)<br>`
+      ? `Estimare pe <b>${s.poolSize}</b> anunțuri (pagina curentă + ${s.extraPagesUsed} pagini)`
       : s.extraPagesLoading
-      ? `Estimare bazată pe <b>${s.poolSize}</b> anunțuri <span class="olxmf-loading">(se extinde eșantionul…)</span><br>`
+      ? `Estimare pe <b>${s.poolSize}</b> anunțuri <span class="olxmf-loading">(se extinde eșantionul…)</span>`
       : "";
 
     box.innerHTML = `
-      Anunțuri analizate: <b>${s.total}</b><br>
-      ${sampleLine}
-      Preț median: <span class="olxmf-big">${fromLei(s.med)}</span><br>
-      Cu an+km detectat: <b>${s.withData}</b><br>
-      Chilipiruri: <span id="olxmf-deals">${s.deals}</span>${
+      <div class="olxmf-stat-grid">
+        <div class="olxmf-stat"><span class="olxmf-stat-num">${s.total}</span><span class="olxmf-stat-label">anunțuri</span></div>
+        <div class="olxmf-stat"><span class="olxmf-stat-num olxmf-stat-accent" id="olxmf-deals">${s.deals}</span><span class="olxmf-stat-label">chilipiruri</span></div>
+        <div class="olxmf-stat"><span class="olxmf-stat-num">${fromLei(s.med)}</span><span class="olxmf-stat-label">preț median</span></div>
+      </div>
+      ${sampleLine ? `<div class="olxmf-note">${sampleLine}</div>` : ""}
+      <div class="olxmf-note">Cu an+km detectat: <b>${s.withData}</b>${
         s.suspects ? ` &nbsp;·&nbsp; ⚠️ <b>${s.suspects}</b> suspecte` : ""
-      }
-      ${s.hidden ? `<br>Ascunse (gunoi/dealeri): <b>${s.hidden}</b>` : ""}
+      }</div>
+      ${s.hidden ? `<div class="olxmf-note">Ascunse (gunoi/dealeri): <b>${s.hidden}</b></div>` : ""}
     ` + histogramHTML(s.prices);
   }
 
