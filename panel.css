@@ -88,18 +88,21 @@
 #olxmf-stats .olxmf-big { font-size: 16px; font-weight: 800; color: #0b396e; }
 #olxmf-deals { color: #0a8c7f; font-weight: 800; }
 
+#olxmf-sort,
 #olxmf-rescan {
   width: 100%;
   margin-top: 10px;
   padding: 9px;
   border: none;
   border-radius: 9px;
-  background: #0a8c7f;
   color: #fff;
   font-weight: 700;
   cursor: pointer;
   font-size: 13px;
 }
+#olxmf-sort { background: #0b396e; }
+#olxmf-sort:hover { background: #082548; }
+#olxmf-rescan { background: #0a8c7f; margin-top: 8px; }
 #olxmf-rescan:hover { background: #0a6f65; }
 
 /* ===== Marcarea cardurilor ===== */

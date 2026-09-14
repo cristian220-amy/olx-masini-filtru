@@ -6,15 +6,17 @@ Extensie de browser (Chrome / Opera) care evidențiază și filtrează anunțuri
 
 Pe o pagină de căutare OLX cu mașini, extensia:
 
-- citește prețurile tuturor anunțurilor de pe pagină;
-- calculează prețul **median** (prețul „de piață");
-- marchează cu verde anunțurile mai ieftine cu cel puțin **X%** față de median — chilipirurile.
+- extrage din fiecare anunț **prețul**, **anul** și **kilometrii**;
+- calculează un **preț corect** pentru fiecare mașină, comparând-o doar cu mașini de **an similar (±1)** și **km similari (±40%)** — nu media brută;
+- marchează cu verde anunțurile mai ieftine cu cel puțin **X%** față de prețul corect și îți arată **cât economisești**;
+- poate **sorta** anunțurile după cel mai bun chilipir.
 
 Un panou în dreapta sus îți permite să reglezi:
 
 - **Pragul** — cât de ieftin să fie un anunț ca să conteze (5%–40%);
 - **Cursul € → lei** — pentru anunțurile listate în euro;
-- **Modul** — *Evidențiază* (colorează ofertele) sau *Doar chilipiruri* (ascunde restul).
+- **Modul** — *Evidențiază* (colorează ofertele) sau *Doar chilipiruri* (ascunde restul);
+- **Sortează după chilipir** — mută cele mai bune oferte în capul listei.
 
 ## ⚠️ Important
 

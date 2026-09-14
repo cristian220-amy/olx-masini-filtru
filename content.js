@@ -1,52 +1,70 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață
+   OLX Mașini - Filtru sub preț piață  (v1.1.0)
    ---------------------------------------------------------
    Ce face:
-   - Citește toate anunțurile de pe pagina de căutare OLX
-   - Calculează prețul MEDIAN al anunțurilor vizibile (piața)
-   - Marchează / filtrează anunțurile care sunt mai ieftine
-     cu cel puțin X% față de median (chilipirurile)
+   - Citește fiecare anunț de pe pagina de căutare OLX
+   - Extrage PREȚ + AN + KILOMETRI din fiecare anunț
+   - Pentru fiecare mașină calculează un "preț corect" comparând-o
+     DOAR cu mașini de an similar (±1) și km similari (±40%)
+   - Marchează / filtrează / sortează chilipirurile (sub prețul corect)
 
-   IMPORTANT: median-ul are sens doar dacă ai căutat deja un
-   model concret (ex: "VW Golf 2015 diesel"). Dacă amesteci
-   Dacia veche cu BMW nou, media n-are relevanță.
+   Estimarea pe an+km e mult mai relevantă decât media brută,
+   dar tot e recomandat să cauți un model concret pe OLX.
    ========================================================= */
 
 (function () {
   "use strict";
 
+  const NOW_YEAR = new Date().getFullYear();
+
   const DEFAULTS = {
-    threshold: 15,     // % sub median ca să fie considerat chilipir
-    euroRate: 5.0,     // curs € -> lei pentru a compara anunțuri mixte
-    mode: "highlight", // "highlight" = doar evidențiază | "filter" = ascunde restul
+    threshold: 15,     // % sub prețul corect => chilipir
+    euroRate: 5.0,     // curs € -> lei pentru normalizare
+    mode: "highlight", // "highlight" | "filter"
     collapsed: false,
   };
 
   let settings = { ...DEFAULTS };
+  let dominantCurrency = "eur"; // se recalculează la fiecare scanare
 
-  /* ---------- Utilitare ---------- */
+  /* ================= Parsare ================= */
 
-  // Parsează un text de preț -> valoare în LEI (numeric). null dacă nu găsește.
-  function parsePrice(text) {
+  // Parsează un preț -> { lei, currency } sau null
+  function parsePriceInfo(text) {
     if (!text) return null;
     const t = text.toLowerCase();
-    if (t.includes("schimb") && !/\d/.test(t)) return null;
-
-    // detectează moneda
     const isEuro = t.includes("€") || t.includes("eur");
-
-    // ia primul grup de cifre (cu . sau spații ca separator de mii)
-    const m = t.replace(/ /g, " ").match(/(\d[\d.\s]*\d|\d)/);
+    const m = t.match(/(\d[\d.\s]*\d|\d)/);
     if (!m) return null;
-    const digits = m[1].replace(/[.\s]/g, "");
-    let val = parseInt(digits, 10);
+    const val = parseInt(m[1].replace(/[.\s]/g, ""), 10);
     if (!isFinite(val) || val <= 0) return null;
-
-    if (isEuro) val = Math.round(val * settings.euroRate);
-    return val;
+    return { lei: isEuro ? Math.round(val * settings.euroRate) : val, currency: isEuro ? "eur" : "lei" };
   }
 
-  // Găsește toate cardurile de anunț (cu mai multe selectoare de rezervă)
+  // Extrage kilometrii dintr-un text ("97 751 km" / "97.751 km") -> int sau null
+  function parseKm(text) {
+    if (!text) return null;
+    const m = text.toLowerCase().match(/([\d][\d.\s]*)\s*km\b/);
+    if (!m) return null;
+    const km = parseInt(m[1].replace(/[.\s]/g, ""), 10);
+    return isFinite(km) && km > 0 ? km : null;
+  }
+
+  // Extrage anul (1980..anul curent+1). Caută în text după ce am scos km-ul.
+  function parseYear(text) {
+    if (!text) return null;
+    const cleaned = text.replace(/[\d][\d.\s]*\s*km\b/gi, " ");
+    const matches = cleaned.match(/\b(19[89]\d|20[0-5]\d)\b/g);
+    if (!matches) return null;
+    for (const y of matches) {
+      const n = parseInt(y, 10);
+      if (n >= 1980 && n <= NOW_YEAR + 1) return n;
+    }
+    return null;
+  }
+
+  /* ================= Selectare carduri ================= */
+
   function getCards() {
     const selectors = [
       'div[data-cy="l-card"]',
@@ -54,37 +72,33 @@
       'div[data-cy="ad-card"]',
     ];
     for (const sel of selectors) {
-      const found = document.querySelectorAll(sel);
-      if (found.length) return Array.from(found);
+      const f = document.querySelectorAll(sel);
+      if (f.length) return Array.from(f);
     }
     return [];
   }
 
-  // Extrage prețul dintr-un card
   function getCardPrice(card) {
-    const priceSelectors = [
-      '[data-testid="ad-price"]',
-      '[data-cy="ad-price"]',
-      'p[data-testid="ad-price"]',
-    ];
-    for (const sel of priceSelectors) {
+    const sels = ['[data-testid="ad-price"]', '[data-cy="ad-price"]'];
+    for (const sel of sels) {
       const el = card.querySelector(sel);
-      if (el && el.textContent) {
-        const p = parsePrice(el.textContent);
-        if (p) return p;
+      if (el) {
+        const p = parsePriceInfo(el.textContent);
+        if (p) return { info: p, node: el };
       }
     }
-    // fallback: caută orice text care conține "lei" sau "€"
-    const all = card.querySelectorAll("p, span, h6, strong");
-    for (const el of all) {
+    // fallback: caută text cu lei/€
+    for (const el of card.querySelectorAll("p, span, h6, strong")) {
       const txt = el.textContent || "";
       if (/lei|€|eur/i.test(txt) && /\d/.test(txt)) {
-        const p = parsePrice(txt);
-        if (p) return p;
+        const p = parsePriceInfo(txt);
+        if (p) return { info: p, node: el };
       }
     }
     return null;
   }
+
+  /* ================= Statistică ================= */
 
   function median(arr) {
     if (!arr.length) return 0;
@@ -93,78 +107,139 @@
     return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
   }
 
-  function fmt(n) {
-    return n.toLocaleString("ro-RO") + " lei";
+  // Prețul corect pentru un anunț = median-ul mașinilor comparabile
+  function fairPrice(item, all, globalMed) {
+    const others = all.filter((o) => o !== item);
+
+    // 1) an similar (±1) ȘI km similari (±40%)
+    if (item.year && item.km) {
+      const pool = others.filter(
+        (o) =>
+          o.year && Math.abs(o.year - item.year) <= 1 &&
+          o.km && o.km >= item.km * 0.6 && o.km <= item.km * 1.4
+      );
+      if (pool.length >= 2) return median(pool.map((o) => o.price));
+    }
+    // 2) doar an similar (±1)
+    if (item.year) {
+      const pool = others.filter((o) => o.year && Math.abs(o.year - item.year) <= 1);
+      if (pool.length >= 2) return median(pool.map((o) => o.price));
+    }
+    // 3) fallback: median global
+    return globalMed;
   }
 
-  /* ---------- Curățenie ---------- */
+  /* ================= Format monedă ================= */
+
+  function fromLei(lei) {
+    if (dominantCurrency === "eur") {
+      return Math.round(lei / settings.euroRate).toLocaleString("ro-RO") + " €";
+    }
+    return lei.toLocaleString("ro-RO") + " lei";
+  }
+
+  /* ================= Curățenie ================= */
+
   function clearMarks() {
     document.querySelectorAll(".olxmf-badge").forEach((e) => e.remove());
-    document.querySelectorAll(".olxmf-deal").forEach((e) =>
-      e.classList.remove("olxmf-deal")
-    );
-    document.querySelectorAll(".olxmf-hidden").forEach((e) =>
-      e.classList.remove("olxmf-hidden")
-    );
+    document.querySelectorAll(".olxmf-deal").forEach((e) => e.classList.remove("olxmf-deal"));
+    document.querySelectorAll(".olxmf-hidden").forEach((e) => e.classList.remove("olxmf-hidden"));
   }
 
-  /* ---------- Scanarea principală ---------- */
+  let lastItems = [];
+
+  /* ================= Scanare principală ================= */
+
   function scan() {
     clearMarks();
     const cards = getCards();
-    if (!cards.length) {
-      updateStats({ total: 0, med: 0, deals: 0, noCards: true });
-      return;
-    }
+    if (!cards.length) return updateStats({ noCards: true });
 
-    // colectează prețurile
-    const data = [];
+    // 1. colectează datele
+    const items = [];
+    let eur = 0, lei = 0;
     for (const card of cards) {
-      const price = getCardPrice(card);
-      if (price) data.push({ card, price });
+      const pr = getCardPrice(card);
+      if (!pr) continue;
+      const price = pr.info.lei;
+      if (price < 1000) continue; // ignoră "schimb"/piese/typo
+      if (pr.info.currency === "eur") eur++; else lei++;
+      const txt = card.textContent || "";
+      items.push({
+        card,
+        price,
+        currency: pr.info.currency,
+        year: parseYear(txt),
+        km: parseKm(txt),
+      });
     }
 
-    if (!data.length) {
-      updateStats({ total: cards.length, med: 0, deals: 0, noPrice: true });
-      return;
-    }
+    if (!items.length) return updateStats({ total: cards.length, noPrice: true });
 
-    const med = median(data.map((d) => d.price));
-    const limit = med * (1 - settings.threshold / 100);
-    let deals = 0;
+    dominantCurrency = eur >= lei ? "eur" : "lei";
+    const globalMed = median(items.map((i) => i.price));
 
-    for (const { card, price } of data) {
-      if (getComputedStyle(card).position === "static") {
-        card.style.position = "relative";
-      }
-      const isDeal = price <= limit;
-      const deltaPct = Math.round(((price - med) / med) * 100);
+    // 2. calculează prețul corect și marchează
+    let deals = 0, withData = 0;
+    for (const item of items) {
+      if (item.year && item.km) withData++;
+      const fair = fairPrice(item, items, globalMed);
+      item.fair = fair;
+      item.deltaPct = Math.round(((item.price - fair) / fair) * 100);
+      item.isDeal = item.price <= fair * (1 - settings.threshold / 100);
 
-      if (isDeal) {
+      const card = item.card;
+      if (getComputedStyle(card).position === "static") card.style.position = "relative";
+
+      if (item.isDeal) {
         deals++;
         card.classList.add("olxmf-deal");
+        const save = fair - item.price;
         const badge = document.createElement("div");
         badge.className = "olxmf-badge";
-        badge.textContent = "▼ " + deltaPct + "% sub piață";
+        badge.textContent = `▼ ${item.deltaPct}% · -${fromLei(save)}`;
         card.appendChild(badge);
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
-      } else if (settings.mode === "highlight" && deltaPct > 0) {
-        // opțional: mic indicator că e peste medie
+      } else if (item.deltaPct > 5) {
         const badge = document.createElement("div");
         badge.className = "olxmf-badge olxmf-badge-over";
-        badge.textContent = "+" + deltaPct + "%";
+        badge.textContent = `+${item.deltaPct}%`;
         card.appendChild(badge);
       }
     }
 
-    updateStats({ total: data.length, med, deals });
+    lastItems = items;
+    updateStats({
+      total: items.length,
+      med: globalMed,
+      deals,
+      withData,
+    });
   }
 
-  /* ---------- Panoul de control ---------- */
+  /* ================= Sortare după chilipir ================= */
+
+  function sortByDeal() {
+    if (!lastItems.length) return;
+    // grupează cardurile după părinte (grila OLX)
+    const groups = new Map();
+    for (const it of lastItems) {
+      const parent = it.card.parentElement;
+      if (!parent) continue;
+      if (!groups.has(parent)) groups.set(parent, []);
+      groups.get(parent).push(it);
+    }
+    for (const [parent, list] of groups) {
+      list.sort((a, b) => a.price / a.fair - b.price / b.fair);
+      for (const it of list) parent.appendChild(it.card);
+    }
+  }
+
+  /* ================= Panou ================= */
+
   function buildPanel() {
     if (document.getElementById("olxmf-panel")) return;
-
     const panel = document.createElement("div");
     panel.id = "olxmf-panel";
     panel.innerHTML = `
@@ -174,11 +249,11 @@
       </div>
       <div id="olxmf-body" class="${settings.collapsed ? "olxmf-collapsed" : ""}">
         <div class="olxmf-row">
-          <label>Prag chilipir: <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span> sub median</label>
+          <label>Prag chilipir: <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span> sub prețul corect</label>
           <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
         </div>
         <div class="olxmf-row">
-          <label>Curs € → lei (pt. anunțuri în euro)</label>
+          <label>Curs € → lei</label>
           <input type="number" id="olxmf-rate" min="1" max="10" step="0.1" value="${settings.euroRate}">
         </div>
         <div class="olxmf-row">
@@ -189,12 +264,12 @@
           </div>
         </div>
         <div id="olxmf-stats"></div>
+        <button id="olxmf-sort">⬆ Sortează după chilipir</button>
         <button id="olxmf-rescan">↻ Rescanează</button>
       </div>
     `;
     document.body.appendChild(panel);
 
-    // Evenimente
     const thumb = panel.querySelector("#olxmf-threshold");
     thumb.addEventListener("input", (e) => {
       settings.threshold = parseInt(e.target.value, 10);
@@ -218,6 +293,7 @@
       });
     });
 
+    panel.querySelector("#olxmf-sort").addEventListener("click", sortByDeal);
     panel.querySelector("#olxmf-rescan").addEventListener("click", scan);
 
     const body = panel.querySelector("#olxmf-body");
@@ -235,21 +311,23 @@
     const box = document.getElementById("olxmf-stats");
     if (!box) return;
     if (s.noCards) {
-      box.innerHTML = `⚠️ Nu am găsit anunțuri pe pagina asta.<br>Deschide o pagină de <b>căutare OLX</b> cu rezultate.`;
+      box.innerHTML = `⚠️ Nu am găsit anunțuri.<br>Deschide o pagină de <b>căutare OLX</b> cu rezultate.`;
       return;
     }
     if (s.noPrice) {
-      box.innerHTML = `⚠️ Am găsit ${s.total} anunțuri dar fără preț citibil.`;
+      box.innerHTML = `⚠️ ${s.total} anunțuri, dar fără preț citibil.`;
       return;
     }
     box.innerHTML = `
       Anunțuri analizate: <b>${s.total}</b><br>
-      Preț median (piața): <span class="olxmf-big">${fmt(s.med)}</span><br>
-      Chilipiruri găsite: <span id="olxmf-deals">${s.deals}</span>
+      Preț median: <span class="olxmf-big">${fromLei(s.med)}</span><br>
+      Cu an+km detectat: <b>${s.withData}</b><br>
+      Chilipiruri: <span id="olxmf-deals">${s.deals}</span>
     `;
   }
 
-  /* ---------- Drag & drop panou ---------- */
+  /* ================= Drag ================= */
+
   function makeDraggable(el, handle) {
     let ox = 0, oy = 0, dragging = false;
     handle.addEventListener("mousedown", (e) => {
@@ -269,44 +347,36 @@
     document.addEventListener("mouseup", () => (dragging = false));
   }
 
-  /* ---------- Persistență ---------- */
-  function save(cb) {
-    try {
-      chrome.storage.sync.set({ olxmf: settings }, () => cb && cb());
-    } catch (_) {
-      cb && cb();
-    }
-  }
+  /* ================= Persistență ================= */
 
+  function save(cb) {
+    try { chrome.storage.sync.set({ olxmf: settings }, () => cb && cb()); }
+    catch (_) { cb && cb(); }
+  }
   function load(cb) {
     try {
       chrome.storage.sync.get("olxmf", (res) => {
         if (res && res.olxmf) settings = { ...DEFAULTS, ...res.olxmf };
         cb();
       });
-    } catch (_) {
-      cb();
-    }
+    } catch (_) { cb(); }
   }
 
-  /* ---------- Re-scanare la schimbări (paginare / lazy load) ---------- */
+  /* ================= Observă schimbările ================= */
+
   let debounce = null;
   function observe() {
     const target = document.querySelector("main") || document.body;
-    const mo = new MutationObserver(() => {
+    new MutationObserver(() => {
       clearTimeout(debounce);
-      debounce = setTimeout(scan, 600);
-    });
-    mo.observe(target, { childList: true, subtree: true });
+      debounce = setTimeout(scan, 700);
+    }).observe(target, { childList: true, subtree: true });
   }
 
-  /* ---------- Pornire ---------- */
+  /* ================= Pornire ================= */
+
   function init() {
-    load(() => {
-      buildPanel();
-      scan();
-      observe();
-    });
+    load(() => { buildPanel(); scan(); observe(); });
   }
 
   if (document.readyState === "loading") {
