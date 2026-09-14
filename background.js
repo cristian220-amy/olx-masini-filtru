@@ -6,6 +6,7 @@
      deschise să reverifice pagina (fără ca utilizatorul să dea refresh).
    - Primește de la content.js chilipiruri găsite și afișează
      chrome.notifications DOAR pentru cele nemaivăzute până acum.
+   - Deschide chilipirurile în tab-uri noi la cererea panoului.
    ========================================================= */
 
 const ALARM_NAME = "olxmf-recheck";
@@ -39,9 +40,27 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   );
 });
 
+const OLX_URL_RE = /^https:\/\/(www\.)?olx\.ro\//;
+
 chrome.runtime.onMessage.addListener((msg) => {
-  if (!msg || msg.type !== "OLXMF_NEW_DEALS") return;
-  const items = Array.isArray(msg.items) ? msg.items : [];
+  if (!msg) return;
+  if (msg.type === "OLXMF_OPEN_TABS") return openTabs(msg.urls);
+  if (msg.type === "OLXMF_NEW_DEALS") return notifyDeals(msg.items);
+});
+
+// Deschide chilipirurile în tab-uri de fundal. Din content script, window.open
+// repetat e blocat de popup blocker; din extensie nu.
+function openTabs(urls) {
+  const list = Array.isArray(urls) ? urls : [];
+  for (const url of list.slice(0, 30)) {
+    if (typeof url === "string" && OLX_URL_RE.test(url)) {
+      chrome.tabs.create({ url, active: false });
+    }
+  }
+}
+
+function notifyDeals(items) {
+  items = Array.isArray(items) ? items : [];
   if (!items.length) return;
 
   chrome.storage.local.get({ olxmf_notified_ids: [] }, (res) => {
@@ -63,7 +82,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     const ids = Array.from(seen).slice(-MAX_SEEN_IDS);
     chrome.storage.local.set({ olxmf_notified_ids: ids });
   });
-});
+}
 
 chrome.notifications.onClicked.addListener((notifId) => {
   if (/^https?:\/\//.test(notifId)) {
