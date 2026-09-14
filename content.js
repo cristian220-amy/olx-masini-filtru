@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.3.1)
+   OLX Mașini - Filtru sub preț piață  (v1.4.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -29,6 +29,7 @@
     hideJunk: false,    // ascunde fără preț / schimb / avariate
     hideDealers: false, // ascunde anunțurile de la dealeri
     sellerBadge: true,  // etichetă dealer / persoană fizică pe card
+    extraPages: 4,       // pagini suplimentare preluate în fundal pt. un eșantion mai mare
   };
 
   let settings = { ...DEFAULTS };
@@ -332,6 +333,79 @@
     return { kept, hidden };
   }
 
+  /* ================= Eșantion extins (pagini suplimentare) =================
+     Pe o pagină de căutare OLX sunt de obicei doar ~25-50 anunțuri, ceea ce
+     face median-ul zgomotos. În loc să apelăm un API extern plătit, luăm
+     în fundal (fetch, gratuit) încă N pagini din ACEEAȘI căutare și le
+     folosim doar ca material de comparație pentru "prețul corect" —
+     eșantionul ajunge la 150-250+ anunțuri fără să afecteze ce se vede
+     pe ecran (badge-urile rămân pe cele 25-50 de pe pagina curentă). */
+
+  const EXTRA_POOL_TTL_MS = 5 * 60 * 1000; // recache la 5 minute
+  let extraPoolCache = { baseUrl: null, pool: [], fetchedAt: 0 };
+  let extraFetchInFlight = null;
+
+  // URL-ul căutării curente, fără parametrul de paginare
+  function baseSearchUrl() {
+    const u = new URL(location.href);
+    u.searchParams.delete("page");
+    return u.toString();
+  }
+
+  function extraPoolIsFresh(base) {
+    return (
+      extraPoolCache.baseUrl === base &&
+      Date.now() - extraPoolCache.fetchedAt < EXTRA_POOL_TTL_MS
+    );
+  }
+
+  // Ia paginile 2..N+1 ale căutării curente și adună { price, year, km }
+  // din anunțurile lor (fără elemente "gunoi"). Se oprește dacă o pagină
+  // e goală (am ajuns la ultima) sau dă eroare de rețea.
+  async function fetchExtraPages(base, maxPages) {
+    const pool = [];
+    for (let p = 2; p <= maxPages + 1; p++) {
+      try {
+        const url = new URL(base);
+        url.searchParams.set("page", String(p));
+        const res = await fetch(url.toString(), { credentials: "include" });
+        if (!res.ok) break;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const { items } = collectItems(doc);
+        if (!items.length) break; // pagină goală = am ajuns la capăt
+        for (const it of items) {
+          if (isJunk(it)) continue;
+          pool.push({ price: it.price, year: it.year, km: it.km });
+        }
+      } catch (_) {
+        break; // offline / eroare de rețea - ne oprim, folosim ce am adunat
+      }
+    }
+    return pool;
+  }
+
+  // Returnează eșantionul extins din cache dacă e proaspăt; altfel pornește
+  // (o singură dată, fără suprapuneri) preluarea în fundal și, când
+  // termină, cere o nouă scanare ca să se folosească datele îmbunătățite.
+  function ensureExtraPool() {
+    const base = baseSearchUrl();
+    if (settings.extraPages <= 0) return;
+    if (extraPoolIsFresh(base)) return;
+    if (extraFetchInFlight === base) return;
+
+    extraFetchInFlight = base;
+    fetchExtraPages(base, settings.extraPages)
+      .then((pool) => {
+        extraPoolCache = { baseUrl: base, pool, fetchedAt: Date.now() };
+      })
+      .finally(() => {
+        if (extraFetchInFlight === base) extraFetchInFlight = null;
+        // dacă suntem tot pe aceeași căutare, redesenăm cu eșantionul nou
+        if (baseSearchUrl() === base) scan();
+      });
+  }
+
   /* ================= Scanare principală ================= */
 
   function scan() {
@@ -344,7 +418,11 @@
     if (!items.length) return updateStats({ total: cardCount, allHidden: true, hidden });
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
-    const globalMed = median(items.map((i) => i.price));
+
+    const base = baseSearchUrl();
+    const extraPool = extraPoolIsFresh(base) ? extraPoolCache.pool : [];
+    const comparisonPool = items.concat(extraPool); // folosit DOAR pt. estimarea prețului corect
+    const globalMed = median(comparisonPool.map((i) => i.price));
     const medKm = median(items.filter((i) => i.km).map((i) => i.km));
     const medYear = median(items.filter((i) => i.year).map((i) => i.year));
 
@@ -353,7 +431,7 @@
     const dealsOnScreen = [];
     for (const item of items) {
       if (item.year && item.km) withData++;
-      const fair = fairPrice(item, items, globalMed);
+      const fair = fairPrice(item, comparisonPool, globalMed);
       item.fair = fair;
       item.deltaPct = Math.round(((item.price - fair) / fair) * 100);
       item.isDeal = item.price <= fair * (1 - settings.threshold / 100);
@@ -430,8 +508,15 @@
       withData,
       hidden,
       suspects,
+      poolSize: comparisonPool.length,
+      extraPagesUsed: extraPool.length ? settings.extraPages : 0,
+      extraPagesLoading: settings.extraPages > 0 && !extraPool.length,
       prices: items.map((i) => ({ price: i.price, deal: i.isDeal })),
     });
+
+    // Dacă nu avem încă (sau nu mai e proaspăt) eșantionul extins pentru
+    // această căutare, îl pornim în fundal; la final se reface scanarea.
+    ensureExtraPool();
   }
 
   function addSellerBadge(card, seller) {
@@ -681,6 +766,10 @@
           <input type="number" id="olxmf-rate" min="1" max="10" step="0.1" value="${settings.euroRate}">
         </div>
         <div class="olxmf-row">
+          <label>Pagini extra pt. estimare: <span class="olxmf-val" id="olxmf-epval">${settings.extraPages}</span> <small>(mai multe = estimare mai stabilă, dar mai lent)</small></label>
+          <input type="range" id="olxmf-extrapages" min="0" max="8" step="1" value="${settings.extraPages}">
+        </div>
+        <div class="olxmf-row">
           <label>Mod</label>
           <div class="olxmf-modes">
             <button data-mode="highlight" class="${settings.mode === "highlight" ? "olxmf-active" : ""}">Evidențiază</button>
@@ -718,6 +807,16 @@
     panel.querySelector("#olxmf-rate").addEventListener("change", (e) => {
       const v = parseFloat(e.target.value);
       if (isFinite(v) && v > 0) settings.euroRate = v;
+      save(scan);
+    });
+
+    const epRange = panel.querySelector("#olxmf-extrapages");
+    epRange.addEventListener("input", (e) => {
+      panel.querySelector("#olxmf-epval").textContent = e.target.value;
+    });
+    epRange.addEventListener("change", (e) => {
+      settings.extraPages = parseInt(e.target.value, 10);
+      extraPoolCache = { baseUrl: null, pool: [], fetchedAt: 0 }; // invalidăm cache-ul vechi
       save(scan);
     });
 
@@ -782,8 +881,15 @@
       box.innerHTML = `🗑 Toate cele ${s.total} anunțuri au fost ascunse de filtre (${s.hidden}).<br>Relaxează opțiunile de mai sus.`;
       return;
     }
+    const sampleLine = s.extraPagesUsed
+      ? `Estimare bazată pe <b>${s.poolSize}</b> anunțuri (pagina curentă + ${s.extraPagesUsed} pagini)<br>`
+      : s.extraPagesLoading
+      ? `Estimare bazată pe <b>${s.poolSize}</b> anunțuri <span class="olxmf-loading">(se extinde eșantionul…)</span><br>`
+      : "";
+
     box.innerHTML = `
       Anunțuri analizate: <b>${s.total}</b><br>
+      ${sampleLine}
       Preț median: <span class="olxmf-big">${fromLei(s.med)}</span><br>
       Cu an+km detectat: <b>${s.withData}</b><br>
       Chilipiruri: <span id="olxmf-deals">${s.deals}</span>${
