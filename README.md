@@ -14,7 +14,7 @@ Pe o pagină de căutare OLX cu mașini, extensia:
 - poate **ascunde anunțurile gunoi** (fără preț, „schimb", avariate/lovite) și, opțional, cele de la dealeri;
 - are un buton **☆** pe fiecare anunț ca să-l **salvezi la favorite** (lista apare în panou și e păstrată în `chrome.storage`);
 - **deschide toate chilipirurile** găsite, fiecare în tab nou, dintr-un click;
-- te **notifică** când apare un chilipir nou — reverifică pagina la ~3 minute, fără să dai tu refresh.
+- te **notifică** când apare un chilipir nou — reverifică pagina la ~3 minute, fără să dai tu refresh. Notificarea vine doar pentru anunțuri apărute **după** ce ești pe pagină; cele deja vizibile nu te deranjează.
 
 Un panou în dreapta sus îți permite să reglezi:
 

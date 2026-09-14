@@ -4,8 +4,9 @@
    Rol:
    - Ține un chrome.alarms care, periodic, cere tab-urilor OLX
      deschise să reverifice pagina (fără ca utilizatorul să dea refresh).
-   - Primește de la content.js chilipiruri găsite și afișează
-     chrome.notifications DOAR pentru cele nemaivăzute până acum.
+   - Primește de la content.js chilipirurile găsite și afișează
+     chrome.notifications DOAR pentru cele apărute după ce userul e pe pagină
+     (cele deja vizibile vin marcate "seed" și sunt doar înregistrate).
    - Deschide chilipirurile în tab-uri noi la cererea panoului.
    ========================================================= */
 
@@ -45,7 +46,7 @@ const OLX_URL_RE = /^https:\/\/(www\.)?olx\.ro\//;
 chrome.runtime.onMessage.addListener((msg) => {
   if (!msg) return;
   if (msg.type === "OLXMF_OPEN_TABS") return openTabs(msg.urls);
-  if (msg.type === "OLXMF_NEW_DEALS") return notifyDeals(msg.items);
+  if (msg.type === "OLXMF_NEW_DEALS") return handleDeals(msg.items, msg.seed);
 });
 
 // Deschide chilipirurile în tab-uri de fundal. Din content script, window.open
@@ -59,7 +60,10 @@ function openTabs(urls) {
   }
 }
 
-function notifyDeals(items) {
+// seed = chilipirurile deja vizibile pe ecran: le ținem minte, dar nu deranjăm
+// omul cu notificări pentru ce se uită oricum. Notificăm doar ce vine ulterior
+// din reverificarea din fundal și nu era înregistrat.
+function handleDeals(items, seed) {
   items = Array.isArray(items) ? items : [];
   if (!items.length) return;
 
@@ -68,17 +72,21 @@ function notifyDeals(items) {
     const fresh = items.filter((it) => it.id && !seen.has(it.id));
     if (!fresh.length) return;
 
-    for (const it of fresh.slice(0, MAX_NOTIF_PER_BATCH)) {
-      seen.add(it.id);
-      chrome.notifications.create(it.id, {
-        type: "basic",
-        iconUrl: "icons/icon128.png",
-        title: `🚗 Chilipir nou: -${it.deltaPct}%`,
-        message: `${it.title}\n${it.priceText}`,
-        priority: 1,
-      });
+    if (!seed) {
+      for (const it of fresh.slice(0, MAX_NOTIF_PER_BATCH)) {
+        chrome.notifications.create(it.id, {
+          type: "basic",
+          iconUrl: "icons/icon128.png",
+          title: `🚗 Chilipir nou: -${it.deltaPct}%`,
+          message: `${it.title}\n${it.priceText}`,
+          priority: 1,
+        });
+      }
     }
 
+    // Le înregistrăm pe toate, nu doar pe cele notificate, ca să nu revină
+    // aceleași anunțuri ca "noi" la fiecare reverificare.
+    for (const it of fresh) seen.add(it.id);
     const ids = Array.from(seen).slice(-MAX_SEEN_IDS);
     chrome.storage.local.set({ olxmf_notified_ids: ids });
   });
