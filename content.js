@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.1.0)
+   OLX Mașini - Filtru sub preț piață  (v1.2.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -22,6 +22,7 @@
     euroRate: 5.0,     // curs € -> lei pentru normalizare
     mode: "highlight", // "highlight" | "filter"
     collapsed: false,
+    notify: true,      // notificare când apare un chilipir nou
   };
 
   let settings = { ...DEFAULTS };
@@ -65,17 +66,37 @@
 
   /* ================= Selectare carduri ================= */
 
-  function getCards() {
+  function getCards(doc = document) {
     const selectors = [
       'div[data-cy="l-card"]',
       '[data-testid="l-card"]',
       'div[data-cy="ad-card"]',
     ];
     for (const sel of selectors) {
-      const f = document.querySelectorAll(sel);
+      const f = doc.querySelectorAll(sel);
       if (f.length) return Array.from(f);
     }
     return [];
+  }
+
+  // Link-ul spre anunț (pentru notificare / deschidere din notificare)
+  function getCardLink(card) {
+    const a = card.querySelector("a[href]") || card.closest("a[href]");
+    if (!a) return null;
+    try { return new URL(a.getAttribute("href"), "https://www.olx.ro").href; }
+    catch (_) { return null; }
+  }
+
+  // Titlul anunțului (pentru textul notificării)
+  function getCardTitle(card) {
+    const el = card.querySelector('[data-cy="ad-card-title"] h4, h4, h6');
+    if (el && el.textContent.trim()) return el.textContent.trim();
+    return (card.textContent || "").trim().slice(0, 80);
+  }
+
+  // Identificator stabil al unui anunț, folosit pentru a nu notifica de 2 ori același chilipir
+  function dealId(item) {
+    return item.link || `x:${item.title.slice(0, 40)}:${item.price}`;
   }
 
   function getCardPrice(card) {
@@ -148,14 +169,10 @@
 
   let lastItems = [];
 
-  /* ================= Scanare principală ================= */
-
-  function scan() {
-    clearMarks();
-    const cards = getCards();
-    if (!cards.length) return updateStats({ noCards: true });
-
-    // 1. colectează datele
+  // Colectează datele din carduri (folosită atât pentru pagina live, cât și
+  // pentru un document obținut prin fetch, la reverificarea din fundal)
+  function collectItems(doc) {
+    const cards = getCards(doc);
     const items = [];
     let eur = 0, lei = 0;
     for (const card of cards) {
@@ -171,16 +188,27 @@
         currency: pr.info.currency,
         year: parseYear(txt),
         km: parseKm(txt),
+        link: getCardLink(card),
+        title: getCardTitle(card),
       });
     }
+    return { items, cardCount: cards.length, eur, lei };
+  }
 
-    if (!items.length) return updateStats({ total: cards.length, noPrice: true });
+  /* ================= Scanare principală ================= */
+
+  function scan() {
+    clearMarks();
+    const { items, cardCount, eur, lei } = collectItems(document);
+    if (!cardCount) return updateStats({ noCards: true });
+    if (!items.length) return updateStats({ total: cardCount, noPrice: true });
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
     const globalMed = median(items.map((i) => i.price));
 
     // 2. calculează prețul corect și marchează
     let deals = 0, withData = 0;
+    const dealsForNotify = [];
     for (const item of items) {
       if (item.year && item.km) withData++;
       const fair = fairPrice(item, items, globalMed);
@@ -199,6 +227,15 @@
         badge.className = "olxmf-badge";
         badge.textContent = `▼ ${item.deltaPct}% · -${fromLei(save)}`;
         card.appendChild(badge);
+        if (settings.notify) {
+          dealsForNotify.push({
+            id: dealId(item),
+            title: item.title,
+            price: item.price,
+            priceText: fromLei(item.price),
+            deltaPct: item.deltaPct,
+          });
+        }
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
       } else if (item.deltaPct > 5) {
@@ -209,12 +246,63 @@
       }
     }
 
+    if (dealsForNotify.length) notifyNewDeals(dealsForNotify);
+
     lastItems = items;
     updateStats({
       total: items.length,
       med: globalMed,
       deals,
       withData,
+    });
+  }
+
+  /* ================= Notificări (chrome.alarms + chrome.notifications) ================= */
+
+  // Trimite lista de chilipiruri văzute acum spre background.js, care decide
+  // singur care sunt chiar noi (nu s-au mai notificat) și afișează notificarea.
+  function notifyNewDeals(deals) {
+    try {
+      chrome.runtime.sendMessage({ type: "OLXMF_NEW_DEALS", items: deals });
+    } catch (_) { /* extensia s-a reîncărcat / context invalid - ignorăm */ }
+  }
+
+  // Reverificare "silențioasă": ia pagina curentă direct de pe server (fetch),
+  // fără să reîncarce tab-ul și fără să atingă ce vede utilizatorul acum.
+  // Așa prindem anunțuri noi apărute între timp, fără să stea omul să dea refresh.
+  async function silentRecheck() {
+    if (!settings.notify) return;
+    try {
+      const res = await fetch(location.href, { credentials: "include" });
+      if (!res.ok) return;
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const { items } = collectItems(doc);
+      if (!items.length) return;
+
+      const globalMed = median(items.map((i) => i.price));
+      const deals = [];
+      for (const item of items) {
+        const fair = fairPrice(item, items, globalMed);
+        const deltaPct = Math.round(((item.price - fair) / fair) * 100);
+        const isDeal = item.price <= fair * (1 - settings.threshold / 100);
+        if (isDeal) {
+          deals.push({
+            id: dealId(item),
+            title: item.title,
+            price: item.price,
+            priceText: fromLei(item.price),
+            deltaPct,
+          });
+        }
+      }
+      if (deals.length) notifyNewDeals(deals);
+    } catch (_) { /* offline sau eroare de rețea - ignorăm silențios */ }
+  }
+
+  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (msg && msg.type === "OLXMF_RECHECK") silentRecheck();
     });
   }
 
@@ -263,6 +351,9 @@
             <button data-mode="filter" class="${settings.mode === "filter" ? "olxmf-active" : ""}">Doar chilipiruri</button>
           </div>
         </div>
+        <div class="olxmf-row">
+          <label><input type="checkbox" id="olxmf-notify" ${settings.notify ? "checked" : ""}> 🔔 Notifică la chilipiruri noi</label>
+        </div>
         <div id="olxmf-stats"></div>
         <button id="olxmf-sort">⬆ Sortează după chilipir</button>
         <button id="olxmf-rescan">↻ Rescanează</button>
@@ -291,6 +382,11 @@
         );
         save(scan);
       });
+    });
+
+    panel.querySelector("#olxmf-notify").addEventListener("change", (e) => {
+      settings.notify = e.target.checked;
+      save();
     });
 
     panel.querySelector("#olxmf-sort").addEventListener("click", sortByDeal);
