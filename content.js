@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.4.3)
+   OLX Mașini - Filtru sub preț piață  (v1.4.4)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
