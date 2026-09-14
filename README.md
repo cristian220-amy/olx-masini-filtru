@@ -8,6 +8,7 @@ Pe o pagină de căutare OLX cu mașini, extensia:
 
 - extrage din fiecare anunț **prețul**, **anul** și **kilometrii**;
 - calculează un **preț corect** pentru fiecare mașină, comparând-o doar cu mașini de **an similar (±1)** și **km similari (±40%)** — nu media brută;
+- **extinde automat eșantionul**: pe lângă cele ~25-50 de anunțuri de pe pagina curentă, ia în fundal (fetch, gratuit, fără API extern) încă 0-8 pagini din aceeași căutare, ca prețul corect să fie calculat din 150-250+ anunțuri în loc de doar cele vizibile — estimare mai stabilă, mai puțin sensibilă la ce se întâmplă să fie listat chiar acum;
 - marchează cu verde anunțurile mai ieftine cu cel puțin **X%** față de prețul corect și îți arată **cât economisești**;
 - poate **sorta** anunțurile după cel mai bun chilipir;
 - pune pe fiecare card o etichetă **🏢 Dealer** / **👤 Privat** (detectată din textul anunțului);
@@ -20,6 +21,7 @@ Un panou în dreapta sus îți permite să reglezi:
 
 - **Pragul** — cât de ieftin să fie un anunț ca să conteze (5%–40%);
 - **Cursul € → lei** — pentru anunțurile listate în euro;
+- **Pagini extra pt. estimare** — câte pagini suplimentare (0–8) se iau în fundal pentru un eșantion mai mare la calculul prețului corect;
 - **Modul** — *Evidențiază* (colorează ofertele) sau *Doar chilipiruri* (ascunde restul);
 - **Ascunde anunțuri gunoi** / **Ascunde și dealerii** — filtre automate;
 - **Etichetă dealer / privat** — pornește/oprește eticheta de pe carduri;

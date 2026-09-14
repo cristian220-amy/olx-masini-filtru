@@ -157,6 +157,7 @@
 }
 #olxmf-stats .olxmf-big { font-size: 16px; font-weight: 800; color: #0b396e; }
 #olxmf-deals { color: #0a8c7f; font-weight: 800; }
+.olxmf-loading { color: #7a8aa0; font-style: italic; }
 
 #olxmf-sort,
 #olxmf-open,
