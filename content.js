@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.4.0)
+   OLX Mașini - Filtru sub preț piață  (v1.4.1)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -233,17 +233,6 @@
     badgeBox(card).appendChild(b);
   }
 
-  // Container comun (colț dreapta-sus) pentru scor + etichetă dealer/privat
-  function rightBox(card) {
-    let box = card.querySelector(".olxmf-right");
-    if (!box) {
-      box = document.createElement("div");
-      box.className = "olxmf-right";
-      card.appendChild(box);
-    }
-    return box;
-  }
-
   /* ================= Histogramă prețuri (#3) ================= */
 
   function histogramHTML(prices) {
@@ -466,14 +455,14 @@
         addBadge(card, "⚠ preț suspect", "olxmf-badge olxmf-badge-warn");
       }
 
-      // --- #1: scor de deal (colț dreapta-sus) ---
+      // --- #1: scor de deal (în stiva din stânga-sus, ca să nu acopere prețul) ---
       const scoreCls =
         item.score >= 8 ? "olxmf-score-hi" : item.score >= 5 ? "olxmf-score-mid" : "olxmf-score-lo";
       const sb = document.createElement("div");
       sb.className = "olxmf-score " + scoreCls;
       sb.textContent = item.score + "/10";
       sb.title = "Scor deal (preț + km + an)";
-      rightBox(card).appendChild(sb);
+      badgeBox(card).appendChild(sb);
 
       // --- #2: preț pe an de vechime / pe 1000 km ---
       const perParts = [];
@@ -523,7 +512,7 @@
     const el = document.createElement("div");
     el.className = `olxmf-seller olxmf-seller-${seller}`;
     el.textContent = seller === "dealer" ? "🏢 Dealer" : "👤 Privat";
-    rightBox(card).appendChild(el);
+    badgeBox(card).appendChild(el);
   }
 
   /* ================= Favorite (chrome.storage.local) ================= */
