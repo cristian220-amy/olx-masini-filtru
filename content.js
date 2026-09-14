@@ -29,7 +29,8 @@
     hideJunk: false,    // ascunde fără preț / schimb / avariate
     hideDealers: false, // ascunde anunțurile de la dealeri
     sellerBadge: true,  // etichetă dealer / persoană fizică pe card
-    extraPages: 4,       // pagini suplimentare preluate în fundal pt. un eșantion mai mare
+    extraPages: 2,      // pagini suplimentare preluate în fundal pt. un eșantion mai mare
+                        // (o pagină OLX are ~3,5 MB, deci ținem default-ul mic)
   };
 
   let settings = { ...DEFAULTS };
@@ -510,7 +511,10 @@
       suspects,
       poolSize: comparisonPool.length,
       extraPagesUsed: extraPool.length ? settings.extraPages : 0,
-      extraPagesLoading: settings.extraPages > 0 && !extraPool.length,
+      // "se încarcă" = încă n-avem un eșantion proaspăt pentru căutarea asta.
+      // Nu ne uităm la lungimea pool-ului: o căutare cu o singură pagină dă
+      // legitim un pool gol, iar mesajul ar rămâne pe ecran la nesfârșit.
+      extraPagesLoading: settings.extraPages > 0 && !extraPoolIsFresh(base),
       prices: items.map((i) => ({ price: i.price, deal: i.isDeal })),
     });
 
