@@ -138,10 +138,80 @@
     return lei.toLocaleString("ro-RO") + " lei";
   }
 
+  /* ================= Scor deal (#1) ================= */
+
+  // Scor 1-10 combinând: preț față de corect (60%) + km (20%) + an (20%)
+  function dealScore(item, medKm, medYear) {
+    // discount față de prețul corect (deltaPct negativ = mai ieftin)
+    let discount = 5 - item.deltaPct / 6; // -30% => 10, 0 => 5, +30% => 0
+    discount = Math.max(1, Math.min(10, discount));
+
+    // km față de mediana paginii (mai puțini = mai bine)
+    let kmS = 5;
+    if (item.km && medKm) kmS = 5 + ((medKm - item.km) / medKm) * 5;
+    kmS = Math.max(1, Math.min(10, kmS));
+
+    // an față de mediana paginii (mai nou = mai bine)
+    let yrS = 5;
+    if (item.year && medYear) yrS = 5 + (item.year - medYear) * 1.2;
+    yrS = Math.max(1, Math.min(10, yrS));
+
+    return Math.max(1, Math.min(10, Math.round(0.6 * discount + 0.2 * kmS + 0.2 * yrS)));
+  }
+
+  /* ================= Badge-uri ================= */
+
+  // Container comun (colț stânga-sus) pentru badge-urile stivuite
+  function badgeBox(card) {
+    let box = card.querySelector(".olxmf-badges");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "olxmf-badges";
+      card.appendChild(box);
+    }
+    return box;
+  }
+  function addBadge(card, text, cls) {
+    const b = document.createElement("div");
+    b.className = cls;
+    b.textContent = text;
+    badgeBox(card).appendChild(b);
+  }
+
+  /* ================= Histogramă prețuri (#3) ================= */
+
+  function histogramHTML(prices) {
+    if (!prices || prices.length < 4) return "";
+    const vals = prices.map((p) => p.price);
+    const min = Math.min(...vals), max = Math.max(...vals);
+    if (max <= min) return "";
+    const BINS = 8;
+    const counts = new Array(BINS).fill(0);
+    const dealCounts = new Array(BINS).fill(0);
+    for (const p of prices) {
+      let idx = Math.floor(((p.price - min) / (max - min)) * BINS);
+      if (idx >= BINS) idx = BINS - 1;
+      counts[idx]++;
+      if (p.deal) dealCounts[idx]++;
+    }
+    const maxC = Math.max(...counts) || 1;
+    let bars = "";
+    for (let i = 0; i < BINS; i++) {
+      const h = Math.round((counts[i] / maxC) * 40) + 4;
+      const cls = dealCounts[i] ? "olxmf-bar olxmf-bar-deal" : "olxmf-bar";
+      bars += `<div class="${cls}" style="height:${h}px" title="${counts[i]} anunțuri"></div>`;
+    }
+    return `<div class="olxmf-hist-wrap">
+      <div class="olxmf-hist-title">Distribuția prețurilor</div>
+      <div class="olxmf-hist">${bars}</div>
+      <div class="olxmf-hist-axis"><span>${fromLei(min)}</span><span>${fromLei(max)}</span></div>
+    </div>`;
+  }
+
   /* ================= Curățenie ================= */
 
   function clearMarks() {
-    document.querySelectorAll(".olxmf-badge").forEach((e) => e.remove());
+    document.querySelectorAll(".olxmf-badges, .olxmf-score, .olxmf-perunit").forEach((e) => e.remove());
     document.querySelectorAll(".olxmf-deal").forEach((e) => e.classList.remove("olxmf-deal"));
     document.querySelectorAll(".olxmf-hidden").forEach((e) => e.classList.remove("olxmf-hidden"));
   }
@@ -178,34 +248,64 @@
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
     const globalMed = median(items.map((i) => i.price));
+    const medKm = median(items.filter((i) => i.km).map((i) => i.km));
+    const medYear = median(items.filter((i) => i.year).map((i) => i.year));
 
-    // 2. calculează prețul corect și marchează
-    let deals = 0, withData = 0;
+    // 2. calculează prețul corect, scorul și marchează
+    let deals = 0, withData = 0, suspects = 0;
     for (const item of items) {
       if (item.year && item.km) withData++;
       const fair = fairPrice(item, items, globalMed);
       item.fair = fair;
       item.deltaPct = Math.round(((item.price - fair) / fair) * 100);
       item.isDeal = item.price <= fair * (1 - settings.threshold / 100);
+      item.suspect = item.price <= fair * 0.5;             // #4: prea ieftin
+      item.score = dealScore(item, medKm, medYear);         // #1: scor 1-10
 
       const card = item.card;
       if (getComputedStyle(card).position === "static") card.style.position = "relative";
 
+      // --- badge principal: chilipir / peste piață ---
       if (item.isDeal) {
         deals++;
         card.classList.add("olxmf-deal");
-        const save = fair - item.price;
-        const badge = document.createElement("div");
-        badge.className = "olxmf-badge";
-        badge.textContent = `▼ ${item.deltaPct}% · -${fromLei(save)}`;
-        card.appendChild(badge);
+        addBadge(card, `▼ ${item.deltaPct}% · -${fromLei(fair - item.price)}`, "olxmf-badge");
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
+        continue; // ascuns => nu mai adăugăm restul
       } else if (item.deltaPct > 5) {
-        const badge = document.createElement("div");
-        badge.className = "olxmf-badge olxmf-badge-over";
-        badge.textContent = `+${item.deltaPct}%`;
-        card.appendChild(badge);
+        addBadge(card, `+${item.deltaPct}%`, "olxmf-badge olxmf-badge-over");
+      }
+
+      // --- #4: avertisment preț suspect ---
+      if (item.suspect) {
+        suspects++;
+        addBadge(card, "⚠ preț suspect", "olxmf-badge olxmf-badge-warn");
+      }
+
+      // --- #1: scor de deal (colț dreapta-sus) ---
+      const scoreCls =
+        item.score >= 8 ? "olxmf-score-hi" : item.score >= 5 ? "olxmf-score-mid" : "olxmf-score-lo";
+      const sb = document.createElement("div");
+      sb.className = "olxmf-score " + scoreCls;
+      sb.textContent = item.score + "/10";
+      sb.title = "Scor deal (preț + km + an)";
+      card.appendChild(sb);
+
+      // --- #2: preț pe an de vechime / pe 1000 km ---
+      const perParts = [];
+      if (item.year) {
+        const age = Math.max(1, NOW_YEAR - item.year);
+        perParts.push(`${fromLei(Math.round(item.price / age))}/an`);
+      }
+      if (item.km) {
+        perParts.push(`${fromLei(Math.round(item.price / (item.km / 1000)))}/1000km`);
+      }
+      if (perParts.length) {
+        const info = document.createElement("div");
+        info.className = "olxmf-perunit";
+        info.textContent = perParts.join(" · ");
+        card.appendChild(info);
       }
     }
 
@@ -215,6 +315,8 @@
       med: globalMed,
       deals,
       withData,
+      suspects,
+      prices: items.map((i) => ({ price: i.price, deal: i.isDeal })),
     });
   }
 
@@ -322,8 +424,10 @@
       Anunțuri analizate: <b>${s.total}</b><br>
       Preț median: <span class="olxmf-big">${fromLei(s.med)}</span><br>
       Cu an+km detectat: <b>${s.withData}</b><br>
-      Chilipiruri: <span id="olxmf-deals">${s.deals}</span>
-    `;
+      Chilipiruri: <span id="olxmf-deals">${s.deals}</span>${
+        s.suspects ? ` &nbsp;·&nbsp; ⚠️ <b>${s.suspects}</b> suspecte` : ""
+      }
+    ` + histogramHTML(s.prices);
   }
 
   /* ================= Drag ================= */
