@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.2.0",
-  "description": "Evidențiază, filtrează și sortează anunțurile de mașini de pe OLX care au preț sub prețul corect (estimat pe an + kilometri).",
+  "version": "1.3.0",
+  "description": "Găsește chilipiruri auto pe OLX: scor de deal 1-10, preț pe an/km, histogramă prețuri, avertisment preț suspect, etichetă dealer/privat, favorite și notificări la chilipiruri noi.",
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [
     "https://www.olx.ro/*",
