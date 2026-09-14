@@ -60,6 +60,76 @@
 
 .olxmf-val { font-weight: 700; color: #0b396e; }
 
+.olxmf-checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.olxmf-checks label small { font-weight: 400; color: #7a8aa0; }
+.olxmf-checks label.olxmf-sub { margin-left: 22px; font-weight: 500; color: #5a6b80; }
+.olxmf-checks input[type="checkbox"] { margin: 0; accent-color: #0b396e; }
+
+/* ===== Favorite în panou ===== */
+#olxmf-favs {
+  margin-top: 10px;
+  border: 1px solid #e3eaf3;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#olxmf-favs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: #f4f7fb;
+  font-size: 12px;
+}
+#olxmf-favs-toggle {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: #33475b;
+  padding: 0 4px;
+}
+#olxmf-favs-list { max-height: 180px; overflow-y: auto; }
+#olxmf-favs-list.olxmf-collapsed { display: none; }
+.olxmf-favs-empty { padding: 8px 10px; font-size: 12px; color: #7a8aa0; }
+.olxmf-fav-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 6px;
+  padding: 6px 10px;
+  border-top: 1px solid #eef3f9;
+  font-size: 12px;
+  align-items: center;
+}
+.olxmf-fav-title {
+  grid-column: 1;
+  color: #0b396e;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olxmf-fav-title:hover { text-decoration: underline; }
+.olxmf-fav-meta { grid-column: 1; color: #5a6b80; }
+.olxmf-fav-del {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border: none;
+  background: transparent;
+  color: #b0bccb;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+.olxmf-fav-del:hover { color: #c0392b; }
+
 .olxmf-modes { display: flex; gap: 6px; }
 .olxmf-modes button {
   flex: 1;
@@ -89,6 +159,7 @@
 #olxmf-deals { color: #0a8c7f; font-weight: 800; }
 
 #olxmf-sort,
+#olxmf-open,
 #olxmf-rescan {
   width: 100%;
   margin-top: 10px;
@@ -102,6 +173,9 @@
 }
 #olxmf-sort { background: #0b396e; }
 #olxmf-sort:hover { background: #082548; }
+#olxmf-open { background: #33475b; margin-top: 8px; }
+#olxmf-open:hover { background: #24344a; }
+#olxmf-open:disabled { opacity: .7; cursor: default; }
 #olxmf-rescan { background: #0a8c7f; margin-top: 8px; }
 #olxmf-rescan:hover { background: #0a6f65; }
 
@@ -145,12 +219,21 @@
   box-shadow: 0 4px 12px rgba(232, 131, 12, .4);
 }
 
-/* #1 Scor de deal (colț dreapta-sus) */
-.olxmf-score {
+/* Colțul dreapta-sus: scorul (#1) și, sub el, eticheta dealer/privat (#7) */
+.olxmf-right {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* #1 Scor de deal */
+.olxmf-score {
   min-width: 34px;
   text-align: center;
   color: #fff;
@@ -160,13 +243,25 @@
   border-radius: 8px;
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
-  pointer-events: none;
 }
 .olxmf-score-hi { background: #0a8c7f; }
 .olxmf-score-mid { background: #0b396e; }
 .olxmf-score-lo { background: #93a4b7; }
 
-/* #2 Preț pe an / pe km (jos) */
+/* #7 Etichetă dealer / persoană fizică */
+.olxmf-seller {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #fff;
+  white-space: nowrap;
+}
+.olxmf-seller-dealer { background: #5a6b80; }
+.olxmf-seller-private { background: #0b396e; }
+
+/* #2 Preț pe an / pe km (stânga-jos) */
 .olxmf-perunit {
   position: absolute;
   bottom: 8px;
@@ -181,6 +276,27 @@
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   pointer-events: none;
 }
+
+/* #8 Buton favorite ☆ (dreapta-jos) */
+.olxmf-fav {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #d9e2ee;
+  background: rgba(255, 255, 255, .95);
+  color: #7a8aa0;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(11, 33, 74, .15);
+  pointer-events: auto;
+}
+.olxmf-fav:hover { color: #e6a700; border-color: #e6a700; }
+.olxmf-fav.olxmf-fav-on { color: #fff; background: #e6a700; border-color: #e6a700; }
 
 /* #3 Histogramă prețuri în panou */
 .olxmf-hist-wrap { margin-top: 10px; }

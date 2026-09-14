@@ -9,14 +9,24 @@ Pe o pagină de căutare OLX cu mașini, extensia:
 - extrage din fiecare anunț **prețul**, **anul** și **kilometrii**;
 - calculează un **preț corect** pentru fiecare mașină, comparând-o doar cu mașini de **an similar (±1)** și **km similari (±40%)** — nu media brută;
 - marchează cu verde anunțurile mai ieftine cu cel puțin **X%** față de prețul corect și îți arată **cât economisești**;
-- poate **sorta** anunțurile după cel mai bun chilipir.
+- poate **sorta** anunțurile după cel mai bun chilipir;
+- pune pe fiecare card o etichetă **🏢 Dealer** / **👤 Privat** (detectată din textul anunțului);
+- poate **ascunde anunțurile gunoi** (fără preț, „schimb", avariate/lovite) și, opțional, cele de la dealeri;
+- are un buton **☆** pe fiecare anunț ca să-l **salvezi la favorite** (lista apare în panou și e păstrată în `chrome.storage`);
+- **deschide toate chilipirurile** găsite, fiecare în tab nou, dintr-un click;
+- te **notifică** când apare un chilipir nou — reverifică pagina la ~3 minute, fără să dai tu refresh.
 
 Un panou în dreapta sus îți permite să reglezi:
 
 - **Pragul** — cât de ieftin să fie un anunț ca să conteze (5%–40%);
 - **Cursul € → lei** — pentru anunțurile listate în euro;
 - **Modul** — *Evidențiază* (colorează ofertele) sau *Doar chilipiruri* (ascunde restul);
-- **Sortează după chilipir** — mută cele mai bune oferte în capul listei.
+- **Ascunde anunțuri gunoi** / **Ascunde și dealerii** — filtre automate;
+- **Etichetă dealer / privat** — pornește/oprește eticheta de pe carduri;
+- **Notifică la chilipiruri noi** — pornește/oprește notificările;
+- **Favorite** — lista anunțurilor salvate (click pe titlu deschide anunțul, ✕ îl scoate);
+- **Sortează după chilipir** — mută cele mai bune oferte în capul listei;
+- **Deschide chilipirurile în tab-uri** — toate ofertele bune, în tab-uri de fundal.
 
 ## ⚠️ Important
 
@@ -36,6 +46,8 @@ Extensia rulează 100% local în browser. Nu trimite niciun fel de date nicăier
 
 ## Note tehnice
 
-- Manifest V3.
+- Manifest V3, cu un service worker (`background.js`) pentru `chrome.alarms`, `chrome.notifications` și deschiderea tab-urilor.
 - Fără dependențe externe (vanilla JS).
 - Dacă OLX își schimbă structura paginii și anunțurile nu mai sunt găsite, selectoarele din `content.js` (`getCards` / `getCardPrice`) trebuie actualizate.
+- Detectarea dealer / privat e euristică (caută „Firmă", „Privat", „showroom", „leasing", „TVA deductibil" etc. în textul cardului). Dacă OLX schimbă etichetele, ajustează `detectSeller` din `content.js`.
+- Notificările funcționează cât timp există un tab OLX deschis (reverificarea se face printr-un `fetch` al paginii curente, din content script).
