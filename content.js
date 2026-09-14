@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.3.0)
+   OLX Mașini - Filtru sub preț piață  (v1.3.1)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -350,7 +350,7 @@
 
     // 2. calculează prețul corect, scorul și marchează
     let deals = 0, withData = 0, suspects = 0;
-    const dealsForNotify = [];
+    const dealsOnScreen = [];
     for (const item of items) {
       if (item.year && item.km) withData++;
       const fair = fairPrice(item, items, globalMed);
@@ -368,15 +368,13 @@
         deals++;
         card.classList.add("olxmf-deal");
         addBadge(card, `▼ ${item.deltaPct}% · -${fromLei(fair - item.price)}`, "olxmf-badge");
-        if (settings.notify) {
-          dealsForNotify.push({
-            id: dealId(item),
-            title: item.title,
-            price: item.price,
-            priceText: fromLei(item.price),
-            deltaPct: item.deltaPct,
-          });
-        }
+        dealsOnScreen.push({
+          id: dealId(item),
+          title: item.title,
+          price: item.price,
+          priceText: fromLei(item.price),
+          deltaPct: item.deltaPct,
+        });
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
         continue; // ascuns => nu mai adăugăm restul
@@ -419,7 +417,10 @@
       addFavButton(card, item);
     }
 
-    if (dealsForNotify.length) notifyNewDeals(dealsForNotify);
+    // Ce e deja pe ecran nu merită notificare - doar îl înregistrăm, ca să nu
+    // fie raportat ca "nou" de reverificarea din fundal. Înregistrăm și când
+    // notificările sunt oprite, ca la repornirea lor să nu vină un val de alerte.
+    if (dealsOnScreen.length) sendDeals(dealsOnScreen, true);
 
     lastItems = items;
     updateStats({
@@ -591,17 +592,19 @@
 
   /* ================= Notificări (chrome.alarms + chrome.notifications) ================= */
 
-  // Trimite lista de chilipiruri văzute acum spre background.js, care decide
-  // singur care sunt chiar noi (nu s-au mai notificat) și afișează notificarea.
-  function notifyNewDeals(deals) {
+  // Trimite chilipirurile spre background.js, care ține minte ce a văzut deja.
+  // seed = true  -> doar le înregistrează, fără notificare (sunt pe ecran, le vede omul)
+  // seed = false -> notifică ce e nou față de ce s-a înregistrat până acum
+  function sendDeals(deals, seed) {
     try {
-      chrome.runtime.sendMessage({ type: "OLXMF_NEW_DEALS", items: deals });
+      chrome.runtime.sendMessage({ type: "OLXMF_NEW_DEALS", items: deals, seed: !!seed });
     } catch (_) { /* extensia s-a reîncărcat / context invalid - ignorăm */ }
   }
 
   // Reverificare "silențioasă": ia pagina curentă direct de pe server (fetch),
   // fără să reîncarce tab-ul și fără să atingă ce vede utilizatorul acum.
-  // Așa prindem anunțuri noi apărute între timp, fără să stea omul să dea refresh.
+  // Singurul loc care chiar declanșează notificări: doar ce apare aici, după
+  // ce omul e deja pe pagină, e cu adevărat "nou".
   async function silentRecheck() {
     if (!settings.notify) return;
     try {
@@ -629,7 +632,7 @@
           });
         }
       }
-      if (deals.length) notifyNewDeals(deals);
+      if (deals.length) sendDeals(deals, false);
     } catch (_) { /* offline sau eroare de rețea - ignorăm silențios */ }
   }
 
