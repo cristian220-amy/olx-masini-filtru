@@ -1,0 +1,57 @@
+========================================================
+  OLX Mașini - Filtru sub preț piață
+  Extensie pentru Chrome / Opera
+========================================================
+
+CE FACE
+-------
+Când ești pe OLX, pe o pagină de căutare cu mașini, extensia:
+  - citește prețurile tuturor anunțurilor de pe pagină
+  - calculează prețul MEDIAN (prețul "de piață")
+  - îți arată cu verde anunțurile care sunt mai ieftine
+    cu cel puțin X% față de median (chilipirurile)
+
+Ai un panou mic în dreapta sus unde poți regla:
+  - Pragul (cât de ieftin să fie ca să conteze) - de la 5% la 40%
+  - Cursul euro (dacă unele anunțuri sunt în €)
+  - Modul: "Evidențiază" (le colorează) sau
+           "Doar chilipiruri" (ascunde restul)
+
+
+!! FOARTE IMPORTANT !!
+----------------------
+Caută întâi UN model concret pe OLX (ex: "VW Golf 2015 diesel"
+sau "Dacia Duster 2018"). Median-ul are sens doar când compari
+mașini asemănătoare. Dacă amesteci o Dacia veche cu un BMW nou,
+media n-are nicio relevanță.
+
+
+CUM O INSTALEZI (Chrome sau Opera)
+----------------------------------
+1. Deschide browserul.
+
+2. Scrie în bara de adrese:
+     - pe Chrome:  chrome://extensions
+     - pe Opera:   opera://extensions
+   și apasă Enter.
+
+3. Sus în dreapta, pornește "Mod dezvoltator" / "Developer mode".
+
+4. Apasă butonul "Încarcă extensie despachetată" /
+   "Load unpacked".
+
+5. Alege folderul ăsta:
+     olx-masini-filtru
+   (folderul în care e fișierul manifest.json)
+
+6. Gata! Extensia e activă.
+
+7. Intră pe OLX, caută mașini, și o să apară panoul în
+   dreapta sus. 🚗
+
+
+NOTĂ
+----
+Extensia funcționează 100% în browserul tău, nu trimite
+nimic nicăieri. Dacă OLX își schimbă structura paginii
+cândva și nu mai găsește anunțurile, zi-mi și o repar.

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "OLX Mașini - Filtru sub preț piață",
+  "version": "1.0.0",
+  "description": "Evidențiază și filtrează anunțurile de mașini de pe OLX care au preț sub media pieței de pe pagina de căutare.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.olx.ro/*",
+    "https://olx.ro/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"],
+      "js": ["content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

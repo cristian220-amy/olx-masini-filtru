@@ -1,0 +1,131 @@
+/* ===== Panoul de control al extensiei ===== */
+#olxmf-panel {
+  position: fixed;
+  top: 90px;
+  right: 16px;
+  z-index: 2147483647;
+  width: 250px;
+  background: #ffffff;
+  color: #0e2a4e;
+  border: 1px solid #d9e2ee;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(11, 33, 74, 0.18);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+  user-select: none;
+}
+
+#olxmf-panel * { box-sizing: border-box; }
+
+#olxmf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #0b396e 0%, #082548 100%);
+  color: #fff;
+  cursor: move;
+}
+#olxmf-head b { font-size: 13px; letter-spacing: .2px; }
+#olxmf-toggle {
+  cursor: pointer;
+  background: rgba(255,255,255,.15);
+  border: none;
+  color: #fff;
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+#olxmf-body { padding: 12px; }
+#olxmf-body.olxmf-collapsed { display: none; }
+
+.olxmf-row { margin-bottom: 12px; }
+.olxmf-row label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #33475b;
+}
+.olxmf-row input[type="range"] { width: 100%; }
+.olxmf-row input[type="number"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cfd9e6;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.olxmf-val { font-weight: 700; color: #0b396e; }
+
+.olxmf-modes { display: flex; gap: 6px; }
+.olxmf-modes button {
+  flex: 1;
+  padding: 7px 4px;
+  border: 1px solid #cfd9e6;
+  background: #f4f7fb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #33475b;
+}
+.olxmf-modes button.olxmf-active {
+  background: #0b396e;
+  color: #fff;
+  border-color: #0b396e;
+}
+
+#olxmf-stats {
+  background: #eef3f9;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#olxmf-stats .olxmf-big { font-size: 16px; font-weight: 800; color: #0b396e; }
+#olxmf-deals { color: #0a8c7f; font-weight: 800; }
+
+#olxmf-rescan {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px;
+  border: none;
+  border-radius: 9px;
+  background: #0a8c7f;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+}
+#olxmf-rescan:hover { background: #0a6f65; }
+
+/* ===== Marcarea cardurilor ===== */
+.olxmf-deal {
+  outline: 3px solid #0a8c7f !important;
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+.olxmf-hidden { display: none !important; }
+
+.olxmf-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  background: #0a8c7f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  box-shadow: 0 4px 12px rgba(10, 140, 127, .4);
+  pointer-events: none;
+}
+.olxmf-badge-over {
+  background: #b0bccb;
+  box-shadow: none;
+}
