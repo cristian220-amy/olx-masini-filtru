@@ -8,6 +8,8 @@
      chrome.notifications DOAR pentru cele apărute după ce userul e pe pagină
      (cele deja vizibile vin marcate "seed" și sunt doar înregistrate).
    - Deschide chilipirurile în tab-uri noi la cererea panoului.
+   - Primește de la content.js scăderi de preț pe favorite și afișează o
+     notificare separată (fără legătură cu dedup-ul de la chilipiruri noi).
    ========================================================= */
 
 const ALARM_NAME = "olxmf-recheck";
@@ -47,6 +49,7 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (!msg) return;
   if (msg.type === "OLXMF_OPEN_TABS") return openTabs(msg.urls);
   if (msg.type === "OLXMF_NEW_DEALS") return handleDeals(msg.items, msg.seed);
+  if (msg.type === "OLXMF_PRICE_DROP") return handlePriceDrop(msg.item);
 });
 
 // Deschide chilipirurile în tab-uri de fundal. Din content script, window.open
@@ -92,9 +95,28 @@ function handleDeals(items, seed) {
   });
 }
 
+// Scăderi de preț pe favorite: id-ul notificării nu e chiar link-ul (ca la
+// chilipiruri), ca să nu se lovească de dedup-ul din handleDeals (un anunț
+// favorit a fost aproape sigur deja "văzut" ca link acolo). Ținem link-ul
+// separat, doar cât notificarea e pe ecran.
+const priceDropLinks = new Map();
+
+function handlePriceDrop(item) {
+  if (!item || !item.link) return;
+  const id = `pricedrop:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+  priceDropLinks.set(id, item.link);
+  chrome.notifications.create(id, {
+    type: "basic",
+    iconUrl: "icons/icon128.png",
+    title: `📉 Preț redus: ${item.oldPriceText} → ${item.newPriceText}`,
+    message: item.title || "",
+    priority: 1,
+  });
+}
+
 chrome.notifications.onClicked.addListener((notifId) => {
-  if (/^https?:\/\//.test(notifId)) {
-    chrome.tabs.create({ url: notifId });
-  }
+  const url = /^https?:\/\//.test(notifId) ? notifId : priceDropLinks.get(notifId);
+  if (url) chrome.tabs.create({ url });
+  priceDropLinks.delete(notifId);
   chrome.notifications.clear(notifId);
 });
