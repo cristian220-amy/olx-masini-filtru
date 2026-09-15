@@ -18,7 +18,7 @@ Pe o pagină de căutare OLX cu mașini, extensia:
 - **anunțurile favorite sunt urmărite** — dacă vânzătorul scade prețul, primești o notificare separată, chiar dacă anunțul nu mai apare printre chilipiruri;
 - **deschide toate chilipirurile** găsite, fiecare în tab nou, dintr-un click;
 - te **notifică** când apare un chilipir nou — reverifică pagina la ~3 minute, fără să dai tu refresh. Notificarea vine doar pentru anunțuri apărute **după** ce ești pe pagină; cele deja vizibile nu te deranjează;
-- poți **salva o căutare** (buton „💾 Salvează căutarea curentă") — extensia o verifică singură, la ~15 minute, în tab-uri de fundal, **chiar dacă n-ai niciun tab OLX deschis** cu căutarea aia.
+- poți **salva o căutare** (buton „💾 Salvează căutarea curentă") — extensia o verifică singură, în tab-uri de fundal, **chiar dacă n-ai niciun tab OLX deschis** cu căutarea aia. La fiecare ~15 minute verifică una dintre căutările salvate, pe rând (rotund) — cu mai multe căutări salvate, fiecare ajunge verificată mai rar, dar tab-urile se deschid/închid corect, fără să rămână „fantomă".
 
 Un panou în dreapta sus îți permite să reglezi:
 
