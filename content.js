@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.7.1)
+   OLX Mașini - Filtru sub preț piață  (v1.7.2)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -81,10 +81,16 @@
   // Extrage kilometrii dintr-un text ("97 751 km" / "97.751 km") -> int sau null
   function parseKm(text) {
     if (!text) return null;
-    const m = text.toLowerCase().match(/([\d][\d.\s]*)\s*km\b/);
+    // Grupul [\d.\s] e permisiv (ca să prindă "97 751" / "97.751"), dar asta
+    // înseamnă că poate "înghiți" din greșeală un an lipit alături (ex. text
+    // "2010 191.280 km" -> ar citi 2.010.191.280 km). Limităm lungimea
+    // capturii și, mai important, respingem orice rezultat nerealist -
+    // nicio mașină nu are peste 1.000.000 km, deci e sigur o eroare de
+    // parsare, nu o valoare reală.
+    const m = text.toLowerCase().match(/([\d][\d.\s]{0,10})\s*km\b/);
     if (!m) return null;
     const km = parseInt(m[1].replace(/[.\s]/g, ""), 10);
-    return isFinite(km) && km > 0 ? km : null;
+    return isFinite(km) && km > 0 && km <= 1000000 ? km : null;
   }
 
   // Extrage anul (1980..anul curent+1). Caută în text după ce am scos km-ul.
@@ -595,6 +601,14 @@
     try {
       chrome.storage.local.get({ olxmf_favs: [] }, (res) => {
         favorites = Array.isArray(res.olxmf_favs) ? res.olxmf_favs : [];
+        // Migrare: favorite salvate înainte de fix-ul din parseKm puteau avea
+        // km absurd de mare (an lipit de km, ex. 2.010.191.280). Le curățăm
+        // o dată, la încărcare, ca să nu rămână afișate greșit la nesfârșit.
+        let fixed = false;
+        for (const f of favorites) {
+          if (typeof f.km === "number" && f.km > 1000000) { f.km = null; fixed = true; }
+        }
+        if (fixed) saveFavorites();
         cb && cb();
       });
     } catch (_) { cb && cb(); }
@@ -1120,23 +1134,28 @@
       box.innerHTML = `🗑 Toate cele ${s.total} anunțuri au fost ascunse de filtre (${s.hidden}).<br>Relaxează opțiunile de mai sus.`;
       return;
     }
-    const sampleLine = s.extraPagesUsed
-      ? `Estimare pe <b>${s.poolSize}</b> anunțuri (pagina curentă + ${s.extraPagesUsed} pagini)`
+    const sampleTag = s.extraPagesUsed
+      ? `eșantion ${s.poolSize} anunțuri`
       : s.extraPagesLoading
-      ? `Estimare pe <b>${s.poolSize}</b> anunțuri <span class="olxmf-loading">(se extinde eșantionul…)</span>`
+      ? `<span class="olxmf-loading">se extinde eșantionul…</span>`
       : "";
 
+    const tags = [
+      sampleTag,
+      s.suspects ? `<span class="olxmf-tag olxmf-tag-warn">⚠ ${s.suspects} suspecte</span>` : "",
+      s.hidden ? `${s.hidden} ascunse` : "",
+    ].filter(Boolean).map((t) => (t.startsWith("<span") ? t : `<span class="olxmf-tag">${t}</span>`)).join("");
+
     box.innerHTML = `
-      <div class="olxmf-stat-grid">
-        <div class="olxmf-stat"><span class="olxmf-stat-num">${s.total}</span><span class="olxmf-stat-label">anunțuri</span></div>
-        <div class="olxmf-stat"><span class="olxmf-stat-num olxmf-stat-accent" id="olxmf-deals">${s.deals}</span><span class="olxmf-stat-label">chilipiruri</span></div>
-        <div class="olxmf-stat"><span class="olxmf-stat-num">${fromLei(s.med)}</span><span class="olxmf-stat-label">preț median</span></div>
+      <div class="olxmf-hero">
+        <span class="olxmf-hero-num" id="olxmf-deals">${s.deals}</span>
+        <span class="olxmf-hero-label">chilipiruri<br>din ${s.total} anunțuri</span>
       </div>
-      ${sampleLine ? `<div class="olxmf-note">${sampleLine}</div>` : ""}
-      <div class="olxmf-note">Cu an+km detectat: <b>${s.withData}</b>${
-        s.suspects ? ` &nbsp;·&nbsp; ⚠️ <b>${s.suspects}</b> suspecte` : ""
-      }</div>
-      ${s.hidden ? `<div class="olxmf-note">Ascunse (gunoi/dealeri): <b>${s.hidden}</b></div>` : ""}
+      <div class="olxmf-substats">
+        <span>Preț median <b>${fromLei(s.med)}</b></span>
+        <span>Cu date complete <b>${s.withData}</b></span>
+      </div>
+      ${tags ? `<div class="olxmf-tags">${tags}</div>` : ""}
     ` + histogramHTML(s.prices);
   }
 
