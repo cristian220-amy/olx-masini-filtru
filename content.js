@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.7.2)
+   OLX Mașini - Filtru sub preț piață  (v1.7.3)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -508,7 +508,7 @@
       if (item.isDeal) {
         deals++;
         card.classList.add("olxmf-deal");
-        addBadge(card, `▼ ${item.deltaPct}% · -${fromLei(fair - item.price)}`, "olxmf-badge");
+        addBadge(card, `▼ ${item.deltaPct}% · -${fromLei(fair - item.price)}`, "olxmf-badge olxmf-mono");
         dealsOnScreen.push({
           id: dealId(item),
           title: item.title,
@@ -520,7 +520,7 @@
         card.classList.add("olxmf-hidden");
         continue; // ascuns => nu mai adăugăm restul
       } else if (item.deltaPct > 5) {
-        addBadge(card, `+${item.deltaPct}%`, "olxmf-badge olxmf-badge-over");
+        addBadge(card, `+${item.deltaPct}%`, "olxmf-badge olxmf-badge-over olxmf-mono");
       }
 
       // --- #4: avertisment preț suspect ---
@@ -533,7 +533,7 @@
       const scoreCls =
         item.score >= 8 ? "olxmf-score-hi" : item.score >= 5 ? "olxmf-score-mid" : "olxmf-score-lo";
       const sb = document.createElement("div");
-      sb.className = "olxmf-score " + scoreCls;
+      sb.className = "olxmf-score olxmf-mono " + scoreCls;
       sb.textContent = item.score + "/10";
       sb.title = "Scor deal (preț + km + an)";
       badgeBox(card).appendChild(sb);
@@ -549,7 +549,7 @@
       }
       if (perParts.length) {
         const info = document.createElement("div");
-        info.className = "olxmf-perunit";
+        info.className = "olxmf-perunit olxmf-mono";
         info.textContent = perParts.join(" · ");
         card.appendChild(info);
       }
@@ -702,7 +702,7 @@
       if (f.link) { a.href = f.link; a.target = "_blank"; a.rel = "noopener"; }
 
       const meta = document.createElement("span");
-      meta.className = "olxmf-fav-meta";
+      meta.className = "olxmf-fav-meta olxmf-mono";
       const parts = [f.priceText, f.year, f.km ? f.km.toLocaleString("ro-RO") + " km" : null].filter(Boolean);
       meta.textContent = parts.join(" · ");
 

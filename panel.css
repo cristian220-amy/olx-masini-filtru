@@ -1,5 +1,14 @@
-/* ===== Panoul de control al extensiei ===== */
+/* ===== Panoul de control al extensiei =====
+   Nu putem încărca un font extern (Google Fonts) în siguranță - CSP-ul
+   paginii OLX ar putea bloca silențios cererea, fiindcă panoul e injectat
+   direct în pagina lor, nu într-un document al nostru. În loc de asta,
+   dăm identitate vizuală prin PERECHEA de fonturi de sistem: text obișnuit
+   cu fontul de UI, dar orice cifră (preț, scor, statistici) cu un font
+   monospațiat - look de "dashboard financiar", nu text de Word. */
 #olxmf-panel {
+  --olxmf-sans: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --olxmf-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Roboto Mono", monospace;
+
   position: fixed;
   top: 76px;
   right: 12px;
@@ -14,11 +23,18 @@
   border: 1px solid #e4e9f1;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(11, 33, 74, 0.14), 0 2px 6px rgba(11, 33, 74, 0.06);
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--olxmf-sans);
   font-size: 12.5px;
-  line-height: 1.4;
+  line-height: 1.45;
   user-select: none;
   overflow: hidden; /* rotunjește și marginea de jos a capului când corpul e ascuns */
+}
+
+#olxmf-panel .olxmf-mono,
+.olxmf-mono {
+  font-family: var(--olxmf-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 #olxmf-panel * { box-sizing: border-box; }
@@ -134,7 +150,9 @@
 .olxmf-row input[type="number"]:focus { border-color: #0a8c7f; }
 
 .olxmf-val {
-  font-weight: 800;
+  font-family: var(--olxmf-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
   color: #0a8c7f;
   font-size: 12px;
   background: #eaf6f4;
@@ -328,11 +346,13 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   margin-bottom: 10px;
 }
 .olxmf-hero-num {
+  font-family: var(--olxmf-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0a8c7f;
   line-height: 1;
-  letter-spacing: -.5px;
+  letter-spacing: -1px;
 }
 .olxmf-hero-label {
   font-size: 11.5px;
@@ -349,7 +369,12 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   font-size: 11.5px;
   color: #6a7b90;
 }
-.olxmf-substats b { color: #0b396e; font-weight: 700; }
+.olxmf-substats b {
+  color: #0b396e;
+  font-weight: 700;
+  font-family: var(--olxmf-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
 .olxmf-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
 .olxmf-tag {
   font-size: 10px;
@@ -513,6 +538,7 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 .olxmf-hist-axis {
   display: flex;
   justify-content: space-between;
+  font-family: var(--olxmf-mono, ui-monospace, monospace);
   font-size: 10px;
   color: #7a8da0;
   margin-top: 3px;
