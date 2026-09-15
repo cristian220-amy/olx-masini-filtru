@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.5.0)
+   OLX Mașini - Filtru sub preț piață  (v1.6.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -614,6 +614,8 @@
         link: item.link,
         title: item.title,
         priceText: fromLei(item.price),
+        lastPrice: item.price,      // pt. detectarea scăderilor de preț
+        lastCheckedAt: Date.now(),  // nu-l reverificăm imediat, abia la următorul ciclu
         year: item.year,
         km: item.km,
         addedAt: Date.now(),
@@ -780,9 +782,57 @@
     } catch (_) { /* offline sau eroare de rețea - ignorăm silențios */ }
   }
 
+  /* ================= Scăderi de preț pe favorite ================= */
+
+  const FAV_PRICE_CHECK_MIN_GAP_MS = 10 * 60 * 1000; // nu reverifica un favorit mai des de 10 min
+  const FAV_PRICE_CHECK_MAX_PER_CYCLE = 8; // cât de multe verificăm pe ciclu - nu bombardăm
+
+  // Reverifică prețul curent al anunțurilor favorite (fetch pe pagina
+  // individuală, nu pe căutare) și anunță dacă vânzătorul a scăzut prețul
+  // față de ultima verificare. Rulează pe același ciclu ca silentRecheck.
+  async function checkFavoritePriceDrops() {
+    if (!settings.notify || !favorites.length) return;
+    const now = Date.now();
+    const due = favorites
+      .filter((f) => f.link && now - (f.lastCheckedAt || 0) >= FAV_PRICE_CHECK_MIN_GAP_MS)
+      .slice(0, FAV_PRICE_CHECK_MAX_PER_CYCLE);
+    if (!due.length) return;
+
+    let changed = false;
+    for (const f of due) {
+      f.lastCheckedAt = now; // marcat imediat - nu reîncercăm la eșec chiar în ciclul următor
+      changed = true;
+      try {
+        const res = await fetch(f.link, { credentials: "include" });
+        if (!res.ok) continue;
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const pr = getCardPrice(doc); // funcționează și pe document întreg, nu doar pe un card
+        if (!pr) continue;
+        const newPrice = pr.info.lei;
+        if (typeof f.lastPrice === "number" && newPrice < f.lastPrice) {
+          try {
+            chrome.runtime.sendMessage({
+              type: "OLXMF_PRICE_DROP",
+              item: {
+                title: f.title,
+                link: f.link,
+                oldPriceText: fromLei(f.lastPrice),
+                newPriceText: fromLei(newPrice),
+              },
+            });
+          } catch (_) { /* context invalid - ignorăm */ }
+        }
+        f.lastPrice = newPrice;
+        f.priceText = fromLei(newPrice);
+      } catch (_) { /* offline / eroare de rețea - încercăm din nou la ciclul următor */ }
+    }
+    if (changed) { saveFavorites(); renderFavorites(); }
+  }
+
   if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((msg) => {
-      if (msg && msg.type === "OLXMF_RECHECK") silentRecheck();
+      if (msg && msg.type === "OLXMF_RECHECK") { silentRecheck(); checkFavoritePriceDrops(); }
     });
   }
 
