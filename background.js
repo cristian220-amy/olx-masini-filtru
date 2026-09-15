@@ -10,9 +10,11 @@
    - Deschide chilipirurile în tab-uri noi la cererea panoului.
    - Primește de la content.js scăderi de preț pe favorite și afișează o
      notificare separată (fără legătură cu dedup-ul de la chilipiruri noi).
-   - Ține un al doilea chrome.alarms care deschide, pe rând, în tab-uri de
-     fundal, "căutările salvate" - monitorizare chiar și fără niciun tab
-     OLX deschis manual de utilizator.
+   - Ține un al doilea chrome.alarms care deschide, una pe ciclu (rotund),
+     în tab-uri de fundal, "căutările salvate" - monitorizare chiar și fără
+     niciun tab OLX deschis manual de utilizator. Închiderea tab-ului e tot
+     printr-o alarmă, nu prin setTimeout - un service worker MV3 poate fi
+     oprit oricând de Chrome, iar un timer normal "în zbor" s-ar pierde.
    ========================================================= */
 
 const ALARM_NAME = "olxmf-recheck";
@@ -21,11 +23,9 @@ const MAX_NOTIF_PER_BATCH = 5;
 const MAX_SEEN_IDS = 300;
 
 const SAVED_SEARCH_ALARM = "olxmf-saved-search-check";
-const SAVED_SEARCH_PERIOD_MIN = 15; // mai rar decât recheck-ul unei singure pagini - deschidem tab-uri noi
-const MAX_SAVED_SEARCHES_PER_CYCLE = 5; // nu deschidem toate deodată, chiar dacă userul a salvat mai multe
-const SAVED_SEARCH_STAGGER_MS = 4000; // pauză între tab-uri, ca să nu tragem toate simultan
-const SAVED_SEARCH_SCAN_WAIT_MS = 6000; // timp acordat tab-ului să încarce + scaneze
-const SAVED_SEARCH_SAFETY_TIMEOUT_MS = 25000; // plasă de siguranță dacă tab-ul nu ajunge la "complete"
+const SAVED_SEARCH_PERIOD_MIN = 15;
+const CLOSE_ALARM_PREFIX = "olxmf-close-tab:";
+const SAVED_SEARCH_CLOSE_DELAY_MIN = 0.5; // 30s - tab-ul se închide indiferent ce se întâmplă cu restul
 
 function ensureAlarms() {
   chrome.alarms.get(ALARM_NAME, (existing) => {
@@ -46,6 +46,7 @@ chrome.runtime.onStartup.addListener(ensureAlarms);
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) return recheckOpenTabs();
   if (alarm.name === SAVED_SEARCH_ALARM) return runSavedSearchChecks();
+  if (alarm.name.startsWith(CLOSE_ALARM_PREFIX)) return closeTrackedTab(alarm.name);
 });
 
 function recheckOpenTabs() {
@@ -62,13 +63,11 @@ function recheckOpenTabs() {
   );
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// Deschide, pe rând (nu simultan), fiecare căutare salvată într-un tab de
-// fundal, lasă content script-ul să scaneze și să notifice, apoi închide
-// tab-ul. Staggered + limitat, ca să nu bombardăm OLX cu cereri simultane.
+// Verifică O SINGURĂ căutare salvată pe ciclu (rotund, pe rând), nu toate
+// deodată. Simplu, robust: nu ținem un lanț lung de await-uri/setTimeout în
+// service worker - un worker MV3 poate fi oprit oricând de Chrome, iar orice
+// timer "în zbor" atunci se pierde definitiv (asta lăsa tab-uri deschise la
+// nesfârșit înainte de acest fix).
 async function runSavedSearchChecks() {
   let list;
   try {
@@ -76,43 +75,68 @@ async function runSavedSearchChecks() {
     list = Array.isArray(res.olxmf_saved_searches) ? res.olxmf_saved_searches : [];
   } catch (_) { return; }
 
-  const due = list.filter((s) => s && typeof s.url === "string" && OLX_URL_RE.test(s.url)).slice(0, MAX_SAVED_SEARCHES_PER_CYCLE);
-  for (const s of due) {
-    await visitSavedSearch(s.url);
-    await sleep(SAVED_SEARCH_STAGGER_MS);
-  }
+  const valid = list.filter((s) => s && typeof s.url === "string" && OLX_URL_RE.test(s.url));
+  if (!valid.length) return;
+
+  let idx = 0;
+  try {
+    const res = await chrome.storage.session.get({ olxmf_saved_search_idx: 0 });
+    idx = (res.olxmf_saved_search_idx || 0) % valid.length;
+  } catch (_) {}
+  try { await chrome.storage.session.set({ olxmf_saved_search_idx: idx + 1 }); } catch (_) {}
+
+  openSavedSearchTab(valid[idx].url);
 }
 
-function visitSavedSearch(url) {
-  return new Promise((resolve) => {
-    chrome.tabs.create({ url, active: false }, (tab) => {
-      if (chrome.runtime.lastError || !tab || !tab.id) return resolve();
-      const tabId = tab.id;
-      let settled = false;
-
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        chrome.tabs.onUpdated.removeListener(onUpdated);
-        chrome.tabs.remove(tabId, () => { void chrome.runtime.lastError; });
-        resolve();
-      };
-
-      const onUpdated = (id, info) => {
-        if (id !== tabId || info.status !== "complete") return;
-        chrome.tabs.sendMessage(tabId, { type: "OLXMF_SAVED_SEARCH_SCAN" }, () => {
-          void chrome.runtime.lastError;
-        });
-        setTimeout(finish, SAVED_SEARCH_SCAN_WAIT_MS);
-      };
-      chrome.tabs.onUpdated.addListener(onUpdated);
-
-      // Dacă tab-ul nu ajunge niciodată la "complete" (pagină blocată, offline
-      // etc.), tot îl închidem - nu rămân tab-uri fantomă deschise la nesfârșit.
-      setTimeout(finish, SAVED_SEARCH_SAFETY_TIMEOUT_MS);
-    });
+// Deschide UN tab de fundal pt. o căutare salvată. Programăm imediat o
+// ALARMĂ (nu setTimeout) care garantează închiderea tab-ului - o alarmă
+// supraviețuiește opririi service worker-ului, spre deosebire de un timer.
+function openSavedSearchTab(url) {
+  chrome.tabs.create({ url, active: false }, (tab) => {
+    if (chrome.runtime.lastError || !tab || !tab.id) return;
+    const tabId = tab.id;
+    addPendingScanTab(tabId);
+    chrome.alarms.create(CLOSE_ALARM_PREFIX + tabId, { delayInMinutes: SAVED_SEARCH_CLOSE_DELAY_MIN });
   });
 }
+
+function closeTrackedTab(alarmName) {
+  const tabId = parseInt(alarmName.slice(CLOSE_ALARM_PREFIX.length), 10);
+  if (!isFinite(tabId)) return;
+  chrome.tabs.remove(tabId, () => { void chrome.runtime.lastError; });
+  removePendingScanTab(tabId);
+}
+
+function addPendingScanTab(tabId) {
+  chrome.storage.session.get({ olxmf_pending_scan_tabs: [] }, (res) => {
+    const pending = Array.isArray(res.olxmf_pending_scan_tabs) ? res.olxmf_pending_scan_tabs : [];
+    pending.push(tabId);
+    chrome.storage.session.set({ olxmf_pending_scan_tabs: pending });
+  });
+}
+
+function removePendingScanTab(tabId) {
+  chrome.storage.session.get({ olxmf_pending_scan_tabs: [] }, (res) => {
+    const pending = Array.isArray(res.olxmf_pending_scan_tabs) ? res.olxmf_pending_scan_tabs : [];
+    chrome.storage.session.set({ olxmf_pending_scan_tabs: pending.filter((id) => id !== tabId) });
+  });
+}
+
+// Ascultător înregistrat la nivel de top (nu într-un callback) - Chrome îl
+// re-atașează automat de fiecare dată când service worker-ul pornește, deci
+// supraviețuiește unei opriri la mijloc. Verifică, la orice tab care termină
+// de încărcat, dacă e unul dintre tab-urile noastre "în așteptare de scanare".
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== "complete") return;
+  chrome.storage.session.get({ olxmf_pending_scan_tabs: [] }, (res) => {
+    const pending = Array.isArray(res.olxmf_pending_scan_tabs) ? res.olxmf_pending_scan_tabs : [];
+    if (!pending.includes(tabId)) return;
+    chrome.tabs.sendMessage(tabId, { type: "OLXMF_SAVED_SEARCH_SCAN" }, () => {
+      void chrome.runtime.lastError;
+    });
+    removePendingScanTab(tabId);
+  });
+});
 
 const OLX_URL_RE = /^https:\/\/(www\.)?olx\.ro\//;
 
