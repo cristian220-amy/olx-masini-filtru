@@ -215,14 +215,14 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 .olxmf-adv-body { padding: 12px 11px 2px; }
 .olxmf-adv-body .olxmf-row:last-of-type { margin-bottom: 10px; }
 
-/* ===== Favorite în panou ===== */
-#olxmf-favs {
+/* ===== Secțiuni colapsabile din panou (Favorite / Căutări salvate) ===== */
+.olxmf-panel-section {
   margin-bottom: 12px;
   border: 1px solid #e9eef5;
   border-radius: 10px;
   overflow: hidden;
 }
-#olxmf-favs-head {
+.olxmf-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,7 +230,7 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   background: #f7f9fc;
   font-size: 11.5px;
 }
-#olxmf-favs-toggle {
+.olxmf-section-toggle {
   border: none;
   background: transparent;
   cursor: pointer;
@@ -238,9 +238,23 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   color: #33475b;
   padding: 0 4px;
 }
-#olxmf-favs-list { max-height: 160px; overflow-y: auto; }
-#olxmf-favs-list.olxmf-collapsed { display: none; }
+.olxmf-section-list { max-height: 160px; overflow-y: auto; }
+.olxmf-section-list.olxmf-collapsed { display: none; }
 .olxmf-favs-empty { padding: 9px 11px; font-size: 11.5px; color: #93a4b7; }
+.olxmf-section-btn {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 8px;
+  padding: 7px;
+  border: none;
+  border-radius: 8px;
+  background: #eef3f9;
+  color: #33475b;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.olxmf-section-btn:hover { filter: brightness(1.05); }
 .olxmf-fav-row {
   display: grid;
   grid-template-columns: 1fr auto;
