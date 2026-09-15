@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.7.3",
+  "version": "1.8.0",
   "description": "Chilipiruri auto pe OLX.",
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [
@@ -23,5 +23,11 @@
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*.woff2"],
+      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"]
+    }
+  ]
 }
