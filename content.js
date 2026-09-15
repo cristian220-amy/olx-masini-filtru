@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.6.0)
+   OLX Mașini - Filtru sub preț piață  (v1.7.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -36,6 +36,7 @@
   let settings = { ...DEFAULTS };
   let dominantCurrency = "eur"; // se recalculează la fiecare scanare
   let favorites = [];           // încărcate din chrome.storage.local
+  let forceNotifyNextScan = false; // true doar când background.js deschide tab-ul pt. o căutare salvată
 
   /* ================= Dealer / privat & anunțuri gunoi ================= */
 
@@ -554,7 +555,10 @@
     // Ce e deja pe ecran nu merită notificare - doar îl înregistrăm, ca să nu
     // fie raportat ca "nou" de reverificarea din fundal. Înregistrăm și când
     // notificările sunt oprite, ca la repornirea lor să nu vină un val de alerte.
-    if (dealsOnScreen.length) sendDeals(dealsOnScreen, true);
+    // Excepție: tab-urile deschise automat pt. o căutare salvată (nimeni nu se
+    // uită la ele) - acolo chiar vrem notificare pe ce găsim, nu doar "seed".
+    if (dealsOnScreen.length) sendDeals(dealsOnScreen, !forceNotifyNextScan);
+    forceNotifyNextScan = false;
 
     lastItems = items;
     updateStats({
@@ -710,6 +714,91 @@
     });
   }
 
+  /* ================= Căutări salvate (chrome.storage.sync) =================
+     Spre deosebire de favorite (anunțuri individuale), o "căutare salvată"
+     e o pagină de căutare OLX întreagă (marcă/preț/an/etc., orice ai filtrat
+     tu manual pe olx.ro). background.js le deschide periodic pe rând, în
+     tab-uri de fundal, ca să te anunțe de chilipiruri chiar și când n-ai
+     niciun tab OLX deschis cu căutarea aia. */
+
+  let savedSearches = [];
+  const MAX_SAVED_SEARCHES = 15; // suficient pt. uz personal, nu bombardăm OLX cu zeci de tab-uri
+
+  function loadSavedSearches(cb) {
+    try {
+      chrome.storage.sync.get({ olxmf_saved_searches: [] }, (res) => {
+        savedSearches = Array.isArray(res.olxmf_saved_searches) ? res.olxmf_saved_searches : [];
+        cb && cb();
+      });
+    } catch (_) { cb && cb(); }
+  }
+
+  function saveSavedSearchesList() {
+    try { chrome.storage.sync.set({ olxmf_saved_searches: savedSearches }); } catch (_) {}
+  }
+
+  function addSavedSearch(name) {
+    savedSearches = savedSearches.filter((s) => s.url !== baseSearchUrl()); // evită duplicate pe aceeași căutare
+    savedSearches.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, url: baseSearchUrl(), createdAt: Date.now() });
+    savedSearches = savedSearches.slice(0, MAX_SAVED_SEARCHES);
+    saveSavedSearchesList();
+    renderSavedSearches();
+  }
+
+  function removeSavedSearch(id) {
+    savedSearches = savedSearches.filter((s) => s.id !== id);
+    saveSavedSearchesList();
+    renderSavedSearches();
+  }
+
+  function renderSavedSearches() {
+    const list = document.getElementById("olxmf-searches-list");
+    const count = document.getElementById("olxmf-searchcount");
+    if (!list || !count) return;
+    count.textContent = savedSearches.length;
+    list.textContent = "";
+    if (!savedSearches.length) {
+      const empty = document.createElement("div");
+      empty.className = "olxmf-favs-empty";
+      empty.textContent = "Salvează căutarea curentă ca extensia s-o vegheze și când nu stai pe pagina asta.";
+      list.appendChild(empty);
+      return;
+    }
+    for (const s of savedSearches) {
+      const row = document.createElement("div");
+      row.className = "olxmf-fav-row";
+
+      const a = document.createElement("a");
+      a.className = "olxmf-fav-title";
+      a.textContent = s.name || "(fără nume)";
+      a.title = s.url || "";
+      if (s.url) { a.href = s.url; a.target = "_blank"; a.rel = "noopener"; }
+
+      const meta = document.createElement("span");
+      meta.className = "olxmf-fav-meta";
+      meta.textContent = "verificată automat, în fundal";
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "olxmf-fav-del";
+      del.textContent = "✕";
+      del.title = "Scoate din căutări salvate";
+      del.addEventListener("click", () => removeSavedSearch(s.id));
+
+      row.append(a, meta, del);
+      list.appendChild(row);
+    }
+  }
+
+  // Sincronizează căutările salvate între tab-uri OLX deschise
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "sync" || !changes.olxmf_saved_searches) return;
+      savedSearches = Array.isArray(changes.olxmf_saved_searches.newValue) ? changes.olxmf_saved_searches.newValue : [];
+      renderSavedSearches();
+    });
+  }
+
   /* ================= Deschide chilipirurile în tab-uri ================= */
 
   function openDeals(btn) {
@@ -833,6 +922,9 @@
   if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((msg) => {
       if (msg && msg.type === "OLXMF_RECHECK") { silentRecheck(); checkFavoritePriceDrops(); }
+      // Tab deschis de background.js special pt. o căutare salvată - nimeni
+      // nu se uită la el, deci notificăm direct pe ce găsim (nu doar "seed").
+      if (msg && msg.type === "OLXMF_SAVED_SEARCH_SCAN") { forceNotifyNextScan = true; scan(); }
     });
   }
 
@@ -906,12 +998,21 @@
 
         <div id="olxmf-stats"></div>
 
-        <div id="olxmf-favs">
-          <div id="olxmf-favs-head">
+        <div id="olxmf-favs" class="olxmf-panel-section">
+          <div id="olxmf-favs-head" class="olxmf-section-head">
             <b>⭐ Favorite (<span id="olxmf-favcount">0</span>)</b>
-            <button id="olxmf-favs-toggle" title="Arată / ascunde">▾</button>
+            <button id="olxmf-favs-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
           </div>
-          <div id="olxmf-favs-list"></div>
+          <div id="olxmf-favs-list" class="olxmf-section-list"></div>
+        </div>
+
+        <div id="olxmf-searches" class="olxmf-panel-section">
+          <div id="olxmf-searches-head" class="olxmf-section-head">
+            <b>🔍 Căutări salvate (<span id="olxmf-searchcount">0</span>)</b>
+            <button id="olxmf-searches-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
+          </div>
+          <div id="olxmf-searches-list" class="olxmf-section-list"></div>
+          <button id="olxmf-save-search" class="olxmf-section-btn">💾 Salvează căutarea curentă</button>
         </div>
 
         <div class="olxmf-actions">
@@ -975,6 +1076,18 @@
     panel.querySelector("#olxmf-favs-toggle").addEventListener("click", (e) => {
       const hidden = favsList.classList.toggle("olxmf-collapsed");
       e.target.textContent = hidden ? "▸" : "▾";
+    });
+
+    const searchesList = panel.querySelector("#olxmf-searches-list");
+    panel.querySelector("#olxmf-searches-toggle").addEventListener("click", (e) => {
+      const hidden = searchesList.classList.toggle("olxmf-collapsed");
+      e.target.textContent = hidden ? "▸" : "▾";
+    });
+    panel.querySelector("#olxmf-save-search").addEventListener("click", (e) => {
+      const name = prompt("Nume pentru această căutare (ex. „Golf diesel sub 5000€”):", document.title.replace(/\s*[-–|]\s*OLX.*$/i, "").trim());
+      if (name === null) return; // anulat
+      addSavedSearch(name.trim() || "Căutare fără nume");
+      flashButton(e.currentTarget, "✓ Salvat");
     });
 
     panel.querySelector("#olxmf-sort").addEventListener("click", sortByDeal);
@@ -1091,7 +1204,9 @@
   /* ================= Pornire ================= */
 
   function init() {
-    load(() => loadFavorites(() => { buildPanel(); renderFavorites(); scan(); observe(); }));
+    load(() => loadFavorites(() => loadSavedSearches(() => {
+      buildPanel(); renderFavorites(); renderSavedSearches(); scan(); observe();
+    })));
   }
 
   if (document.readyState === "loading") {
