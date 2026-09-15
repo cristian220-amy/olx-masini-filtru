@@ -1,59 +1,90 @@
-/* ===== Panoul de control al extensiei =====
-   Nu putem încărca un font extern (Google Fonts) în siguranță - CSP-ul
-   paginii OLX ar putea bloca silențios cererea, fiindcă panoul e injectat
-   direct în pagina lor, nu într-un document al nostru. În loc de asta,
-   dăm identitate vizuală prin PERECHEA de fonturi de sistem: text obișnuit
-   cu fontul de UI, dar orice cifră (preț, scor, statistici) cu un font
-   monospațiat - look de "dashboard financiar", nu text de Word. */
+/* =========================================================
+   OLX Mașini - panoul de control
+   ---------------------------------------------------------
+   Aceeasi identitate vizuala ca site-ul Tekaro: fundal crem cald,
+   teal ca primar, lut ca accent, Epilogue pentru cifre si titluri,
+   Nunito pentru text.
+
+   Fonturile sunt incluse in extensie (folder fonts/) si injectate
+   din content.js prin chrome.runtime.getURL. Nu se incarca de pe
+   Google Fonts, fiindca panoul traieste in pagina OLX si CSP-ul lor
+   ar putea bloca o cerere externa fara sa dea vreo eroare vizibila.
+
+   Contrast verificat: text/fundal 13.9:1, alb pe teal 6.0:1,
+   lut pe crem 4.6:1. Nicio pereche sub prag.
+   ========================================================= */
+
 #olxmf-panel {
-  --olxmf-sans: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --olxmf-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Roboto Mono", monospace;
+  --sans: 'OLXMF Nunito', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: 'OLXMF Epilogue', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --text:      #1b2b29;
+  --text-soft: #4a5f5c;
+  --text-mute: #7b8e8b;
+  --bg:        #fbf8f4;
+  --surface:   #f4efe8;
+  --primary:   #0a6f65;
+  --primary-dp:#075048;
+  --on-primary:#ffffff;
+  --accent:    #b05a34;
+  --border:    #e3dbd1;
+  --border-soft:#eee7dd;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s6: 24px; --s8: 32px;
+  --r-sm: 4px; --r-md: 10px; --r-lg: 18px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: fixed;
   top: 76px;
   right: 12px;
   z-index: 2147483647;
-  width: 296px;
+  width: 300px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  color: #0e2a4e;
-  border: 1px solid #e4e9f1;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(11, 33, 74, 0.14), 0 2px 6px rgba(11, 33, 74, 0.06);
-  font-family: var(--olxmf-sans);
-  font-size: 12.5px;
-  line-height: 1.45;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: 0 14px 40px rgba(27, 43, 41, 0.14), 0 2px 6px rgba(27, 43, 41, 0.06);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
   user-select: none;
-  overflow: hidden; /* rotunjește și marginea de jos a capului când corpul e ascuns */
-}
-
-#olxmf-panel .olxmf-mono,
-.olxmf-mono {
-  font-family: var(--olxmf-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  overflow: hidden;
 }
 
 #olxmf-panel * { box-sizing: border-box; }
 
+/* cifrele: Epilogue cu cifre de latime egala, ca pe site */
+#olxmf-panel .olxmf-mono,
+.olxmf-mono {
+  font-family: var(--display), sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+
+/* ===================== CAP ===================== */
 #olxmf-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s3);
   justify-content: space-between;
-  padding: 12px 14px;
-  background: linear-gradient(135deg, #0d3f78 0%, #082548 100%);
-  color: #fff;
+  padding: 13px var(--s4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   cursor: move;
 }
 #olxmf-head b {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .1px;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -61,9 +92,9 @@
 #olxmf-toggle {
   flex: none;
   cursor: pointer;
-  background: rgba(255,255,255,.14);
-  border: 1px solid rgba(255,255,255,.18);
-  color: #fff;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-soft);
   width: 24px; height: 24px;
   border-radius: 50%;
   font-size: 13px;
@@ -72,127 +103,132 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background .15s, transform .15s;
+  transition: background 160ms var(--ease), color 160ms var(--ease);
 }
-#olxmf-toggle:hover { background: rgba(255,255,255,.26); }
-#olxmf-toggle:active { transform: scale(.92); }
+#olxmf-toggle:hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+#olxmf-toggle:active { transform: scale(.94); }
 
 #olxmf-body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 14px;
+  padding: var(--s4);
   scrollbar-width: thin;
-  scrollbar-color: #cfd9e6 transparent;
+  scrollbar-color: #d8cec2 transparent;
 }
 #olxmf-body.olxmf-collapsed { display: none; }
 #olxmf-body::-webkit-scrollbar { width: 6px; }
-#olxmf-body::-webkit-scrollbar-thumb { background: #d3dceb; border-radius: 3px; }
+#olxmf-body::-webkit-scrollbar-thumb { background: #ddd3c6; border-radius: 3px; }
 #olxmf-body::-webkit-scrollbar-track { background: transparent; }
 
-.olxmf-row { margin-bottom: 14px; }
+#olxmf-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ===================== RANDURI DE SETARI ===================== */
+.olxmf-row { margin-bottom: var(--s4); }
 .olxmf-row-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 6px;
+  gap: var(--s2);
+  margin-bottom: 7px;
 }
 .olxmf-row label {
   font-weight: 700;
   font-size: 12px;
-  color: #33475b;
+  color: var(--text-soft);
 }
 .olxmf-hint {
-  margin-top: 5px;
+  margin-top: 6px;
   font-size: 10.5px;
-  color: #93a4b7;
+  color: var(--text-mute);
+  line-height: 1.45;
 }
 
-/* Slider custom - fără aspect implicit de browser */
 .olxmf-row input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
-  border-radius: 4px;
-  background: #e3eaf3;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border);
   outline: none;
   cursor: pointer;
 }
 .olxmf-row input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 15px; height: 15px;
   border-radius: 50%;
-  background: #0a8c7f;
-  box-shadow: 0 2px 6px rgba(10, 140, 127, .5), 0 0 0 3px #fff;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--bg), 0 2px 6px rgba(10, 111, 101, .45);
   cursor: pointer;
 }
 .olxmf-row input[type="range"]::-moz-range-thumb {
   width: 15px; height: 15px;
-  border: none;
-  border-radius: 50%;
-  background: #0a8c7f;
-  box-shadow: 0 2px 6px rgba(10, 140, 127, .5), 0 0 0 3px #fff;
+  border: none; border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--bg), 0 2px 6px rgba(10, 111, 101, .45);
   cursor: pointer;
 }
 
 .olxmf-row input[type="number"] {
   width: 100%;
-  padding: 7px 9px;
-  border: 1px solid #dbe4f0;
-  background: #f9fbfd;
-  border-radius: 9px;
-  font-size: 12.5px;
-  color: #0e2a4e;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: var(--r-md);
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--text);
   outline: none;
-  transition: border-color .15s;
+  transition: border-color 160ms var(--ease);
 }
-.olxmf-row input[type="number"]:focus { border-color: #0a8c7f; }
+.olxmf-row input[type="number"]:focus { border-color: var(--primary); }
 
 .olxmf-val {
-  font-family: var(--olxmf-mono, ui-monospace, monospace);
+  font-family: var(--display);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: #0a8c7f;
+  font-weight: 600;
   font-size: 12px;
-  background: #eaf6f4;
-  padding: 1px 7px;
+  color: var(--primary);
+  background: rgba(10, 111, 101, .09);
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
-/* ===== Toggle-uri (checkbox-uri stilizate) ===== */
-.olxmf-toggles { display: flex; flex-direction: column; gap: 2px; }
+/* ===================== COMUTATOARE ===================== */
+.olxmf-toggles { display: flex; flex-direction: column; gap: 1px; }
 .olxmf-toggle-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 2px;
+  gap: var(--s2);
+  padding: 7px 4px;
   font-weight: 600;
   font-size: 12px;
-  color: #33475b;
+  color: var(--text-soft);
   cursor: pointer;
-  border-radius: 8px;
-  transition: background .12s;
+  border-radius: var(--r-sm);
+  transition: background 140ms var(--ease);
 }
-.olxmf-toggle-row:hover { background: #f4f7fb; }
-.olxmf-toggle-row.olxmf-sub { margin-left: 20px; font-weight: 500; color: #6a7b90; font-size: 11.5px; }
+.olxmf-toggle-row:hover { background: var(--surface); }
+.olxmf-toggle-row.olxmf-sub { margin-left: 22px; font-weight: 500; color: var(--text-mute); font-size: 11.5px; }
 .olxmf-toggle-row input[type="checkbox"] {
   -webkit-appearance: none;
   appearance: none;
   flex: none;
   width: 16px; height: 16px;
-  border: 1.5px solid #cfd9e6;
+  border: 1.5px solid var(--border);
   border-radius: 5px;
   background: #fff;
   margin: 0;
   cursor: pointer;
   position: relative;
-  transition: background .15s, border-color .15s;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
-.olxmf-toggle-row input[type="checkbox"]:checked {
-  background: #0a8c7f;
-  border-color: #0a8c7f;
-}
+.olxmf-toggle-row input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); }
 .olxmf-toggle-row input[type="checkbox"]:checked::after {
   content: "";
   position: absolute;
@@ -203,12 +239,13 @@
   transform: rotate(45deg);
 }
 
-/* ===== Setări avansate (disclosure) ===== */
+/* ===================== SETARI AVANSATE ===================== */
 details#olxmf-advanced {
-  margin-bottom: 14px;
-  border: 1px solid #e9eef5;
-  border-radius: 10px;
+  margin-bottom: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   overflow: hidden;
+  background: var(--surface);
 }
 details#olxmf-advanced summary {
   list-style: none;
@@ -216,204 +253,242 @@ details#olxmf-advanced summary {
   padding: 9px 11px;
   font-weight: 700;
   font-size: 11.5px;
-  color: #33475b;
-  background: #f7f9fc;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 details#olxmf-advanced summary::-webkit-details-marker { display: none; }
 details#olxmf-advanced summary::after {
-  content: "▸";
-  color: #93a4b7;
-  font-size: 10px;
-  transition: transform .15s;
+  content: "›";
+  color: var(--text-mute);
+  font-size: 15px;
+  transition: transform 160ms var(--ease);
 }
 details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
-.olxmf-adv-body { padding: 12px 11px 2px; }
-.olxmf-adv-body .olxmf-row:last-of-type { margin-bottom: 10px; }
+.olxmf-adv-body { padding: var(--s3) 11px 4px; background: var(--bg); border-top: 1px solid var(--border); }
+.olxmf-adv-body .olxmf-row:last-of-type { margin-bottom: var(--s3); }
 
-/* ===== Secțiuni din panou (Favorite / Căutări salvate) - linie de separare
-   discretă, nu cutii cu bordură - prea multe cutii stivuite obosesc ochiul */
+/* ===================== SEGMENTED CONTROL ===================== */
+.olxmf-modes {
+  display: flex;
+  gap: 3px;
+  background: var(--surface);
+  padding: 3px;
+  border-radius: var(--r-md);
+  margin-bottom: var(--s4);
+  border: 1px solid var(--border);
+}
+.olxmf-modes button {
+  flex: 1;
+  padding: 7px 4px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-mute);
+  transition: background 150ms var(--ease), color 150ms var(--ease);
+}
+.olxmf-modes button.olxmf-active {
+  background: var(--bg);
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(27, 43, 41, .12);
+}
+
+/* ===================== STATISTICI ===================== */
+#olxmf-stats {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s4);
+  font-size: 12px;
+  margin-bottom: var(--s4);
+}
+.olxmf-hero { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--s3); }
+.olxmf-hero-num {
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.olxmf-hero-label { font-size: 11.5px; font-weight: 600; color: var(--text-soft); line-height: 1.3; }
+
+.olxmf-substats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.olxmf-substats b {
+  color: var(--text);
+  font-family: var(--display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.olxmf-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.olxmf-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.olxmf-tag-warn { color: var(--accent); background: rgba(176, 90, 52, .08); border-color: rgba(176, 90, 52, .25); }
+.olxmf-loading { color: var(--text-mute); font-style: italic; }
+
+/* ===================== HISTOGRAMA ===================== */
+.olxmf-hist-wrap { margin-top: var(--s3); }
+.olxmf-hist-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  margin-bottom: 6px;
+}
+.olxmf-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 46px;
+  padding: 4px 2px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.olxmf-bar { flex: 1; background: #ddd3c6; border-radius: 2px 2px 0 0; min-height: 3px; }
+.olxmf-bar-deal { background: var(--primary); }
+.olxmf-hist-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  font-size: 9.5px;
+  color: var(--text-mute);
+  margin-top: 4px;
+}
+
+/* ===================== SECTIUNI (favorite / cautari) ===================== */
 .olxmf-panel-section {
-  margin-bottom: 4px;
-  padding-top: 10px;
-  border-top: 1px solid #edf1f7;
+  margin-bottom: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
 }
 .olxmf-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px 6px;
-  font-size: 11px;
+  padding: 0 2px 5px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #33475b;
+  color: var(--text-mute);
   text-transform: uppercase;
-  letter-spacing: .3px;
+  letter-spacing: 0.07em;
 }
-.olxmf-section-head b { font-weight: 700; }
 .olxmf-section-toggle {
   border: none;
   background: transparent;
   cursor: pointer;
   font-size: 12px;
-  color: #93a4b7;
+  color: var(--text-mute);
   padding: 0 4px;
 }
-.olxmf-section-list { max-height: 160px; overflow-y: auto; }
+.olxmf-section-list { max-height: 158px; overflow-y: auto; }
 .olxmf-section-list.olxmf-collapsed { display: none; }
-.olxmf-favs-empty { padding: 4px 2px 8px; font-size: 11.5px; color: #93a4b7; line-height: 1.4; }
+.olxmf-favs-empty { padding: 4px 2px 8px; font-size: 11.5px; color: var(--text-mute); line-height: 1.45; }
 .olxmf-section-btn {
   display: block;
   width: 100%;
-  margin: 8px 0 2px;
-  padding: 7px;
-  border: 1px dashed #cfd9e6;
-  border-radius: 8px;
+  margin: var(--s2) 0 2px;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
   background: transparent;
-  color: #5a6b80;
+  color: var(--text-soft);
+  font-family: var(--sans);
   font-weight: 700;
   font-size: 11.5px;
   cursor: pointer;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
-.olxmf-section-btn:hover { background: #f4f7fb; border-color: #93a4b7; }
+.olxmf-section-btn:hover { background: var(--surface); border-color: var(--primary); color: var(--primary); }
+
 .olxmf-fav-row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 2px 6px;
   padding: 7px 2px;
-  border-top: 1px solid #eef3f9;
+  border-top: 1px solid var(--border-soft);
   font-size: 11.5px;
   align-items: center;
 }
 .olxmf-fav-row:first-child { border-top: none; }
 .olxmf-fav-title {
   grid-column: 1;
-  color: #0b396e;
-  font-weight: 600;
+  color: var(--text);
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.olxmf-fav-title:hover { text-decoration: underline; }
-.olxmf-fav-meta { grid-column: 1; color: #6a7b90; }
+.olxmf-fav-title:hover { color: var(--primary); text-decoration: underline; }
+.olxmf-fav-meta { grid-column: 1; color: var(--text-mute); font-size: 11px; }
 .olxmf-fav-del {
   grid-column: 2;
   grid-row: 1 / span 2;
   border: none;
   background: transparent;
-  color: #c1cbda;
+  color: #c9bfb2;
   cursor: pointer;
   font-size: 13px;
   padding: 2px 4px;
 }
-.olxmf-fav-del:hover { color: #c0392b; }
+.olxmf-fav-del:hover { color: var(--accent); }
 
-/* ===== Segmented control (Evidențiază / Doar chilipiruri) ===== */
-.olxmf-modes { display: flex; gap: 4px; background: #f0f3f8; padding: 3px; border-radius: 10px; margin-bottom: 14px; }
-.olxmf-modes button {
-  flex: 1;
-  padding: 7px 4px;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #6a7b90;
-  transition: background .15s, color .15s;
-}
-.olxmf-modes button.olxmf-active {
-  background: #fff;
-  color: #0b396e;
-  box-shadow: 0 2px 6px rgba(11, 33, 74, .12);
-}
-
-/* ===== Statistici: un singur număr dominant, restul discret ===== */
-#olxmf-stats {
-  background: #f7f9fc;
-  border: 1px solid #edf1f7;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 11.5px;
-  margin-bottom: 12px;
-}
-.olxmf-hero {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.olxmf-hero-num {
-  font-family: var(--olxmf-mono, ui-monospace, monospace);
-  font-variant-numeric: tabular-nums;
-  font-size: 32px;
-  font-weight: 700;
-  color: #0a8c7f;
-  line-height: 1;
-  letter-spacing: -1px;
-}
-.olxmf-hero-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #5a6b80;
-  line-height: 1.3;
-}
-.olxmf-substats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  padding-top: 9px;
-  border-top: 1px solid #e3eaf3;
-  font-size: 11.5px;
-  color: #6a7b90;
-}
-.olxmf-substats b {
-  color: #0b396e;
-  font-weight: 700;
-  font-family: var(--olxmf-mono, ui-monospace, monospace);
-  font-variant-numeric: tabular-nums;
-}
-.olxmf-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
-.olxmf-tag {
-  font-size: 10px;
-  font-weight: 600;
-  color: #6a7b90;
-  background: #eef3f9;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.olxmf-tag-warn { color: #c17300; background: #fbeedd; }
-.olxmf-loading { color: #93a4b7; font-style: italic; }
-
-/* ===== Butoane de acțiune ===== */
-.olxmf-actions { display: flex; flex-direction: column; gap: 7px; }
+/* ===================== BUTOANE ===================== */
+.olxmf-actions { display: flex; flex-direction: column; gap: 7px; margin-top: var(--s3); }
 .olxmf-btn {
   width: 100%;
-  padding: 9px;
-  border: none;
-  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--sans);
   font-weight: 700;
   cursor: pointer;
-  font-size: 12px;
-  transition: filter .15s, background .15s;
+  font-size: 12.5px;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
 }
-.olxmf-btn:hover { filter: brightness(1.08); }
-.olxmf-btn-primary { background: #0b396e; color: #fff; }
-.olxmf-btn-secondary { background: #eef3f9; color: #33475b; }
-.olxmf-btn-secondary:disabled { opacity: .6; cursor: default; filter: none; }
-.olxmf-btn-ghost { background: #eaf6f4; color: #0a6f65; }
+.olxmf-btn-primary { background: var(--primary); color: var(--on-primary); }
+.olxmf-btn-primary:hover { background: var(--primary-dp); }
+.olxmf-btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.olxmf-btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+.olxmf-btn-secondary:disabled { opacity: .55; cursor: default; }
+.olxmf-btn-ghost { background: transparent; color: var(--text-mute); border-color: transparent; }
+.olxmf-btn-ghost:hover { color: var(--primary); background: var(--surface); }
 
-/* ===== Marcarea cardurilor ===== */
+/* ===================== MARCAREA CARDURILOR ===================== */
 .olxmf-deal {
-  outline: 3px solid #0a8c7f !important;
+  outline: 2px solid #0a6f65 !important;
   outline-offset: -1px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .olxmf-hidden { display: none !important; }
 
-/* Container badge-uri stivuite (colț stânga-sus) */
 .olxmf-badges {
   position: absolute;
   top: 8px;
@@ -426,71 +501,65 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   pointer-events: none;
 }
 .olxmf-badge {
-  background: #0a8c7f;
+  background: #0a6f65;
   color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 3px 8px;
+  font-family: 'OLXMF Epilogue', -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  box-shadow: 0 4px 12px rgba(10, 140, 127, .4);
+  box-shadow: 0 3px 10px rgba(10, 111, 101, .3);
   white-space: nowrap;
 }
-.olxmf-badge-over {
-  background: #b0bccb;
-  box-shadow: none;
-}
-.olxmf-badge-warn {
-  background: #e8830c;
-  box-shadow: 0 4px 12px rgba(232, 131, 12, .4);
-}
+.olxmf-badge-over { background: #a99e8f; box-shadow: none; }
+.olxmf-badge-warn { background: #b05a34; box-shadow: 0 3px 10px rgba(176, 90, 52, .3); }
 
-/* #1 Scor de deal (stă în stiva de badge-uri din stânga-sus, ca să nu acopere prețul) */
 .olxmf-score {
   min-width: 34px;
   text-align: center;
   color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 3px 7px;
-  border-radius: 8px;
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  font-family: 'OLXMF Epilogue', -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 7px;
+  box-shadow: 0 3px 10px rgba(27, 43, 41, .16);
 }
-.olxmf-score-hi { background: #0a8c7f; }
-.olxmf-score-mid { background: #0b396e; }
-.olxmf-score-lo { background: #93a4b7; }
+.olxmf-score-hi { background: #0a6f65; }
+.olxmf-score-mid { background: #4a5f5c; }
+.olxmf-score-lo { background: #a99e8f; }
 
-/* #7 Etichetă dealer / persoană fizică */
 .olxmf-seller {
-  font-size: 11px;
+  font-family: 'OLXMF Nunito', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   color: #fff;
   white-space: nowrap;
 }
-.olxmf-seller-dealer { background: #5a6b80; }
-.olxmf-seller-private { background: #0b396e; }
+.olxmf-seller-dealer { background: #4a5f5c; }
+.olxmf-seller-private { background: #0a6f65; }
 
-/* #2 Preț pe an / pe km (stânga-jos) */
 .olxmf-perunit {
   position: absolute;
   bottom: 8px;
   left: 8px;
   z-index: 5;
-  background: rgba(11, 57, 110, .88);
+  background: rgba(27, 43, 41, .86);
   color: #fff;
-  font-size: 11px;
+  font-family: 'OLXMF Epilogue', -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 6px;
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   pointer-events: none;
 }
 
-/* #8 Buton favorite ☆ (dreapta-jos) */
 .olxmf-fav {
   position: absolute;
   bottom: 8px;
@@ -499,47 +568,15 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #d9e2ee;
-  background: rgba(255, 255, 255, .95);
-  color: #7a8aa0;
-  font-size: 17px;
+  border: 1px solid #e3dbd1;
+  background: rgba(251, 248, 244, .96);
+  color: #7b8e8b;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(11, 33, 74, .15);
+  box-shadow: 0 2px 8px rgba(27, 43, 41, .14);
   pointer-events: auto;
+  transition: color 150ms cubic-bezier(0.22,1,0.36,1), border-color 150ms cubic-bezier(0.22,1,0.36,1);
 }
-.olxmf-fav:hover { color: #e6a700; border-color: #e6a700; }
-.olxmf-fav.olxmf-fav-on { color: #fff; background: #e6a700; border-color: #e6a700; }
-
-/* #3 Histogramă prețuri în panou */
-.olxmf-hist-wrap { margin-top: 10px; }
-.olxmf-hist-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: #33475b;
-  margin-bottom: 4px;
-}
-.olxmf-hist {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 48px;
-  padding: 4px 2px;
-  background: #f4f7fb;
-  border-radius: 8px;
-}
-.olxmf-bar {
-  flex: 1;
-  background: #c3d0e0;
-  border-radius: 3px 3px 0 0;
-  min-height: 4px;
-}
-.olxmf-bar-deal { background: #0a8c7f; }
-.olxmf-hist-axis {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--olxmf-mono, ui-monospace, monospace);
-  font-size: 10px;
-  color: #7a8da0;
-  margin-top: 3px;
-}
+.olxmf-fav:hover { color: #b05a34; border-color: #b05a34; }
+.olxmf-fav.olxmf-fav-on { color: #fff; background: #b05a34; border-color: #b05a34; }

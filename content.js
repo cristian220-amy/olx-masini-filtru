@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.7.3)
+   OLX Mașini - Filtru sub preț piață  (v1.8.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -962,7 +962,33 @@
 
   /* ================= Panou ================= */
 
+  /* Fonturile sunt in extensie, nu pe Google Fonts. Panoul traieste in
+     pagina OLX, iar CSP-ul lor ar putea bloca o cerere externa fara sa
+     dea vreo eroare vizibila. chrome.runtime.getURL da o adresa a
+     extensiei, care nu trece prin CSP-ul paginii. */
+  function injectFonts() {
+    if (document.getElementById("olxmf-fonts")) return;
+    var url;
+    try { url = chrome.runtime.getURL(""); } catch (_) { return; } // context invalid
+    var css = "";
+    var faces = [
+      ["OLXMF Nunito", "fonts/Nunito-latin.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215"],
+      ["OLXMF Nunito", "fonts/Nunito-latin-ext.woff2", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+2113,U+2C60-2C7F,U+A720-A7FF"],
+      ["OLXMF Epilogue", "fonts/Epilogue-latin.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215"],
+      ["OLXMF Epilogue", "fonts/Epilogue-latin-ext.woff2", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+2113,U+2C60-2C7F,U+A720-A7FF"],
+    ];
+    for (const [family, file, range] of faces) {
+      css += `@font-face{font-family:'${family}';font-style:normal;font-weight:400 800;font-display:swap;` +
+             `src:url('${url}${file}') format('woff2');unicode-range:${range};}`;
+    }
+    const st = document.createElement("style");
+    st.id = "olxmf-fonts";
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function buildPanel() {
+    injectFonts();
     if (document.getElementById("olxmf-panel")) return;
     const panel = document.createElement("div");
     panel.id = "olxmf-panel";
