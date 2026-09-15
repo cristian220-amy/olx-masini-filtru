@@ -1,5 +1,5 @@
 /* =========================================================
-   OLX Mașini - Filtru sub preț piață  (v1.4.6)
+   OLX Mașini - Filtru sub preț piață  (v1.5.0)
    ---------------------------------------------------------
    Ce face:
    - Citește fiecare anunț de pe pagina de căutare OLX
@@ -99,6 +99,60 @@
     return null;
   }
 
+  /* ================= Detectare marcă + model ================= */
+  // Listă compactă cu mărcile/modelele cele mai frecvente pe piața din
+  // România. Euristică, neexhaustivă (ca detectSeller/isJunk) - suficientă
+  // ca să grupăm corect mașinile la calculul prețului corect (nu comparăm
+  // o Dacia cu un Audi doar pentru că au apărut pe aceeași pagină).
+  const CAR_CATALOG = [
+    { brand: "Dacia", aliases: [], models: ["Logan", "Sandero", "Duster", "Dokker", "Lodgy", "Spring", "Jogger"] },
+    { brand: "Volkswagen", aliases: ["vw"], models: ["Golf", "Passat", "Polo", "Tiguan", "Touran", "Jetta", "Bora", "Sharan", "Caddy", "Arteon", "T-Roc", "Up"] },
+    { brand: "Opel", aliases: [], models: ["Astra", "Corsa", "Insignia", "Vectra", "Zafira", "Meriva", "Mokka", "Combo", "Antara"] },
+    { brand: "Skoda", aliases: ["škoda"], models: ["Octavia", "Fabia", "Superb", "Rapid", "Kodiaq", "Karoq", "Yeti", "Scala"] },
+    { brand: "Ford", aliases: [], models: ["Focus", "Fiesta", "Mondeo", "Kuga", "Puma", "EcoSport", "Transit", "C-Max", "S-Max", "Galaxy"] },
+    { brand: "Renault", aliases: [], models: ["Megane", "Clio", "Scenic", "Laguna", "Captur", "Kadjar", "Talisman", "Fluence"] },
+    { brand: "Peugeot", aliases: [], models: ["208", "308", "3008", "5008", "508", "2008", "207", "407", "108"] },
+    { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 7", "X1", "X2", "X3", "X4", "X5", "X6"] },
+    { brand: "Audi", aliases: [], models: ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8"] },
+    { brand: "Mercedes-Benz", aliases: ["mercedes", "mb"], models: ["Clasa A", "Clasa B", "Clasa C", "Clasa E", "Clasa S", "GLA", "GLC", "GLE", "Vito", "Sprinter", "ML"] },
+    { brand: "Toyota", aliases: [], models: ["Corolla", "Yaris", "RAV4", "Auris", "Avensis", "C-HR", "Aygo"] },
+    { brand: "Hyundai", aliases: [], models: ["i10", "i20", "i30", "Tucson", "Santa Fe", "ix35", "Elantra"] },
+    { brand: "Kia", aliases: [], models: ["Sportage", "Ceed", "Rio", "Sorento", "Picanto"] },
+    { brand: "Fiat", aliases: [], models: ["Punto", "Panda", "500", "Tipo", "Doblo", "Bravo"] },
+    { brand: "Seat", aliases: [], models: ["Ibiza", "Leon", "Toledo", "Alhambra", "Arona", "Ateca"] },
+    { brand: "Citroen", aliases: ["citroën"], models: ["C1", "C2", "C3", "C4", "C5", "Berlingo", "Picasso"] },
+    { brand: "Honda", aliases: [], models: ["Civic", "Accord", "CR-V", "Jazz", "HR-V"] },
+    { brand: "Nissan", aliases: [], models: ["Qashqai", "Micra", "Juke", "X-Trail", "Note"] },
+    { brand: "Mazda", aliases: [], models: ["Mazda2", "Mazda3", "Mazda6", "CX-5", "CX-3", "CX-30"] },
+    { brand: "Volvo", aliases: [], models: ["S40", "S60", "V40", "V60", "XC60", "XC90"] },
+    { brand: "Suzuki", aliases: [], models: ["Swift", "Vitara", "SX4", "Jimny"] },
+    { brand: "Mitsubishi", aliases: [], models: ["Lancer", "ASX", "Outlander", "Pajero"] },
+    { brand: "Chevrolet", aliases: [], models: ["Aveo", "Cruze", "Spark", "Captiva"] },
+  ];
+
+  function escapeRe(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // Detectează marca + modelul dintr-un titlu de anunț -> { brand, model }
+  // (model poate fi null dacă marca e clară dar modelul nu e recunoscut)
+  // sau null dacă nici marca nu se potrivește cu nimic din catalog.
+  function detectBrandModel(title) {
+    if (!title) return null;
+    const t = title.toLowerCase();
+    for (const entry of CAR_CATALOG) {
+      const names = [entry.brand, ...entry.aliases];
+      const brandHit = names.some((n) => new RegExp(`\\b${escapeRe(n.toLowerCase())}\\b`).test(t));
+      if (!brandHit) continue;
+      for (const model of entry.models) {
+        const re = new RegExp(`\\b${escapeRe(model.toLowerCase())}\\b`);
+        if (re.test(t)) return { brand: entry.brand, model };
+      }
+      return { brand: entry.brand, model: null };
+    }
+    return null;
+  }
+
   /* ================= Selectare carduri ================= */
 
   function getCards(doc = document) {
@@ -166,8 +220,16 @@
   // Prețul corect pentru un anunț = median-ul mașinilor comparabile
   function fairPrice(item, all, globalMed) {
     const others = all.filter((o) => o !== item);
+    const sameModel = (o) => o.brand === item.brand && o.model === item.model;
 
-    // 1) an similar (±1) ȘI km similari (±40%)
+    // 0) ACELAȘI model (ex. Golf cu Golf, nu Golf cu Passat) ȘI an apropiat (±2)
+    //    - prioritar când căutarea e generală (mai multe mărci amestecate pe
+    //    aceeași pagină) și avem marca/modelul detectate din titlu.
+    if (item.brand && item.model) {
+      const pool = others.filter((o) => sameModel(o) && (!item.year || !o.year || Math.abs(o.year - item.year) <= 2));
+      if (pool.length >= 2) return median(pool.map((o) => o.price));
+    }
+    // 1) an similar (±1) ȘI km similari (±40%) - indiferent de marcă
     if (item.year && item.km) {
       const pool = others.filter(
         (o) =>
@@ -287,6 +349,8 @@
       const price = pr.info.lei;
       if (pr.info.currency === "eur") eur++; else lei++;
       const txt = card.textContent || "";
+      const title = getCardTitle(card);
+      const bm = detectBrandModel(title);
       items.push({
         card,
         price,
@@ -294,7 +358,9 @@
         year: parseYear(txt),
         km: parseKm(txt),
         link: getCardLink(card),
-        title: getCardTitle(card),
+        title,
+        brand: bm ? bm.brand : null,
+        model: bm ? bm.model : null,
       });
     }
     return { items, noPrice, cardCount: cards.length, eur, lei };
@@ -366,7 +432,7 @@
         if (!items.length) break; // pagină goală = am ajuns la capăt
         for (const it of items) {
           if (isJunk(it)) continue;
-          pool.push({ price: it.price, year: it.year, km: it.km });
+          pool.push({ price: it.price, year: it.year, km: it.km, brand: it.brand, model: it.model });
         }
       } catch (_) {
         break; // offline / eroare de rețea - ne oprim, folosim ce am adunat
