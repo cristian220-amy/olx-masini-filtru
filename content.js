@@ -371,11 +371,13 @@
     return Number(n).toLocaleString("ro-RO");
   }
 
-  function addEngineWarning(card, item) {
+  // Raportul pentru un anunț. Motorizarea vine din titlu, fiindcă pagina de
+  // căutare OLX nu dă combustibilul (verificat pe HTML salvat: cuvântul
+  // "Diesel" apare de zero ori).
+  function carReport(item) {
     if (typeof getCarReport !== "function") return null;
-
     const hint = olxmfEngineFromTitle(item.title);
-    const rep = getCarReport({
+    return getCarReport({
       brand: item.brand,
       model: item.model,
       year: item.year,
@@ -383,92 +385,140 @@
       engineCc: item.engineCc || hint.engineCc,
       cutie: item.gearbox || hint.cutie,
     });
-    if (!rep.probleme.length) return null;
+  }
 
-    const worst = rep.probleme[0];
-    const cost = worst.cost_lei ? `~${lei(worst.cost_lei[0])}-${lei(worst.cost_lei[1])} lei` : "";
+  /* Secțiunea din panou: ce se strică la mașinile de pe pagina asta.
+     Adunată o singură dată, nu împrăștiată pe fiecare card - pe un card
+     sunt deja patru etichete, iar a cincea acoperea poza. */
+  function renderEngineSection() {
+    const list = document.getElementById("olxmf-engines-list");
+    const count = document.getElementById("olxmf-enginecount");
+    if (!list || !count) return;
 
-    const el = document.createElement("div");
-    el.className =
-      "olxmf-engine " + (worst.gravitate === "mare" ? "olxmf-engine-hi" : "olxmf-engine-mid");
-    el.textContent = `🔧 ${worst.ce}${cost ? " · " + cost : ""}`;
-
-    /* Tooltip-ul poartă partea care valorează: ce-l întrebi la telefon și
-       ce verifici când ajungi la mașină. Sunt două momente diferite - întâi
-       suni ca să nu te duci degeaba, apoi verifici ca să nu cumperi prost. */
-    const L = [];
-
-    // Fără capacitatea motorului (pagina de căutare OLX n-o dă) pot rămâne
-    // mai multe variante. O spunem, în loc să alegem noi una și omul să
-    // creadă că e sigur.
-    if (rep.motoare.length > 1) {
-      L.push("Posibil unul dintre: " + rep.motoare.map((e) => e.nume).join(" / "));
-    } else if (rep.motoare.length === 1) {
-      L.push(rep.motoare[0].nume);
-    }
-    if (rep.modele.length) L.push(rep.modele[0].nume);
-
-    // Dacă omul citește un singur rând din tot, ăsta trebuie să fie.
-    if (rep.ce_conteaza) L.push("", "▸ CE CONTEAZĂ: " + rep.ce_conteaza);
-
-    if (rep.verdict) {
-      L.push("");
-      if (rep.verdict.cumpara_daca) L.push("✅ Cumpără dacă: " + rep.verdict.cumpara_daca);
-      if (rep.verdict.evita_daca) L.push("⛔ Evită dacă: " + rep.verdict.evita_daca);
-    }
-
-    L.push("", "Probleme cunoscute:");
-    for (const p of rep.probleme.slice(0, 5)) {
-      const c = p.cost_lei ? ` (~${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])} lei)` : "";
-      L.push(`• ${p.ce}${c}${p.cand ? " — " + p.cand : ""}`);
-    }
-
-    // Motoarele bune merită spuse la fel de tare ca cele proaste: altfel
-    // fiecare anunț are avertizare, iar omul le ignoră pe toate.
-    const bune = rep.motoare.filter((e) => e.bun);
-    if (bune.length) L.push("", "✅ " + bune[0].bun);
-
-    const intrebari = olxmfQuestions(rep.motoare.concat(rep.modele));
-    if (intrebari.length) {
-      L.push("", "La telefon, întreabă-l:");
-      for (const q of intrebari.slice(0, 6)) L.push("• " + q);
-    }
-
-    // Checklistul e grupat pe faze fiindcă fiecare fază costă mai mult timp
-    // decât cea dinainte: verificările de acasă îți spun dacă merită să te
-    // urci în mașină, alea de la fața locului dacă merită să conduci.
-    if (rep.checklist.length) {
-      let faza = null;
-      for (const c of rep.checklist) {
-        if (c.faza !== faza) {
-          faza = c.faza;
-          L.push("", (faza || "De verificat") + ":");
-        }
-        L.push("• " + c.ce);
+    // Grupăm pe motor: dacă pe pagină sunt 8 TDI și 3 TSI, alea sunt două
+    // discuții diferite, nu unsprezece anunțuri.
+    const perEngine = new Map();
+    let model = null;
+    for (const it of lastItems) {
+      const rep = it.raport;
+      if (!rep) continue;
+      if (!model && rep.modele.length) model = rep.modele[0];
+      for (const e of rep.motoare) {
+        if (!perEngine.has(e.id)) perEngine.set(e.id, { e, n: 0 });
+        perEngine.get(e.id).n++;
       }
     }
 
-    const critice = rep.rechemari.filter((r) => r.gravitate === "critica");
-    if (critice.length) {
-      L.push("", "⚠ Rechemări critice de verificat cu seria de șasiu:");
-      for (const r of critice) L.push("• " + r.ce);
+    const motoare = [...perEngine.values()].sort((a, b) => b.n - a.n);
+    count.textContent = motoare.length;
+    list.textContent = "";
+
+    if (!motoare.length && !model) {
+      const d = document.createElement("div");
+      d.className = "olxmf-fav-meta";
+      d.textContent =
+        "Niciun motor recunoscut pe pagina asta. Motorizarea se citește din titlu, " +
+        "iar multe anunțuri n-o scriu.";
+      list.appendChild(d);
+      return;
     }
 
-    if (!rep.verificat) L.push("", "(date neverificate încă de un om)");
+    const line = (txt, cls) => {
+      const d = document.createElement("div");
+      d.className = cls || "olxmf-fav-meta";
+      d.textContent = txt;
+      list.appendChild(d);
+      return d;
+    };
 
-    el.title = L.join("\n") + "\n\n(click = checklist de printat)";
+    if (model) {
+      line(model.nume, "olxmf-eng-model");
+      if (model.ce_conteaza) line("▸ " + model.ce_conteaza, "olxmf-eng-key");
+    }
 
-    // Checklistul nu e un document de citit, e un formular de completat: îl
-    // printezi, îl iei cu tine și scrii pe el la fața locului. De aia are
-    // faze - e ordinea în care îl parcurgi fizic.
-    el.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation(); // altfel cardul OLX ne duce la anunț
-      printChecklist(item, rep);
-    });
+    for (const { e, n } of motoare) {
+      const box = document.createElement("div");
+      box.className = "olxmf-eng-item";
 
-    badgeBox(card).appendChild(el);
-    return worst;
+      const head = document.createElement("div");
+      head.className = "olxmf-eng-head";
+      const nm = document.createElement("span");
+      nm.textContent = e.nume;
+      const cnt = document.createElement("span");
+      cnt.className = "olxmf-mono olxmf-eng-n";
+      cnt.textContent = n;
+      head.append(nm, cnt);
+      box.appendChild(head);
+
+      // Motoarele bune se spun la fel de tare ca cele proaste: dacă fiecare
+      // rând e o avertizare, omul le ignoră pe toate după o săptămână.
+      if (e.bun) {
+        const g = document.createElement("div");
+        g.className = "olxmf-eng-good";
+        g.textContent = "✅ " + e.bun;
+        box.appendChild(g);
+      }
+
+      for (const p of (e.probleme || []).slice(0, 3)) {
+        const row = document.createElement("div");
+        row.className = "olxmf-eng-prob" + (p.gravitate === "mare" ? " olxmf-eng-hi" : "");
+        const what = document.createElement("span");
+        what.textContent = p.ce;
+        const cost = document.createElement("b");
+        cost.className = "olxmf-mono";
+        cost.textContent = p.cost_lei ? `${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])}` : "";
+        row.append(what, cost);
+        if (p.semne) row.title = "Semne: " + p.semne;
+        box.appendChild(row);
+      }
+
+      list.appendChild(box);
+    }
+
+    if (model) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "olxmf-section-btn";
+      btn.textContent = "🖨 Checklist de vizionare (A4)";
+      btn.addEventListener("click", () => printChecklist(null, buildReportFor(model)));
+      list.appendChild(btn);
+    }
+
+    if (motoare.some((m) => !m.e.verificat)) {
+      line("Date neverificate încă de un om.", "olxmf-eng-warn");
+    }
+  }
+
+  // Raportul unui model, fără un anunț anume - pentru checklistul printat,
+  // care e per model, nu per mașină.
+  function buildReportFor(model) {
+    const motoare = [];
+    for (const it of lastItems) {
+      if (!it.raport) continue;
+      for (const e of it.raport.motoare) {
+        if (!motoare.some((x) => x.id === e.id)) motoare.push(e);
+      }
+    }
+    const probleme = [];
+    for (const e of motoare) {
+      for (const p of e.probleme || []) probleme.push({ ...p, sursa: e.nume });
+    }
+    for (const p of model.probleme || []) probleme.push({ ...p, sursa: model.nume });
+    const gr = { mare: 3, medie: 2, mica: 1 };
+    probleme.sort((a, b) => (gr[b.gravitate] || 0) - (gr[a.gravitate] || 0));
+
+    return {
+      motoare,
+      modele: [model],
+      probleme,
+      verdict: model.verdict || null,
+      ce_conteaza: model.ce_conteaza || null,
+      checklist: model.checklist || [],
+      rechemari: model.rechemari || [],
+      rezumat: model.rezumat || null,
+      intretinere: model.intretinere || null,
+      verificat: model.verificat === true && motoare.every((e) => e.verificat === true),
+    };
   }
 
   function esc(s) {
@@ -492,8 +542,14 @@
     }
 
     const intrebari = olxmfQuestions(rep.motoare.concat(rep.modele));
-    const titlu = [item.brand, item.model].filter(Boolean).join(" ") || item.title;
-    const numeMotor = rep.motoare.length ? rep.motoare[0].nume : "";
+    // Fără un anunț anume (buton din panou), checklistul e per model și
+    // câmpurile rămân goale, de completat cu pixul la fața locului.
+    const it = item || {};
+    const titlu =
+      [it.brand, it.model].filter(Boolean).join(" ") ||
+      it.title ||
+      (rep.modele.length ? rep.modele[0].nume : "Checklist vizionare");
+    const numeMotor = rep.motoare.length ? rep.motoare.map((e) => e.nume).join(" / ") : "";
 
     const camp = (et, val) =>
       `<div class="f"><span class="fl">${esc(et)}</span><span class="fv">${esc(val) || "&nbsp;"}</span></div>`;
@@ -530,13 +586,13 @@
 </style></head><body>
 <div class="noprint"><button onclick="window.print()">Printează</button></div>
 
-<h1>${esc(titlu)}${item.year ? " · " + item.year : ""}</h1>
+<h1>${esc(titlu)}${it.year ? " · " + it.year : ""}</h1>
 <div class="sub">${esc(numeMotor)}${rep.modele.length ? " · " + esc(rep.modele[0].nume) : ""}</div>
 
 <div class="fields">
-  ${camp("Preț cerut", fromLei(item.price))}
-  ${camp("Kilometri", item.km ? item.km.toLocaleString("ro-RO") + " km" : "")}
-  ${camp("An", item.year || "")}
+  ${camp("Preț cerut", it.price ? fromLei(it.price) : "")}
+  ${camp("Kilometri", it.km ? it.km.toLocaleString("ro-RO") + " km" : "")}
+  ${camp("An", it.year || "")}
   ${camp("Data vizionării", "")}
   ${camp("Vânzător / telefon", "")}
   ${camp("Serie șasiu (VIN)", "")}
@@ -566,7 +622,7 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       }</li>`).join("")}</ul>` : ""}
 
 <div class="note">
-  ${item.link ? esc(item.link) + "<br>" : ""}
+  ${it.link ? esc(it.link) + "<br>" : ""}
   Costurile sunt estimări pentru România, manoperă inclusă; variază mult între service-uri.
   ${rep.verificat ? "" : "Date neverificate încă de un om — tratează-le ca punct de pornire, nu ca adevăr."}
 </div>
@@ -1121,8 +1177,12 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       sb.title = "Scor deal (preț + km + an)";
       badgeBox(card).appendChild(sb);
 
-      // --- ce se strică la motorul ăsta ---
-      if (addEngineWarning(card, item)) engineWarnings++;
+      // Ce se strică la motorul ăsta nu mai stă pe card: pe un card sunt
+      // deja procentul, "preț suspect", scorul și eticheta OLX, iar un text
+      // de genul "pompe-duze · 2.500-7.000 lei" acoperea toată poza. Se
+      // adună și se arată o singură dată, în panou.
+      item.raport = carReport(item);
+      if (item.raport && item.raport.probleme.length) engineWarnings++;
 
       // --- #2: preț pe an de vechime / pe 1000 km ---
       const perParts = [];
@@ -1153,6 +1213,8 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     forceNotifyNextScan = false;
 
     lastItems = items;
+
+    renderEngineSection();
 
     // Colectăm DUPĂ ce s-a desenat tot: scrierea în bază e asincronă și nu
     // trebuie să întârzie nimic din ce vede omul pe ecran.
@@ -1619,6 +1681,14 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
           <button id="olxmf-rescan" class="olxmf-btn olxmf-btn-ghost">↻ Rescanează</button>
         </div>
 
+        <div id="olxmf-engines" class="olxmf-panel-section">
+          <div id="olxmf-engines-head" class="olxmf-section-head">
+            <b>🔧 Motoare pe pagina asta (<span id="olxmf-enginecount">0</span>)</b>
+            <button id="olxmf-engines-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
+          </div>
+          <div id="olxmf-engines-list" class="olxmf-section-list"></div>
+        </div>
+
         <div id="olxmf-favs" class="olxmf-panel-section">
           <div id="olxmf-favs-head" class="olxmf-section-head">
             <b>⭐ Favorite (<span id="olxmf-favcount">0</span>)</b>
@@ -1736,6 +1806,12 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       if (name === null) return; // anulat
       addSavedSearch(name.trim() || "Căutare fără nume");
       flashButton(e.currentTarget, "✓ Salvat");
+    });
+
+    const engList = panel.querySelector("#olxmf-engines-list");
+    panel.querySelector("#olxmf-engines-toggle").addEventListener("click", (e) => {
+      const hidden = engList.classList.toggle("olxmf-collapsed");
+      e.target.textContent = hidden ? "▸" : "▾";
     });
 
     const dbList = panel.querySelector("#olxmf-db-list");
