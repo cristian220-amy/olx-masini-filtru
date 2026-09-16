@@ -580,3 +580,47 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 }
 .olxmf-fav:hover { color: #b05a34; border-color: #b05a34; }
 .olxmf-fav.olxmf-fav-on { color: #fff; background: #b05a34; border-color: #b05a34; }
+
+/* ===================== DENSITATE =====================
+   Panoul ajunsese la trei ecrane de derulat: sase sectiuni, toate
+   deschise din start. Ce conteaza cu adevarat - cate chilipiruri sunt -
+   ajunsese sub pliu, iar setarile, pe care le atingi o data la
+   instalare, stateau sus.
+
+   Aici doar strangem spatiul. Ordinea sectiunilor si care pornesc
+   inchise se decid in content.js, nu in CSS. */
+
+#olxmf-body { padding: 13px; }
+
+/* Statistica e acum primul lucru din panou. */
+#olxmf-stats { margin-bottom: var(--s3); }
+
+.olxmf-row-tight { margin-bottom: var(--s2); }
+
+/* Un camp de trei caractere nu are ce cauta pe toata latimea. */
+.olxmf-row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.olxmf-row-inline label { margin: 0; }
+.olxmf-row-inline input[type="number"] {
+  width: 74px;
+  flex: 0 0 auto;
+  text-align: right;
+  padding: 6px 9px;
+}
+
+.olxmf-panel-section { margin-bottom: 0; padding-top: var(--s2); }
+.olxmf-section-head { padding-bottom: 3px; }
+
+/* Cand sectiunea e stransa, se duce si butonul ei: altfel raman patru
+   butoane orfane sub patru titluri inchise, si n-am castigat nimic. */
+.olxmf-panel-section:has(.olxmf-section-list.olxmf-collapsed) .olxmf-section-btn {
+  display: none;
+}
+
+.olxmf-actions { margin-top: var(--s2); margin-bottom: var(--s3); }
+#olxmf-advanced { margin-top: var(--s2); }

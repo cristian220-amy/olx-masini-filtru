@@ -17,6 +17,12 @@
      oprit oricând de Chrome, iar un timer normal "în zbor" s-ar pierde.
    ========================================================= */
 
+// Baza de date locală cu anunțuri. Stă aici, în service worker, nu în
+// pagină: IndexedDB dintr-un content script trăiește pe originea paginii,
+// iar "www.olx.ro" și "olx.ro" sunt origini diferite - am avea două baze
+// separate fără să ne dăm seama.
+importScripts("db.js");
+
 const ALARM_NAME = "olxmf-recheck";
 const ALARM_PERIOD_MIN = 3;
 const MAX_NOTIF_PER_BATCH = 5;
@@ -140,12 +146,65 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
 
 const OLX_URL_RE = /^https:\/\/(www\.)?olx\.ro\//;
 
-chrome.runtime.onMessage.addListener((msg) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "OLXMF_OPEN_TABS") return openTabs(msg.urls);
   if (msg.type === "OLXMF_NEW_DEALS") return handleDeals(msg.items, msg.seed);
   if (msg.type === "OLXMF_PRICE_DROP") return handlePriceDrop(msg.item);
+
+  // Colectorul: content.js trimite ce a găsit, noi scriem în bază.
+  // Răspundem asincron, de aceea întoarcem true.
+  if (msg.type === "olxmf_collect") {
+    collectIntoDb(msg.items, msg.ctx)
+      .then((result) => sendResponse({ ok: true, result }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  if (msg.type === "olxmf_db_stats") {
+    olxmfStats()
+      .then((stats) => sendResponse({ ok: true, stats }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  if (msg.type === "olxmf_db_export") {
+    olxmfExportAll()
+      .then((data) => sendResponse({ ok: true, data }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
 });
+
+/* ================= Colector =================
+   Scrie anunțurile primite și, din când în când, marchează drept dispărute
+   pe cele pe care nu le-am mai văzut de mult. Dispariția e cel mai apropiat
+   lucru de un semnal de vânzare pe care îl putem obține: prețurile cerute
+   sunt păreri, faptul că anunțul a fost retras e un eveniment. */
+
+const GONE_SWEEP_MIN_GAP_MS = 6 * 60 * 60 * 1000; // cel mult o maturare la 6h
+const GONE_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;  // prag generos, vezi db.js
+
+async function collectIntoDb(items, ctx) {
+  const result = await olxmfUpsertMany(items, ctx);
+
+  // Maturarea are sens doar pe o generație: acolo știm că am parcurs
+  // aceeași căutare și că lipsa unui anunț chiar înseamnă ceva.
+  const gen = ctx && ctx.gen;
+  if (gen) {
+    const key = "olxmf_last_gone_sweep:" + gen;
+    const store = await chrome.storage.session.get({ [key]: 0 });
+    if (Date.now() - (store[key] || 0) > GONE_SWEEP_MIN_GAP_MS) {
+      try {
+        const swept = await olxmfMarkGone(gen, GONE_MAX_AGE_MS);
+        result.gone = swept.marked;
+        await chrome.storage.session.set({ [key]: Date.now() });
+      } catch (_) { /* maturarea e optională, nu stricăm colectarea pentru ea */ }
+    }
+  }
+
+  return result;
+}
 
 // Deschide chilipirurile în tab-uri de fundal. Din content script, window.open
 // repetat e blocat de popup blocker; din extensie nu.
