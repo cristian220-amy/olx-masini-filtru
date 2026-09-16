@@ -1266,7 +1266,13 @@
       groups.get(parent).push(it);
     }
     for (const [parent, list] of groups) {
-      list.sort((a, b) => a.price / a.fair - b.price / b.fair);
+      // Sortăm după scorul afișat pe card, nu doar după discount: altfel
+      // butonul spune una și badge-ul arată alta. Scorul e întreg (1-10),
+      // deci departajăm în interiorul aceleiași note după cât de mult e
+      // sub prețul corect.
+      list.sort(
+        (a, b) => (b.score || 0) - (a.score || 0) || a.price / a.fair - b.price / b.fair
+      );
       for (const it of list) parent.appendChild(it.card);
     }
   }
@@ -1495,7 +1501,18 @@
       ? `<span class="olxmf-loading">se extinde eșantionul…</span>`
       : "";
 
+    // Când aproape niciun anunț n-are și an, și km, fairPrice nu poate
+    // compara pe mașini asemănătoare și cade pe mediana globală - aceeași
+    // valoare pentru toată lumea. Atunci "sortează după chilipir" devine, în
+    // tăcere, "sortează după preț", iar procentele afișate nu înseamnă nimic.
+    // Degradarea asta trebuie să se VADĂ, nu să pară că merge.
+    const weak = s.total >= 5 && s.withData / s.total < 0.3;
+    const weakTag = weak
+      ? `<span class="olxmf-tag olxmf-tag-warn">⚠ estimare slabă: doar ${s.withData}/${s.total} cu an și km</span>`
+      : "";
+
     const tags = [
+      weakTag,
       sampleTag,
       s.suspects ? `<span class="olxmf-tag olxmf-tag-warn">⚠ ${s.suspects} suspecte</span>` : "",
       s.hidden ? `${s.hidden} ascunse` : "",
