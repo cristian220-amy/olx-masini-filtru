@@ -476,12 +476,28 @@
     }
 
     if (model) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "olxmf-section-btn";
-      btn.textContent = "🖨 Checklist de vizionare (A4)";
-      btn.addEventListener("click", () => printChecklist(null, buildReportFor(model)));
-      list.appendChild(btn);
+      // Sursele publicate dau un PDF de printat. Dar nimeni n-are printer
+      // lângă el când se duce să vadă o mașină - are telefonul. Deci:
+      // copiezi textul, ți-l dai pe WhatsApp, îl deschizi acolo.
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "olxmf-section-btn";
+      copy.textContent = "📋 Copiază checklistul (pentru telefon)";
+      copy.addEventListener("click", (e) => {
+        const txt = checklistText(buildReportFor(model));
+        navigator.clipboard.writeText(txt).then(
+          () => flashButton(e.currentTarget, "✓ Copiat - dă-ți-l pe WhatsApp"),
+          () => flashButton(e.currentTarget, "✕ n-a mers")
+        );
+      });
+      list.appendChild(copy);
+
+      const print = document.createElement("button");
+      print.type = "button";
+      print.className = "olxmf-section-btn";
+      print.textContent = "🖨 Sau printează-l (A4)";
+      print.addEventListener("click", () => printChecklist(null, buildReportFor(model)));
+      list.appendChild(print);
     }
 
     if (motoare.some((m) => !m.e.verificat)) {
@@ -519,6 +535,63 @@
       intretinere: model.intretinere || null,
       verificat: model.verificat === true && motoare.every((e) => e.verificat === true),
     };
+  }
+
+  /* Checklistul ca text simplu. Se citește la fel de bine în WhatsApp, în
+     Notițe sau într-un SMS - adică fix acolo unde o să fie când ești lângă
+     mașină. Fără formatare care se strică la copiat. */
+  function checklistText(rep) {
+    const L = [];
+    const model = rep.modele.length ? rep.modele[0] : null;
+
+    L.push(model ? model.nume.toUpperCase() : "CHECKLIST VIZIONARE");
+    if (rep.motoare.length) L.push(rep.motoare.map((e) => e.nume).join(" / "));
+    L.push("");
+
+    if (rep.ce_conteaza) L.push("CE CONTEAZA: " + rep.ce_conteaza, "");
+
+    if (rep.probleme.length) {
+      L.push("PUNCTE SLABE");
+      for (const p of rep.probleme.slice(0, 6)) {
+        const c = p.cost_lei ? `  ${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])} lei` : "";
+        L.push(`- ${p.ce}${c}`);
+        if (p.cand) L.push(`  cand: ${p.cand}`);
+      }
+      L.push("");
+    }
+
+    const intrebari = olxmfQuestions(rep.motoare.concat(rep.modele));
+    if (intrebari.length) {
+      L.push("LA TELEFON");
+      for (const q of intrebari) L.push("- " + q);
+      L.push("");
+    }
+
+    let faza = null;
+    for (const c of rep.checklist) {
+      if (c.faza !== faza) {
+        faza = c.faza;
+        L.push((faza || "DE VERIFICAT").toUpperCase());
+      }
+      L.push("[ ] " + c.ce);
+      if (c.cum) L.push("    " + c.cum);
+    }
+
+    const critice = rep.rechemari.filter((r) => r.gravitate === "critica");
+    if (critice.length) {
+      L.push("", "RECHEMARI (cere seria de sasiu)");
+      for (const r of critice) L.push("- " + r.ce);
+    }
+
+    L.push("", "De completat la fata locului:");
+    L.push("Pret cerut: ........  Km: ........  An: ........");
+    L.push("Vanzator: ........  Telefon: ........");
+    L.push("VIN: ........................");
+
+    if (!rep.verificat) {
+      L.push("", "(date neverificate - punct de pornire, nu adevar absolut)");
+    }
+    return L.join("\n");
   }
 
   function esc(s) {
