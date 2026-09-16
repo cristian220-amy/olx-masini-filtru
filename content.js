@@ -81,16 +81,29 @@
   // Extrage kilometrii dintr-un text ("97 751 km" / "97.751 km") -> int sau null
   function parseKm(text) {
     if (!text) return null;
-    // Grupul [\d.\s] e permisiv (ca să prindă "97 751" / "97.751"), dar asta
-    // înseamnă că poate "înghiți" din greșeală un an lipit alături (ex. text
-    // "2010 191.280 km" -> ar citi 2.010.191.280 km). Limităm lungimea
-    // capturii și, mai important, respingem orice rezultat nerealist -
-    // nicio mașină nu are peste 1.000.000 km, deci e sigur o eroare de
-    // parsare, nu o valoare reală.
-    const m = text.toLowerCase().match(/([\d][\d.\s]{0,10})\s*km\b/);
-    if (!m) return null;
-    const km = parseInt(m[1].replace(/[.\s]/g, ""), 10);
-    return isFinite(km) && km > 0 && km <= 1000000 ? km : null;
+
+    // OLX pune anul și kilometrii în ACELAȘI element, lipiți: "2017  218 000 km".
+    // Grupul [\d.\s] e permisiv ca să prindă "97 751" și "97.751", dar tocmai
+    // de aceea înghite și anul de alături: din "2017  218 000 km" citea
+    // 17.218.000 km. Plafonul de un milion respingea valoarea - corect - dar
+    // rezultatul era că pierdeam kilometrii CU TOTUL, la absolut toate
+    // anunțurile. De acolo venea "cu date complete: 0" în panou, iar fără an
+    // și km fairPrice cădea pe mediana globală și marca jumătate din pagină
+    // drept chilipir.
+    // Soluția: scoatem întâi anul, apoi citim ce a rămas.
+    const read = (s) => {
+      const m = s.toLowerCase().match(/([\d][\d.\s]{0,10})\s*km\b/);
+      if (!m) return null;
+      const km = parseInt(m[1].replace(/[.\s]/g, ""), 10);
+      return isFinite(km) && km > 0 && km <= 1000000 ? km : null;
+    };
+
+    const v = read(String(text).replace(/\b(19[89]\d|20[0-5]\d)\b/g, " "));
+    if (v !== null) return v;
+
+    // Mașină aproape nouă, unde kilometrajul chiar arată ca un an
+    // ("2017 km"): atunci scoaterea anului a șters exact ce căutam.
+    return read(String(text));
   }
 
   // Extrage anul (1980..anul curent+1). Caută în text după ce am scos km-ul.
