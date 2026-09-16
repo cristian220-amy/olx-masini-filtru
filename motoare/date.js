@@ -159,25 +159,118 @@ olxmfRegisterEngine({
   id: "bmw-n47",
   nume: "BMW N47 2.0d",
   verificat: false,
-  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2007, 2012] },
-  modele: ["Seria 1 E87/E81", "Seria 3 E90/E91", "Seria 5 E60/F10", "X1 E84", "X3 F25"],
+  // Până în MARTIE 2015, nu până la facelift. Schimbarea pe B47 nu coincide
+  // cu LCI-ul (care a început în iulie 2015), deci există exemplare
+  // pre-facelift care au deja B47 și invers. O regulă pe an le clasifică
+  // greșit - de aia anii se suprapun cu B47 și arătăm ambele variante.
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2007, 2015] },
+  modele: ["Seria 1 E87/F20", "Seria 3 E90/F30", "Seria 5 E60/F10", "X1 E84", "X3 F25"],
   probleme: [
     {
       ce: "lanț de distribuție",
-      unde: "în SPATELE motorului, lângă cutie",
+      unde: "în SPATELE motorului, lângă volantă",
       cand: "100.000-200.000 km",
-      cost_lei: [6000, 9000],
+      cost_lei: [4500, 10000],
       gravitate: "mare",
-      semne: "zgomot de lanț la pornirea la rece, dinspre spatele motorului",
+      semne:
+        "zăngănit metalic la pornirea la rece, mai mult de câteva secunde, " +
+        "dinspre spatele motorului",
       intreaba: [
         "s-a schimbat lanțul de distribuție? ai factura?",
         "face vreun zgomot la pornire dimineața?",
         "pot să vin dimineața, să-l pornesc eu cu motorul rece?",
+        "la câți km s-a schimbat uleiul? (intervalele scurte contează aici)",
       ],
       nota:
-        "Cea mai scumpă reparație obișnuită de pe piață: se scoate motorul " +
-        "ca să se ajungă la lanț. Un N47 la preț bun nu e chilipir dacă " +
-        "lanțul n-a fost făcut - e reparația care te așteaptă.",
+        "Cea mai scumpă reparație obișnuită de pe piață: se scoate motorul ca " +
+        "să se ajungă la lanț. Un N47 la preț bun nu e chilipir dacă lanțul " +
+        "n-a fost făcut - e reparația care te așteaptă. ATENȚIE: nu te lua " +
+        "după facelift ca să afli ce motor e. Citește codul de pe bloc sau " +
+        "cere-i BMW-ului să-l confirme după seria de șasiu.",
+    },
+    {
+      ce: "clapete de turbulență (swirl flaps) se sfărâmă",
+      cand: "peste 150.000 km",
+      cost_lei: [500, 3000],
+      gravitate: "mare",
+      semne: "niciunul până se rup; bucățile ajung în motor și fac pagubă mare",
+      intreaba: ["s-au scos sau înlocuit clapetele din galeria de admisie?"],
+    },
+    {
+      ce: "actuatorul turbinei cu geometrie variabilă se gripează",
+      cand: "peste 150.000 km, mai des pe mașini de oraș",
+      cost_lei: [1200, 5000],
+      gravitate: "medie",
+      semne: "intrare în avarie, pierdere de putere",
+      intreaba: ["a intrat vreodată în avarie?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-b47",
+  nume: "BMW B47 2.0d",
+  verificat: false,
+  // Din 2014-2015, în funcție de model. Se suprapune intenționat cu N47.
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2014, 2022] },
+  modele: ["Seria 1 F20", "Seria 2", "Seria 3 F30/G20", "Seria 5 F10/G30", "X1", "X3"],
+  bun:
+    "Succesorul lui N47 și motivul principal pentru care merită să cauți un " +
+    "exemplar mai nou: lanțul și admisia au fost reproiectate, iar riscul de " +
+    "lanț scade mult. Lanțul a rămas totuși în spatele motorului.",
+  probleme: [
+    {
+      ce: "întinzător de lanț (serie revizuită ulterior)",
+      cand: "oricând, pe exemplarele cu întinzătorul vechi",
+      cost_lei: [3000, 7000],
+      gravitate: "medie",
+      semne: "zgomot la pornirea la rece",
+      intreaba: ["face zgomot la pornire dimineața?"],
+      nota:
+        "Riscul e mult mai mic decât la N47, dar nu e zero: producătorul a " +
+        "scos un întinzător revizuit. Un zăngănit la rece pe un B47 tot merită " +
+        "verificat, nu ignorat.",
+    },
+  ],
+});
+
+/* Comun ambelor motoare 2.0d de la BMW */
+olxmfRegisterEngine({
+  id: "bmw-20d-egr",
+  nume: "BMW 2.0d - răcitor EGR (rechemare cu risc de incendiu)",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2011, 2018] },
+  modele: ["Seria 1", "Seria 3", "Seria 5", "X1", "X3"],
+  probleme: [
+    {
+      ce: "răcitorul EGR crapă - rechemare pentru RISC DE INCENDIU",
+      cand: "oricând",
+      cost_lei: [0, 4000],
+      gravitate: "mare",
+      semne: "pierdere de antigel fără pată vizibilă",
+      intreaba: [
+        "s-a făcut rechemarea pentru răcitorul EGR? cere-mi confirmarea de la BMW",
+      ],
+      nota:
+        "Se face gratuit în rechemare, DAR se aplică după seria de șasiu, nu " +
+        "la toate mașinile. Nu cumpăra fără confirmare de la BMW că s-a făcut. " +
+        "Rechemarea a fost extinsă de mai multe ori din 2018 încoace.",
+    },
+    {
+      ce: "filtru de particule înfundat",
+      cand: "peste 150.000 km pe traseu urban scurt",
+      cost_lei: [1200, 5000],
+      gravitate: "medie",
+      semne: "regenerări dese, martor aprins, consum crescut",
+      intreaba: ["mașina a mers mai mult prin oraș sau pe autostradă?"],
+    },
+    {
+      ce: "valva EGR se încarcă cu calamină",
+      cand: "peste 120.000 km",
+      cost_lei: [800, 2200],
+      gravitate: "mica",
+      semne: "ralanti neregulat, putere redusă",
+      intreaba: [],
     },
   ],
 });

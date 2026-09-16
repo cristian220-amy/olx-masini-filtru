@@ -18,7 +18,9 @@
         "motoare/index.js",
         "motoare/date.js",
         "motoare/date-2.js",
+        "motoare/date-3.js",
         "motoare/modele.js",
+        "motoare/modele-2.js",
         "content.js"
       ],
       "css": ["panel.css"],
