@@ -456,9 +456,126 @@
 
     if (!rep.verificat) L.push("", "(date neverificate încă de un om)");
 
-    el.title = L.join("\n");
+    el.title = L.join("\n") + "\n\n(click = checklist de printat)";
+
+    // Checklistul nu e un document de citit, e un formular de completat: îl
+    // printezi, îl iei cu tine și scrii pe el la fața locului. De aia are
+    // faze - e ordinea în care îl parcurgi fizic.
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation(); // altfel cardul OLX ne duce la anunț
+      printChecklist(item, rep);
+    });
+
     badgeBox(card).appendChild(el);
     return worst;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* Pagina de printat. Se completează singură cu datele anunțului - asta e
+     diferența față de un checklist generic: nu mai scrii de mână prețul,
+     kilometrii și linkul, ci doar ce constați la fața locului. */
+  function printChecklist(item, rep) {
+    const faze = [];
+    let cur = null;
+    for (const c of rep.checklist) {
+      if (!cur || cur.nume !== c.faza) {
+        cur = { nume: c.faza || "De verificat", pasi: [] };
+        faze.push(cur);
+      }
+      cur.pasi.push(c);
+    }
+
+    const intrebari = olxmfQuestions(rep.motoare.concat(rep.modele));
+    const titlu = [item.brand, item.model].filter(Boolean).join(" ") || item.title;
+    const numeMotor = rep.motoare.length ? rep.motoare[0].nume : "";
+
+    const camp = (et, val) =>
+      `<div class="f"><span class="fl">${esc(et)}</span><span class="fv">${esc(val) || "&nbsp;"}</span></div>`;
+
+    const html = `<!doctype html><html lang="ro"><head><meta charset="utf-8">
+<title>Checklist ${esc(titlu)}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 11px/1.45 "Nunito", system-ui, sans-serif; color: #1b2b29; margin: 0; }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: -0.02em; }
+  .sub { color: #4a5f5c; font-size: 10.5px; margin-bottom: 10px; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; margin-bottom: 12px; }
+  .f { border-bottom: 1px solid #c9bfb2; padding-bottom: 2px; }
+  .fl { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .06em; color: #7b8e8b; }
+  .fv { font-weight: 700; }
+  .key { background: #f4efe8; border-left: 3px solid #0a6f65; padding: 7px 10px; margin-bottom: 12px; }
+  h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: #0a6f65;
+       margin: 13px 0 5px; border-bottom: 1px solid #e3dbd1; padding-bottom: 3px; }
+  .step { display: flex; gap: 7px; margin-bottom: 6px; break-inside: avoid; }
+  .box { flex: 0 0 11px; height: 11px; border: 1.2px solid #4a5f5c; border-radius: 2px; margin-top: 2px; }
+  .step b { display: block; }
+  .step span { color: #4a5f5c; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin-bottom: 3px; break-inside: avoid; }
+  .wp { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9bfb2; padding: 2px 0; }
+  .wp b { font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+  .note { margin-top: 12px; font-size: 9px; color: #7b8e8b; border-top: 1px solid #e3dbd1; padding-top: 6px; }
+  .cols { columns: 2; column-gap: 16px; }
+  @media print { .noprint { display: none; } }
+  .noprint { position: fixed; top: 10px; right: 10px; }
+  .noprint button { font: inherit; padding: 7px 13px; border-radius: 7px; border: 0;
+                    background: #0a6f65; color: #fff; font-weight: 700; cursor: pointer; }
+</style></head><body>
+<div class="noprint"><button onclick="window.print()">Printează</button></div>
+
+<h1>${esc(titlu)}${item.year ? " · " + item.year : ""}</h1>
+<div class="sub">${esc(numeMotor)}${rep.modele.length ? " · " + esc(rep.modele[0].nume) : ""}</div>
+
+<div class="fields">
+  ${camp("Preț cerut", fromLei(item.price))}
+  ${camp("Kilometri", item.km ? item.km.toLocaleString("ro-RO") + " km" : "")}
+  ${camp("An", item.year || "")}
+  ${camp("Data vizionării", "")}
+  ${camp("Vânzător / telefon", "")}
+  ${camp("Serie șasiu (VIN)", "")}
+</div>
+
+${rep.ce_conteaza ? `<div class="key"><b>Ce contează cel mai mult:</b> ${esc(rep.ce_conteaza)}</div>` : ""}
+
+${rep.probleme.length ? `<h2>Puncte slabe cunoscute</h2>${rep.probleme
+      .slice(0, 6)
+      .map((p) => `<div class="wp"><span>${esc(p.ce)}${p.cand ? " — " + esc(p.cand) : ""}</span>${
+        p.cost_lei ? `<b>${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])} lei</b>` : ""
+      }</div>`)
+      .join("")}` : ""}
+
+${faze.map((f) => `<h2>${esc(f.nume)}</h2>${f.pasi
+      .map((p) => `<div class="step"><div class="box"></div><div><b>${esc(p.ce)}</b>${
+        p.cum ? `<span>${esc(p.cum)}</span>` : ""
+      }</div></div>`)
+      .join("")}`).join("")}
+
+${intrebari.length ? `<h2>De întrebat la telefon</h2><div class="cols"><ul>${intrebari
+      .map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div>` : ""}
+
+${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.rechemari
+      .map((r) => `<li>${esc(r.ce)}${r.ani ? " (" + esc(r.ani) + ")" : ""}${
+        r.gravitate === "critica" ? " — <b>critică</b>" : ""
+      }</li>`).join("")}</ul>` : ""}
+
+<div class="note">
+  ${item.link ? esc(item.link) + "<br>" : ""}
+  Costurile sunt estimări pentru România, manoperă inclusă; variază mult între service-uri.
+  ${rep.verificat ? "" : "Date neverificate încă de un om — tratează-le ca punct de pornire, nu ca adevăr."}
+</div>
+</body></html>`;
+
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
   }
 
   function addBadge(card, text, cls) {

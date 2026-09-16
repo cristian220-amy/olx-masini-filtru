@@ -641,7 +641,7 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   line-height: 1.25;
   letter-spacing: -0.005em;
   white-space: normal;
-  cursor: help;
+  cursor: pointer;
 }
 .olxmf-engine-hi  { background: #b05a34; color: #fff; }
 .olxmf-engine-mid { background: #f2e4d8; color: #7a3d20; border: 1px solid #e0c4ae; }

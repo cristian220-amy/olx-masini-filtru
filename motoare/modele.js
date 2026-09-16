@@ -103,6 +103,13 @@ olxmfRegisterModel({
         "la ~60.000 km - dacă nu s-a făcut niciodată, e un semn.",
     },
     {
+      faza: "Înainte să te duci",
+      ce: "La 2017-2018: întreabă de garanția de perforare",
+      cum:
+        "12 ani de la prima înmatriculare. Află data primei înmatriculări și " +
+        "verifică la SEAT dacă mai e valabilă - poate conta la revânzare.",
+    },
+    {
       faza: "La mașină",
       ce: "Vasul de expansiune, cu motorul RECE",
       cum:
