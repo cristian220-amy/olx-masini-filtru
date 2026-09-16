@@ -362,6 +362,55 @@
     }
     return box;
   }
+  /* Ce se strică la motorul din anunț.
+     Partea asta nu vine din date, ci din cunoaștere - și e singura din
+     extensie pe care n-o poate copia nimeni cu un scraper. Un BMW 320d din
+     2010 la preț bun nu e chilipir dacă lanțul n-a fost făcut: filtrul de
+     preț îi dă 9/10, aici scrie de ce nu e. */
+  function addEngineWarning(card, item) {
+    if (typeof getEngineInfo !== "function") return null;
+
+    const hint = olxmfEngineFromTitle(item.title);
+    const engines = getEngineInfo({
+      brand: item.brand,
+      year: item.year,
+      fuel: item.fuel || hint.fuel,
+      engineCc: item.engineCc || hint.engineCc,
+    });
+    if (!engines.length) return null;
+
+    const worst = olxmfWorstProblem(engines);
+    if (!worst) return null;
+
+    const intrebari = olxmfQuestions(engines);
+    const cost = worst.cost_lei
+      ? `~${worst.cost_lei[0].toLocaleString("ro-RO")}-${worst.cost_lei[1].toLocaleString("ro-RO")} lei`
+      : "";
+
+    const el = document.createElement("div");
+    el.className =
+      "olxmf-engine " + (worst.gravitate === "mare" ? "olxmf-engine-hi" : "olxmf-engine-mid");
+    el.textContent = `🔧 ${worst.ce}${cost ? " · " + cost : ""}`;
+
+    // Tooltip-ul poartă partea cea mai valoroasă: ce-l întrebi pe om.
+    // Fără capacitatea motorului (pagina de căutare OLX n-o dă) pot rămâne
+    // mai multe variante plauzibile. O spunem, în loc să alegem noi una și
+    // omul să creadă că e sigur.
+    const linii =
+      engines.length > 1
+        ? [`Posibil unul dintre: ${engines.map((e) => e.nume).join(" / ")}`]
+        : [engines[0].nume];
+    if (worst.unde) linii.push("Unde: " + worst.unde);
+    if (worst.cand) linii.push("Când: " + worst.cand);
+    if (worst.semne) linii.push("Semne: " + worst.semne);
+    if (worst.nota) linii.push("", worst.nota);
+    if (intrebari.length) linii.push("", "Întreabă-l:", ...intrebari.map((q) => "• " + q));
+    el.title = linii.join("\n");
+
+    badgeBox(card).appendChild(el);
+    return worst;
+  }
+
   function addBadge(card, text, cls) {
     const b = document.createElement("div");
     b.className = cls;
@@ -857,7 +906,7 @@
     const medYear = median(items.filter((i) => i.year).map((i) => i.year));
 
     // 2. calculează prețul corect, scorul și marchează
-    let deals = 0, withData = 0, suspects = 0;
+    let deals = 0, withData = 0, suspects = 0, engineWarnings = 0;
     const dealsOnScreen = [];
     for (const item of items) {
       if (item.year && item.km) withData++;
@@ -905,6 +954,9 @@
       sb.title = "Scor deal (preț + km + an)";
       badgeBox(card).appendChild(sb);
 
+      // --- ce se strică la motorul ăsta ---
+      if (addEngineWarning(card, item)) engineWarnings++;
+
       // --- #2: preț pe an de vechime / pe 1000 km ---
       const perParts = [];
       if (item.year) {
@@ -946,6 +998,7 @@
       withData,
       hidden,
       parts,
+      engineWarnings,
       suspects,
       poolSize: comparisonPool.length,
       extraPagesUsed: extraPool.length ? settings.extraPages : 0,
@@ -1577,6 +1630,7 @@
       weakTag,
       sampleTag,
       s.parts ? `🔧 ${s.parts} piese scoase` : "",
+      s.engineWarnings ? `<span class="olxmf-tag olxmf-tag-warn">🔧 ${s.engineWarnings} cu motor de verificat</span>` : "",
       s.suspects ? `<span class="olxmf-tag olxmf-tag-warn">⚠ ${s.suspects} suspecte</span>` : "",
       s.hidden ? `${s.hidden} ascunse` : "",
     ].filter(Boolean).map((t) => (t.startsWith("<span") ? t : `<span class="olxmf-tag">${t}</span>`)).join("");

@@ -624,3 +624,24 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 
 .olxmf-actions { margin-top: var(--s2); margin-bottom: var(--s3); }
 #olxmf-advanced { margin-top: var(--s2); }
+
+/* ===================== AVERTIZARE MOTOR =====================
+   Sta in aceeasi stiva din stanga-sus ca scorul, ca sa nu acopere
+   pretul. Culoarea e lut, nu rosu: nu e o alarma, e "uite ce intrebi
+   inainte sa te duci 200 km". */
+
+.olxmf-engine {
+  display: inline-block;
+  max-width: 230px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-family: 'OLXMF Nunito', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  white-space: normal;
+  cursor: help;
+}
+.olxmf-engine-hi  { background: #b05a34; color: #fff; }
+.olxmf-engine-mid { background: #f2e4d8; color: #7a3d20; border: 1px solid #e0c4ae; }

@@ -1,0 +1,289 @@
+/* =========================================================
+   motoare/date.js - baza de cunoștințe despre motoare
+   ---------------------------------------------------------
+   PRIMA VARIANTĂ. Toate au "verificat: false": sunt scrise din ce
+   știu, nu verificate de nimeni. Trebuie citite și corectate înainte
+   să ajungă la utilizatori - un detaliu care sună credibil și e greșit
+   e mai rău decât niciun detaliu, fiindcă omul se bazează pe el.
+
+   Costurile sunt estimări pentru România, manoperă inclusă, și variază
+   mult între service autorizat și unul de cartier. Sunt acolo ca să dea
+   ordinul de mărime ("mii, nu sute"), nu ca deviz.
+
+   Câmpul "intreaba" e cel mai valoros din tot fișierul: aia e diferența
+   dintre "motorul ăsta are o problemă cunoscută" și "uite exact ce-i
+   spui omului la telefon".
+
+   Potrivire: marca și combustibilul trebuie să dea; capacitatea și
+   puterea doar restrâng, fiindcă pagina de căutare OLX nu le oferă.
+   ========================================================= */
+
+const VAG = ["volkswagen", "vw", "audi", "skoda", "seat"];
+
+/* ---------------- GRUPUL VAG ---------------- */
+
+olxmfRegisterEngine({
+  id: "vag-14-tsi-ea111",
+  nume: "VAG 1.4 TSI (EA111)",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "benzina", cc: [1350, 1420], ani: [2006, 2013] },
+  modele: ["Golf 5/6", "Octavia 2", "Leon 2", "A3 8P", "Passat B6/B7", "Polo 5", "Ibiza 4"],
+  probleme: [
+    {
+      ce: "lanț de distribuție sărit",
+      cand: "de la 60.000 km, oricând după",
+      cost_lei: [3000, 5000],
+      gravitate: "mare",
+      semne: "zăngănit metalic la pornirea la rece, primele 2-3 secunde",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție? ai factura?",
+        "pot să-l pornesc eu, cu motorul complet rece?",
+      ],
+    },
+    {
+      ce: "segmenți și consum de ulei",
+      cand: "peste 120.000 km",
+      cost_lei: [8000, 15000],
+      gravitate: "mare",
+      semne: "consumă peste 0,5 l ulei la 1.000 km, fum albăstrui",
+      intreaba: ["cât ulei consumă între schimburi?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "vag-12-tsi-ea111",
+  nume: "VAG 1.2 TSI (EA111)",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "benzina", cc: [1150, 1230], ani: [2009, 2015] },
+  modele: ["Golf 6", "Polo 5", "Octavia 2/3", "Ibiza 4", "A1"],
+  probleme: [
+    {
+      ce: "lanț de distribuție",
+      cand: "peste 100.000 km",
+      cost_lei: [2500, 4500],
+      gravitate: "mare",
+      semne: "zgomot de lanț la rece",
+      intreaba: ["s-a schimbat lanțul? pot să-l pornesc rece?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "vag-tsi-ea888-g12",
+  nume: "VAG 1.8 / 2.0 TSI (EA888, gen. 1-2)",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "benzina", cc: [1750, 2010], ani: [2007, 2014] },
+  modele: ["Golf 6 GTI", "Passat B7", "A4 B8", "A5", "Octavia 2 RS", "Tiguan 1"],
+  probleme: [
+    {
+      ce: "consum mare de ulei (segmenți)",
+      cand: "peste 100.000 km",
+      cost_lei: [6000, 12000],
+      gravitate: "mare",
+      semne: "un litru de ulei la 1.000-2.000 km",
+      intreaba: [
+        "cât ulei consumă la 1.000 km?",
+        "s-au schimbat segmenții? ai factura?",
+      ],
+    },
+    {
+      ce: "întinzător de lanț",
+      cand: "60.000-150.000 km",
+      cost_lei: [2000, 4000],
+      gravitate: "medie",
+      semne: "zgomot scurt la pornire",
+      intreaba: ["s-a schimbat întinzătorul de lanț?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "vag-tdi-ea189",
+  nume: "VAG 1.6 / 2.0 TDI (EA189) - motoarele din Dieselgate",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "diesel", cc: [1550, 2010], ani: [2009, 2015] },
+  modele: ["Golf 6", "Passat B7", "Octavia 2", "Leon 2", "A3 8P", "A4 B8", "Tiguan 1"],
+  probleme: [
+    {
+      ce: "probleme după actualizarea software de la Dieselgate",
+      cand: "după rechemarea în service",
+      cost_lei: [1500, 6000],
+      gravitate: "medie",
+      semne: "EGR și filtrul de particule se înfundă mai des decât înainte",
+      intreaba: [
+        "s-a făcut actualizarea de la rechemare? (contează, mașina se comportă diferit după)",
+        "s-a schimbat vreodată valva EGR sau filtrul de particule?",
+      ],
+    },
+    {
+      ce: "filtru de particule înfundat",
+      cand: "peste 150.000 km, mai ales dacă a mers doar prin oraș",
+      cost_lei: [3000, 6000],
+      gravitate: "medie",
+      semne: "regenerări dese, martor aprins, consum crescut",
+      intreaba: ["mașina a mers mai mult în oraș sau pe drum lung?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "vag-20-tdi-pd",
+  nume: "VAG 2.0 TDI pompe-duze (PD)",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "diesel", cc: [1950, 2010], ani: [2003, 2009] },
+  modele: ["Golf 5", "Passat B6", "Octavia 2", "A3 8P", "A4 B7", "Leon 2"],
+  probleme: [
+    {
+      ce: "pompe-duze (injectoare)",
+      cand: "peste 200.000 km",
+      cost_lei: [2500, 7000],
+      gravitate: "mare",
+      semne: "pornire grea la rece, mers neregulat, fum",
+      intreaba: ["s-au schimbat pompele-duze? ai factura?"],
+    },
+    {
+      ce: "arbore de echilibrare cu pompa de ulei",
+      cand: "peste 150.000 km, pe variantele cu arbori de echilibrare",
+      cost_lei: [4000, 9000],
+      gravitate: "mare",
+      semne: "presiune scăzută de ulei; când cedează, distruge motorul",
+      intreaba: ["s-a intervenit la pompa de ulei / arborele de echilibrare?"],
+    },
+  ],
+});
+
+/* ---------------- BMW ---------------- */
+
+olxmfRegisterEngine({
+  id: "bmw-n47",
+  nume: "BMW N47 2.0d",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2007, 2012] },
+  modele: ["Seria 1 E87/E81", "Seria 3 E90/E91", "Seria 5 E60/F10", "X1 E84", "X3 F25"],
+  probleme: [
+    {
+      ce: "lanț de distribuție",
+      unde: "în SPATELE motorului, lângă cutie",
+      cand: "100.000-200.000 km",
+      cost_lei: [6000, 9000],
+      gravitate: "mare",
+      semne: "zgomot de lanț la pornirea la rece, dinspre spatele motorului",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție? ai factura?",
+        "face vreun zgomot la pornire dimineața?",
+        "pot să vin dimineața, să-l pornesc eu cu motorul rece?",
+      ],
+      nota:
+        "Cea mai scumpă reparație obișnuită de pe piață: se scoate motorul " +
+        "ca să se ajungă la lanț. Un N47 la preț bun nu e chilipir dacă " +
+        "lanțul n-a fost făcut - e reparația care te așteaptă.",
+    },
+  ],
+});
+
+/* ---------------- FORD / PSA ---------------- */
+
+olxmfRegisterEngine({
+  id: "psa-16-diesel",
+  nume: "1.6 diesel PSA (Ford TDCi / Peugeot-Citroën HDi)",
+  verificat: false,
+  potrivire: {
+    marci: ["ford", "peugeot", "citroen", "volvo", "mini"],
+    combustibil: "diesel",
+    cc: [1550, 1620],
+    ani: [2004, 2016],
+  },
+  modele: ["Focus 2/3", "Fiesta", "C-Max", "308", "3008", "C4", "V40", "Mini Cooper D"],
+  probleme: [
+    {
+      ce: "conducta de ulei către turbină se înfundă",
+      cand: "peste 120.000 km, mai ales fără schimburi de ulei la timp",
+      cost_lei: [3000, 5000],
+      gravitate: "mare",
+      semne: "pierdere de putere, fum, zgomot de turbină",
+      intreaba: [
+        "s-a schimbat turbina sau conducta de ulei de la turbină?",
+        "la câți km se face schimbul de ulei?",
+        "ai istoricul de service?",
+      ],
+      nota:
+        "Se repară ieftin dacă se prinde la timp (curățat conducta), " +
+        "scump dacă a murit turbina. Istoricul de ulei e tot ce contează aici.",
+    },
+    {
+      ce: "filtru de particule",
+      cand: "peste 150.000 km pe traseu urban",
+      cost_lei: [2500, 5000],
+      gravitate: "medie",
+      semne: "martor aprins, regenerări dese",
+      intreaba: ["a mers mai mult prin oraș?"],
+    },
+  ],
+});
+
+/* ---------------- RENAULT / DACIA ---------------- */
+
+olxmfRegisterEngine({
+  id: "renault-15-dci",
+  nume: "Renault / Dacia 1.5 dCi",
+  verificat: false,
+  potrivire: {
+    marci: ["renault", "dacia", "nissan"],
+    combustibil: "diesel",
+    cc: [1450, 1520],
+    ani: [2001, 2020],
+  },
+  modele: ["Logan", "Sandero", "Duster", "Clio", "Megane", "Captur", "Qashqai"],
+  probleme: [
+    {
+      ce: "injectoare",
+      cand: "peste 150.000 km, mai des pe generațiile vechi",
+      cost_lei: [2000, 4500],
+      gravitate: "medie",
+      semne: "pornire grea, mers neregulat la ralanti, consum crescut",
+      intreaba: ["s-au schimbat injectoarele? ai factura?"],
+    },
+    {
+      ce: "turbină (pe seriile vechi)",
+      cand: "peste 180.000 km",
+      cost_lei: [2000, 4000],
+      gravitate: "medie",
+      semne: "fum albastru, pierdere de putere",
+      intreaba: ["s-a schimbat turbina?"],
+    },
+  ],
+});
+
+/* ---------------- MERCEDES ---------------- */
+
+olxmfRegisterEngine({
+  id: "mb-om651",
+  nume: "Mercedes OM651 2.1 CDI",
+  verificat: false,
+  potrivire: {
+    marci: ["mercedes", "mercedesbenz"],
+    combustibil: "diesel",
+    cc: [2100, 2200],
+    ani: [2008, 2016],
+  },
+  modele: ["C W204/W205", "E W212", "GLK", "Sprinter", "Vito"],
+  probleme: [
+    {
+      ce: "injectoare (mai ales pe primele serii)",
+      cand: "peste 150.000 km",
+      cost_lei: [4000, 8000],
+      gravitate: "mare",
+      semne: "pornire grea, zgomot de diesel accentuat, mers neregulat",
+      intreaba: ["s-au schimbat injectoarele? ai facturi?"],
+    },
+    {
+      ce: "lanț de distribuție pe primele serii",
+      cand: "sub 150.000 km pe exemplarele afectate",
+      cost_lei: [4000, 7000],
+      gravitate: "medie",
+      semne: "zgomot la pornire la rece",
+      intreaba: ["s-a intervenit la lanțul de distribuție?"],
+    },
+  ],
+});
