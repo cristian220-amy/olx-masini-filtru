@@ -163,7 +163,11 @@ olxmfRegisterEngine({
   // cu LCI-ul (care a început în iulie 2015), deci există exemplare
   // pre-facelift care au deja B47 și invers. O regulă pe an le clasifică
   // greșit - de aia anii se suprapun cu B47 și arătăm ambele variante.
-  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2007, 2015] },
+  // ATENȚIE la capacitate: N47 nu e doar 2.0. Există și N47D16 de 1.6 litri,
+  // pus în 116d EfficientDynamics din martie 2012. Cu intervalul limitat la
+  // 2.0 litri, un 116d de 1.6 diesel nu primea NICIO avertizare - exact la
+  // motorul cu cea mai scumpă defecțiune obișnuită de pe piață.
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1550, 2010], ani: [2007, 2015] },
   modele: ["Seria 1 E87/F20", "Seria 3 E90/F30", "Seria 5 E60/F10", "X1 E84", "X3 F25"],
   probleme: [
     {
@@ -179,7 +183,7 @@ olxmfRegisterEngine({
         "s-a schimbat lanțul de distribuție? ai factura?",
         "face vreun zgomot la pornire dimineața?",
         "pot să vin dimineața, să-l pornesc eu cu motorul rece?",
-        "la câți km s-a schimbat uleiul? (intervalele scurte contează aici)",
+        "la câți km s-a schimbat uleiul? caut unul făcut la ~10.000 km, nu la intervalul din carte",
       ],
       nota:
         "Cea mai scumpă reparație obișnuită de pe piață: se scoate motorul ca " +

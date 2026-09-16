@@ -1,0 +1,131 @@
+/* =========================================================
+   motoare/date-5.js - benzinele BMW mici + M47
+   ---------------------------------------------------------
+   Pe partea de benzină BMW aveam doar N42/N46 și N20. Lipsea N13, care
+   e sub capota tuturor 116i/118i-urilor dinainte de 2015 - adică fix
+   mașinile de început pe care le cumpără lumea tânără. Și lipsea B38,
+   succesorul lui.
+
+   Plus M47, predecesorul lui N47: important fiindcă e antidotul. Cine
+   caută un BMW diesel vechi și se teme de lanț are o variantă - un
+   exemplar dinainte de martie 2007.
+   ========================================================= */
+
+olxmfRegisterEngine({
+  id: "bmw-n13",
+  nume: "BMW N13 1.6 benzină turbo",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1550, 1620], ani: [2011, 2016] },
+  modele: ["Seria 1 F20 (116i/118i)", "Seria 3 F30 (316i)", "X1"],
+  probleme: [
+    {
+      ce: "întinzător și lanț de distribuție",
+      cand: "60.000-120.000 km",
+      cost_lei: [2500, 6000],
+      gravitate: "mare",
+      semne:
+        "zăngănit la pornirea la rece; întinzătorul pierde presiunea de ulei " +
+        "peste noapte, de aia se aude dimineața și nu după",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție și întinzătorul? ai factura?",
+        "pot să vin dimineața, să-l pornesc eu cu motorul rece?",
+      ],
+      nota:
+        "BMW n-a făcut niciodată o rechemare oficială în Europa pentru lanțul " +
+        "de la N13, deși problema e larg cunoscută. Deci nu te aștepta să " +
+        "găsești ceva la dealer - contează doar factura vânzătorului.",
+    },
+    {
+      ce: "consum mare de ulei (semeringuri de supapă)",
+      cand: "peste 80.000 km",
+      cost_lei: [2000, 5000],
+      gravitate: "mare",
+      semne:
+        "un litru la 1.000-1.800 km, FĂRĂ fum vizibil - de aia scapă " +
+        "neobservat la o probă scurtă",
+      intreaba: [
+        "cât ulei consumă între revizii?",
+        "ai completat ulei între schimburi? de câte ori?",
+      ],
+    },
+    {
+      ce: "turbină și actuator",
+      cand: "peste 100.000 km, mai des pe mașini conduse blând",
+      cost_lei: [1800, 6000],
+      gravitate: "medie",
+      semne: "intrare în avarie, pierdere de putere; scutul turbinei zornăie la toate",
+      intreaba: ["a intrat vreodată în avarie?"],
+    },
+    {
+      ce: "bobine de aprindere care pot strica și calculatorul",
+      cand: "oricând",
+      cost_lei: [400, 4000],
+      gravitate: "medie",
+      semne: "rateuri, martor de motor; o bobină în scurt poate lua cu ea și ECU-ul",
+      intreaba: [],
+      nota:
+        "Aici e capcana: o piesă de 300 de lei poate declanșa o pagubă de " +
+        "zece ori mai mare dacă nu se prinde la timp.",
+    },
+    {
+      ce: "solenoizi VANOS înfundați",
+      cand: "peste 100.000 km",
+      cost_lei: [500, 1200],
+      gravitate: "mica",
+      semne: "putere redusă, consum crescut",
+      intreaba: [],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-b38",
+  nume: "BMW B38 1.5 benzină (3 cilindri)",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1450, 1520], ani: [2014, 2024] },
+  modele: ["Seria 1 F20/F40", "Seria 2 Active Tourer", "X1 F48", "Mini"],
+  bun:
+    "Succesorul lui N13 și principalul motiv să cauți un exemplar de după " +
+    "2015: fără povestea de lanț și de consum de ulei a predecesorului.",
+  probleme: [
+    {
+      ce: "pompă de apă și termostat",
+      cand: "60.000-100.000 km",
+      cost_lei: [1500, 3000],
+      gravitate: "medie",
+      semne: "avertisment de temperatură, pierdere de antigel",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
+    {
+      ce: "consum de curent în staționare, bateria moare",
+      cand: "oricând",
+      cost_lei: [500, 1200],
+      gravitate: "mica",
+      semne: "dacă mașina stă 5-7 zile nefolosită, nu mai pornește",
+      intreaba: ["ți s-a descărcat bateria când ai lăsat-o nefolosită câteva zile?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-m47",
+  nume: "BMW M47 2.0d",
+  verificat: false,
+  // Până în martie 2007, când l-a înlocuit N47.
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [1998, 2007] },
+  modele: ["Seria 1 E87", "Seria 3 E46/E90", "Seria 5 E39/E60", "X3 E83"],
+  bun:
+    "Predecesorul lui N47 și, pe partea de fiabilitate, varianta liniștită: " +
+    "NU are problema de lanț de distribuție. Dacă vrei un BMW diesel vechi și " +
+    "te temi de N47, un exemplar dinainte de martie 2007 e răspunsul.",
+  probleme: [
+    {
+      ce: "clapete de turbulență se sfărâmă și ajung în motor",
+      cand: "peste 150.000 km",
+      cost_lei: [600, 3000],
+      gravitate: "mare",
+      semne: "niciunul până se rup; mulți proprietari le scot preventiv",
+      intreaba: ["s-au scos sau blindat clapetele de admisie?"],
+    },
+  ],
+});
