@@ -20,10 +20,28 @@
    periculoase, tocmai fiindcă par sigure.
    ========================================================= */
 
+/* Două straturi, nu unul.
+
+   Un motor apare în multe mașini: EA211 e în Golf, Octavia, Leon și A3,
+   iar cutia DQ200 vine cu toate. Dacă am ține totul într-un singur fișier
+   per mașină, am rescrie secțiunea DQ200 de patruzeci de ori și, când
+   aflăm ceva nou despre ea, ar trebui corectată în patruzeci de locuri.
+
+   Dar unele defecte chiar sunt ale mașinii, nu ale motorului: condensul
+   din stopuri la Leon Mk3 n-are nicio legătură cu EA211.
+
+   Deci: MOTOR (comun) + MODEL-GENERAȚIE (specific), combinate la afișare.
+   Asta e diferența dintre 45 de fișiere și 150. */
+
 var OLXMF_ENGINES = [];
+var OLXMF_MODELS = [];
 
 function olxmfRegisterEngine(def) {
   OLXMF_ENGINES.push(def);
+}
+
+function olxmfRegisterModel(def) {
+  OLXMF_MODELS.push(def);
 }
 
 function olxmfNormBrand(s) {
@@ -96,12 +114,78 @@ function getEngineInfo(car) {
       if (cp < m.cp[0] || cp > m.cp[1]) continue;
       known += 1;
     }
+    // Cutia: la fel ca motorul, dacă o cere și n-o știm, nu presupunem.
+    // O avertizare despre DSG pe o mașină cu manuală e pur și simplu greșită.
+    if (m.cutie) {
+      if (car.cutie !== m.cutie) continue;
+      known += 2;
+    }
     if (fuel) known += 1;
 
     hits.push({ ...e, incredere: known });
   }
 
   return hits.sort((a, b) => b.incredere - a.incredere);
+}
+
+/**
+ * Ce știm despre MAȘINA din anunț (model + generație), separat de motor.
+ * Aici stau defectele care țin de mașină, nu de motor: condens în stopuri,
+ * rugină, electronică, rechemări.
+ */
+function getModelInfo(car) {
+  if (!car) return [];
+  const brand = olxmfNormBrand(car.brand);
+  const model = String(car.model || "").toLowerCase();
+  const year = car.year != null ? Number(car.year) : null;
+  if (!brand || !model || year == null) return [];
+
+  return OLXMF_MODELS.filter((m) => {
+    const p = m.potrivire || {};
+    if (p.marca && olxmfNormBrand(p.marca) !== brand) return false;
+    if (p.model && model.indexOf(String(p.model).toLowerCase()) === -1) return false;
+    if (p.ani && (year < p.ani[0] || year > p.ani[1])) return false;
+    return true;
+  });
+}
+
+/**
+ * Raportul complet pentru un anunț: motorul plus mașina, la un loc.
+ * Asta e funcția pe care o cheamă restul extensiei; dacă mutăm vreodată
+ * baza pe server, se schimbă doar aici.
+ */
+function getCarReport(car) {
+  const motoare = getEngineInfo(car);
+  const modele = getModelInfo(car);
+  const probleme = [];
+
+  for (const e of motoare) {
+    for (const p of e.probleme || []) probleme.push({ ...p, sursa: e.nume, tip: "motor" });
+  }
+  for (const m of modele) {
+    for (const p of m.probleme || []) probleme.push({ ...p, sursa: m.nume, tip: "model" });
+  }
+
+  const gr = { mare: 3, medie: 2, mica: 1 };
+  probleme.sort((a, b) => (gr[b.gravitate] || 0) - (gr[a.gravitate] || 0));
+
+  const model = modele[0] || null;
+  return {
+    motoare,
+    modele,
+    probleme,
+    // Verdictul și checklistul sunt ale mașinii, nu ale motorului.
+    verdict: model ? model.verdict || null : null,
+    ce_conteaza: model ? model.ce_conteaza || null : null,
+    checklist: model ? model.checklist || [] : [],
+    rechemari: model ? model.rechemari || [] : [],
+    rezumat: model ? model.rezumat || null : null,
+    intretinere: model ? model.intretinere || null : null,
+    // "verificat" doar dacă TOT ce am folosit a fost verificat de un om
+    verificat:
+      motoare.concat(modele).length > 0 &&
+      motoare.concat(modele).every((x) => x.verificat === true),
+  };
 }
 
 const OLXMF_GRAV = { mare: 3, medie: 2, mica: 1 };
@@ -167,5 +251,12 @@ function olxmfEngineFromTitle(title) {
   if (!fuel && /\b[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\bcdi\b/i.test(t)) fuel = "diesel";
 
-  return { engineCc: cc, fuel };
+  // Cutia nu e motor, dar se strică la fel de scump și oamenii o scriu în
+  // titlu mai des decât motorizarea ("DSG", "DSG7", "S-tronic", "automat").
+  let cutie = null;
+  if (/\b(dsg|s[- ]?tronic)\b/i.test(t)) cutie = "dsg";
+  else if (/\bautomat[ăa]?\b/i.test(t)) cutie = "automata";
+  else if (/\bmanual[ăa]?\b/i.test(t)) cutie = "manuala";
+
+  return { engineCc: cc, fuel, cutie };
 }

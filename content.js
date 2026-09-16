@@ -367,46 +367,96 @@
      extensie pe care n-o poate copia nimeni cu un scraper. Un BMW 320d din
      2010 la preț bun nu e chilipir dacă lanțul n-a fost făcut: filtrul de
      preț îi dă 9/10, aici scrie de ce nu e. */
+  function lei(n) {
+    return Number(n).toLocaleString("ro-RO");
+  }
+
   function addEngineWarning(card, item) {
-    if (typeof getEngineInfo !== "function") return null;
+    if (typeof getCarReport !== "function") return null;
 
     const hint = olxmfEngineFromTitle(item.title);
-    const engines = getEngineInfo({
+    const rep = getCarReport({
       brand: item.brand,
+      model: item.model,
       year: item.year,
       fuel: item.fuel || hint.fuel,
       engineCc: item.engineCc || hint.engineCc,
+      cutie: item.gearbox || hint.cutie,
     });
-    if (!engines.length) return null;
+    if (!rep.probleme.length) return null;
 
-    const worst = olxmfWorstProblem(engines);
-    if (!worst) return null;
-
-    const intrebari = olxmfQuestions(engines);
-    const cost = worst.cost_lei
-      ? `~${worst.cost_lei[0].toLocaleString("ro-RO")}-${worst.cost_lei[1].toLocaleString("ro-RO")} lei`
-      : "";
+    const worst = rep.probleme[0];
+    const cost = worst.cost_lei ? `~${lei(worst.cost_lei[0])}-${lei(worst.cost_lei[1])} lei` : "";
 
     const el = document.createElement("div");
     el.className =
       "olxmf-engine " + (worst.gravitate === "mare" ? "olxmf-engine-hi" : "olxmf-engine-mid");
     el.textContent = `🔧 ${worst.ce}${cost ? " · " + cost : ""}`;
 
-    // Tooltip-ul poartă partea cea mai valoroasă: ce-l întrebi pe om.
-    // Fără capacitatea motorului (pagina de căutare OLX n-o dă) pot rămâne
-    // mai multe variante plauzibile. O spunem, în loc să alegem noi una și
-    // omul să creadă că e sigur.
-    const linii =
-      engines.length > 1
-        ? [`Posibil unul dintre: ${engines.map((e) => e.nume).join(" / ")}`]
-        : [engines[0].nume];
-    if (worst.unde) linii.push("Unde: " + worst.unde);
-    if (worst.cand) linii.push("Când: " + worst.cand);
-    if (worst.semne) linii.push("Semne: " + worst.semne);
-    if (worst.nota) linii.push("", worst.nota);
-    if (intrebari.length) linii.push("", "Întreabă-l:", ...intrebari.map((q) => "• " + q));
-    el.title = linii.join("\n");
+    /* Tooltip-ul poartă partea care valorează: ce-l întrebi la telefon și
+       ce verifici când ajungi la mașină. Sunt două momente diferite - întâi
+       suni ca să nu te duci degeaba, apoi verifici ca să nu cumperi prost. */
+    const L = [];
 
+    // Fără capacitatea motorului (pagina de căutare OLX n-o dă) pot rămâne
+    // mai multe variante. O spunem, în loc să alegem noi una și omul să
+    // creadă că e sigur.
+    if (rep.motoare.length > 1) {
+      L.push("Posibil unul dintre: " + rep.motoare.map((e) => e.nume).join(" / "));
+    } else if (rep.motoare.length === 1) {
+      L.push(rep.motoare[0].nume);
+    }
+    if (rep.modele.length) L.push(rep.modele[0].nume);
+
+    // Dacă omul citește un singur rând din tot, ăsta trebuie să fie.
+    if (rep.ce_conteaza) L.push("", "▸ CE CONTEAZĂ: " + rep.ce_conteaza);
+
+    if (rep.verdict) {
+      L.push("");
+      if (rep.verdict.cumpara_daca) L.push("✅ Cumpără dacă: " + rep.verdict.cumpara_daca);
+      if (rep.verdict.evita_daca) L.push("⛔ Evită dacă: " + rep.verdict.evita_daca);
+    }
+
+    L.push("", "Probleme cunoscute:");
+    for (const p of rep.probleme.slice(0, 5)) {
+      const c = p.cost_lei ? ` (~${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])} lei)` : "";
+      L.push(`• ${p.ce}${c}${p.cand ? " — " + p.cand : ""}`);
+    }
+
+    // Motoarele bune merită spuse la fel de tare ca cele proaste: altfel
+    // fiecare anunț are avertizare, iar omul le ignoră pe toate.
+    const bune = rep.motoare.filter((e) => e.bun);
+    if (bune.length) L.push("", "✅ " + bune[0].bun);
+
+    const intrebari = olxmfQuestions(rep.motoare.concat(rep.modele));
+    if (intrebari.length) {
+      L.push("", "La telefon, întreabă-l:");
+      for (const q of intrebari.slice(0, 6)) L.push("• " + q);
+    }
+
+    // Checklistul e grupat pe faze fiindcă fiecare fază costă mai mult timp
+    // decât cea dinainte: verificările de acasă îți spun dacă merită să te
+    // urci în mașină, alea de la fața locului dacă merită să conduci.
+    if (rep.checklist.length) {
+      let faza = null;
+      for (const c of rep.checklist) {
+        if (c.faza !== faza) {
+          faza = c.faza;
+          L.push("", (faza || "De verificat") + ":");
+        }
+        L.push("• " + c.ce);
+      }
+    }
+
+    const critice = rep.rechemari.filter((r) => r.gravitate === "critica");
+    if (critice.length) {
+      L.push("", "⚠ Rechemări critice de verificat cu seria de șasiu:");
+      for (const r of critice) L.push("• " + r.ce);
+    }
+
+    if (!rep.verificat) L.push("", "(date neverificate încă de un om)");
+
+    el.title = L.join("\n");
     badgeBox(card).appendChild(el);
     return worst;
   }

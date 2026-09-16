@@ -287,3 +287,67 @@ olxmfRegisterEngine({
     },
   ],
 });
+
+/* ---------------- VAG, generația nouă ---------------- */
+
+olxmfRegisterEngine({
+  id: "vag-tsi-ea211",
+  nume: "VAG 1.0 / 1.2 / 1.4 TSI (EA211)",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "benzina", cc: [950, 1420], ani: [2012, 2021] },
+  modele: ["Golf 7", "Leon Mk3", "Octavia 3", "A3 8V", "Polo 6", "Ibiza 5", "Fabia 3"],
+  bun:
+    "Generația care a rezolvat problema de lanț a lui EA111: EA211 are " +
+    "curea de distribuție dimensionată pentru peste 200.000 km. Dacă " +
+    "alegi între un 1.4 TSI de 2011 și unul de 2014, diferența asta e " +
+    "mai importantă decât kilometrajul.",
+  probleme: [
+    {
+      ce: "depuneri de calamină pe supapele de admisie",
+      cand: "peste 80.000 km",
+      cost_lei: [600, 1200],
+      gravitate: "mica",
+      semne: "ralanti neregulat, pornire mai grea, pierdere ușoară de putere",
+      intreaba: ["s-a făcut vreodată curățare la admisie?"],
+    },
+    {
+      ce: "actuator de wastegate gripat la turbo",
+      cand: "mai ales pe mașinile care au mers doar distanțe scurte",
+      cost_lei: [800, 2500],
+      gravitate: "medie",
+      semne: "martor EPC, intrare în avarie, putere care pică brusc",
+      intreaba: ["s-a aprins vreodată martorul EPC?"],
+    },
+  ],
+});
+
+/* ---------------- Cutii ----------------
+   Nu sunt motoare, dar strică la fel de scump și apar în titluri
+   ("DSG", "DSG7", "automat"), deci le putem prinde. */
+
+olxmfRegisterEngine({
+  id: "vag-dq200",
+  nume: "Cutie DSG 7 trepte, ambreiaj uscat (DQ200)",
+  verificat: false,
+  potrivire: { marci: VAG, cutie: "dsg", cc: [900, 1700], ani: [2008, 2021] },
+  modele: ["Golf 6/7", "Leon Mk2/Mk3", "Octavia 2/3", "A3", "Polo", "Ibiza"],
+  probleme: [
+    {
+      ce: "mecatronica cutiei DSG",
+      cand: "oricând peste 80.000 km",
+      cost_lei: [3000, 7000],
+      gravitate: "mare",
+      semne:
+        "smucituri la treptele 1-2, ezitare la pornirea din loc, " +
+        "uneori martor de cutie aprins",
+      intreaba: [
+        "s-a schimbat mecatronica? ai factura?",
+        "s-a făcut schimbul de ulei la cutie? (la ~60.000 km)",
+        "pot să conduc prin trafic, cu opriri dese?",
+      ],
+      nota:
+        "Cea mai frecventă reclamație la mașinile VAG mici cu automată. " +
+        "Aceeași mașină cu cutie manuală e considerabil mai liniștită.",
+    },
+  ],
+});
