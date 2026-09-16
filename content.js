@@ -64,6 +64,46 @@
     return JUNK_RE.test(item.title);
   }
 
+  /* ---- "Nu e o mașină" (piese, dezmembrări) ----
+     Asta NU e același lucru cu "gunoi", și de aceea nu e o setare.
+     O mașină avariată e tot o mașină: poate vrei s-o vezi. O banchetă
+     nu e o mașină niciodată. Când cauți "ford fiesta" fără să intri în
+     categoria Autoturisme, OLX îți dă și piese - iar o banchetă de 300 €
+     trasă în aceeași medie cu mașini de 5.000 € strică estimarea pentru
+     toată lumea și se cocoață în capul listei de chilipiruri.
+
+     Semnalul cel mai sigur nu e cuvântul din titlu, ci ce afișează OLX pe
+     card: mașinile au an și kilometri, piesele n-au. Cuvintele rămân doar
+     ca plasă de siguranță, pentru piesele care pomenesc un an. */
+
+  // Lista de cuvinte e o plasă de siguranță, nu regula principală - și e
+  // deliberat scurtă. Am încercat una bogată (jante, faruri, volan, anvelope,
+  // oglinzi) și marca drept piesă 3 din 47 de mașini reale de pe o pagină de
+  // Seat: mașinile își trec dotările în titlu, așa că "Jante aliaj" e la fel
+  // de des o dotare cât un produs. Aici rămân doar cuvinte care n-au cum să
+  // apară ca dotare într-un anunț de mașină.
+  const PART_RE = /\b(dezmembr|banchet|portier|electromotor|alternator|planetar|amortizoare|catalizator|chiulas|bloc motor)/i;
+
+  // Sub ~1000 € nu mai e o mașină care merge; și oricum, una reală ar avea
+  // an și km pe card. Pragul e doar o siguranță peste testul de structură.
+  const CAR_PRICE_FLOOR_LEI = 5000;
+
+  // Marchează item.notACar. Primește dacă pagina are, în general, an/km:
+  // fără verificarea asta, o schimbare de structură la OLX (cum a fost cea
+  // care rupsese citirea kilometrilor) ar șterge toate anunțurile, nu piesele.
+  function markNonCars(items) {
+    const withAny = items.filter((i) => i.year || i.km).length;
+    const pageHasData = items.length >= 5 && withAny / items.length >= 0.3;
+
+    for (const it of items) {
+      const byWords = PART_RE.test(it.title || "");
+      const byShape =
+        pageHasData && !it.year && !it.km && it.price < CAR_PRICE_FLOOR_LEI;
+      it.notACar = byWords || byShape;
+    }
+    return items.filter((i) => i.notACar).length;
+  }
+
   /* ================= Parsare ================= */
 
   // Parsează un preț -> { lei, currency } sau null
@@ -783,8 +823,16 @@
     if (!cardCount) return updateStats({ noCards: true });
     if (!all.length) return updateStats({ total: cardCount, noPrice: true });
 
-    const { kept: items, hidden } = applyJunkFilter(all, noPrice, true);
-    if (!items.length) return updateStats({ total: cardCount, allHidden: true, hidden });
+    // Piesele ies din calcul ÎNAINTE de orice altceva. Nu sunt "ascunse
+    // după preferință" - pur și simplu nu sunt mașini, deci n-au ce căuta
+    // nici în mediană, nici în lista de chilipiruri.
+    const parts = markNonCars(all);
+    for (const it of all) if (it.notACar) it.card.classList.add("olxmf-hidden");
+    const cars = all.filter((i) => !i.notACar);
+    if (!cars.length) return updateStats({ total: cardCount, allHidden: true, hidden: parts });
+
+    const { kept: items, hidden } = applyJunkFilter(cars, noPrice, true);
+    if (!items.length) return updateStats({ total: cardCount, allHidden: true, hidden: hidden + parts });
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
 
@@ -884,6 +932,7 @@
       deals,
       withData,
       hidden,
+      parts,
       suspects,
       poolSize: comparisonPool.length,
       extraPagesUsed: extraPool.length ? settings.extraPages : 0,
@@ -1514,6 +1563,7 @@
     const tags = [
       weakTag,
       sampleTag,
+      s.parts ? `🔧 ${s.parts} piese scoase` : "",
       s.suspects ? `<span class="olxmf-tag olxmf-tag-warn">⚠ ${s.suspects} suspecte</span>` : "",
       s.hidden ? `${s.hidden} ascunse` : "",
     ].filter(Boolean).map((t) => (t.startsWith("<span") ? t : `<span class="olxmf-tag">${t}</span>`)).join("");
