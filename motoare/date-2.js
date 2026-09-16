@@ -1,0 +1,243 @@
+/* =========================================================
+   motoare/date-2.js - al doilea lot
+   ---------------------------------------------------------
+   Aceleași reguli ca în date.js: costuri pentru România, manoperă
+   inclusă, "verificat: false" până se uită un om peste ele.
+
+   Lotul ăsta are intenționat și motoare BUNE, nu doar rele. Dacă
+   fiecare anunț primește avertizare roșie, omul le ignoră pe toate
+   după o săptămână - verdele face roșul credibil. Și e corect: cineva
+   care vede 280.000 km pe un 1.9 TDI se sperie degeaba, ăla e un motor
+   făcut să-i ducă.
+   ========================================================= */
+
+/* ---------------- Motoarele bune ---------------- */
+
+olxmfRegisterEngine({
+  id: "vag-19-tdi-pd",
+  nume: "VAG 1.9 TDI pompe-duze",
+  verificat: false,
+  potrivire: { marci: VAG, combustibil: "diesel", cc: [1850, 1930], ani: [1998, 2010] },
+  modele: ["Golf 4/5", "Passat B5/B6", "Octavia 1/2", "A3 8L/8P", "Leon 1/2", "Fabia"],
+  bun:
+    "Unul dintre cele mai rezistente diesel-uri făcute vreodată. Majoritatea " +
+    "n-au filtru de particule, deci nu au nici problemele lui. Peste 300.000 km " +
+    "e normal, nu alarmant: la motorul ăsta contează istoricul de întreținere " +
+    "mult mai mult decât cifra de pe bord.",
+  probleme: [
+    {
+      ce: "geometria variabilă a turbinei se gripează",
+      cand: "peste 200.000 km, mai ales pe mașini de oraș",
+      cost_lei: [1200, 3000],
+      gravitate: "medie",
+      semne: "pierdere de putere la accelerare, intrare în avarie, fum negru",
+      intreaba: ["s-a curățat sau schimbat turbina?"],
+    },
+    {
+      ce: "curea de distribuție",
+      cand: "la fiecare ~120.000 km; dacă sare, îndoaie supapele",
+      cost_lei: [900, 1800],
+      gravitate: "medie",
+      semne: "nu dă niciun semn dinainte, de asta contează doar factura",
+      intreaba: ["când s-a schimbat cureaua de distribuție? ai factura?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-m57",
+  nume: "BMW M57 3.0d",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [2900, 3010], ani: [1998, 2011] },
+  modele: ["Seria 3 E46/E90", "Seria 5 E39/E60", "Seria 7 E65", "X5 E53/E70", "X3 E83"],
+  bun:
+    "Are o reputație foarte bună, e considerat printre cele mai solide " +
+    "diesel-uri BMW. Spre deosebire de N47, lanțul de distribuție e " +
+    "dimensionat pentru viața motorului. 300.000+ km cu întreținere corectă " +
+    "e obișnuit, nu excepție.",
+  probleme: [
+    {
+      ce: "clapete de turbulență în galeria de admisie",
+      cand: "peste 150.000 km, pe variantele care le au",
+      cost_lei: [1500, 4000],
+      gravitate: "medie",
+      semne: "dacă se rup și ajung în motor, paguba e mare",
+      intreaba: ["s-au scos sau înlocuit clapetele din galeria de admisie?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "mb-om646",
+  nume: "Mercedes OM646 2.2 CDI",
+  verificat: false,
+  potrivire: {
+    marci: ["mercedes", "mercedesbenz"],
+    combustibil: "diesel",
+    cc: [2100, 2200],
+    ani: [2002, 2009],
+  },
+  modele: ["C W203/W204", "E W211", "Sprinter", "Vito", "Viano"],
+  bun:
+    "Generația de dinaintea lui OM651 și, în general, cea mai liniștită. " +
+    "Nu are problemele de injectoare care au făcut faima succesorului.",
+  probleme: [
+    {
+      ce: "senzori și clapeta de admisie",
+      cand: "peste 200.000 km",
+      cost_lei: [800, 2000],
+      gravitate: "mica",
+      semne: "mers neregulat, martor de motor aprins",
+      intreaba: [],
+    },
+  ],
+});
+
+/* ---------------- De care să te ferești ---------------- */
+
+olxmfRegisterEngine({
+  id: "ford-10-ecoboost",
+  nume: "Ford 1.0 EcoBoost",
+  verificat: false,
+  potrivire: { marci: ["ford"], combustibil: "benzina", cc: [950, 1010], ani: [2012, 2022] },
+  modele: ["Fiesta", "Focus", "EcoSport", "B-Max", "Puma", "Mondeo"],
+  probleme: [
+    {
+      ce: "curea de distribuție care merge ÎN BAIA DE ULEI",
+      cand: "peste 100.000 km sau 7-10 ani, oricare vine prima",
+      cost_lei: [4000, 12000],
+      gravitate: "mare",
+      semne:
+        "de obicei niciunul până cedează: bucățile de cauciuc desprinse " +
+        "înfundă sorbul pompei de ulei, iar motorul rămâne fără presiune",
+      intreaba: [
+        "s-a schimbat cureaua de distribuție? ai factura?",
+        "la câți km se face schimbul de ulei și cu ce ulei?",
+      ],
+      nota:
+        "Cel mai prost înțeles defect de pe piață: cureaua nu e în față, e " +
+        "în ulei. Când se degradează nu rupe doar distribuția, ci înfundă " +
+        "circuitul de ulei și poate omorî motorul. Un 1.0 EcoBoost ieftin " +
+        "fără factură de curea nu e chilipir.",
+    },
+    {
+      ce: "supraîncălzire de la circuitul de răcire (seriile vechi)",
+      cand: "mai ales 2012-2015",
+      cost_lei: [2000, 8000],
+      gravitate: "mare",
+      semne: "temperatură care urcă, antigel care scade fără pată vizibilă",
+      intreaba: ["s-a supraîncălzit vreodată? s-a umblat la chiulasă?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-n20",
+  nume: "BMW N20 2.0 benzină turbo",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1950, 2010], ani: [2011, 2017] },
+  modele: ["Seria 3 F30 (320i/328i)", "Seria 5 F10 (520i/528i)", "X1", "X3"],
+  probleme: [
+    {
+      ce: "lanț de distribuție, pe exemplarele de dinainte de 2015",
+      cand: "de la 100.000 km",
+      cost_lei: [4000, 8000],
+      gravitate: "mare",
+      semne: "zgomot de lanț la pornirea la rece",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție? ai factura?",
+        "pot să-l pornesc eu, cu motorul rece?",
+      ],
+      nota: "Exemplarele de după 2015 au lanț revizuit, la ele problema e mult mai rară.",
+    },
+    {
+      ce: "garnitura carcasei filtrului de ulei",
+      cand: "peste 100.000 km",
+      cost_lei: [700, 1800],
+      gravitate: "mica",
+      semne: "scurgeri de ulei pe lateralul motorului",
+      intreaba: [],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-n46",
+  nume: "BMW N42 / N46 2.0 benzină aspirat",
+  verificat: false,
+  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1750, 2010], ani: [2001, 2011] },
+  modele: ["Seria 1 E87", "Seria 3 E46/E90", "Z4"],
+  probleme: [
+    {
+      ce: "ghidajele lanțului de distribuție",
+      cand: "peste 150.000 km",
+      cost_lei: [3000, 6000],
+      gravitate: "mare",
+      semne: "zgomot de lanț la rece, dinspre partea din față a motorului",
+      intreaba: ["s-a schimbat lanțul împreună cu ghidajele?"],
+    },
+    {
+      ce: "consum de ulei prin semeringurile de supapă",
+      cand: "peste 150.000 km",
+      cost_lei: [2000, 5000],
+      gravitate: "medie",
+      semne: "fum albăstrui la pornire sau când ridici piciorul de pe accelerație",
+      intreaba: ["cât ulei consumă la 1.000 km?"],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "renault-12-tce",
+  nume: "Renault 1.2 TCe",
+  verificat: false,
+  potrivire: {
+    marci: ["renault", "dacia", "nissan"],
+    combustibil: "benzina",
+    cc: [1150, 1230],
+    ani: [2007, 2018],
+  },
+  modele: ["Megane 3", "Clio 4", "Captur", "Scenic", "Kadjar"],
+  probleme: [
+    {
+      ce: "consum mare de ulei, uneori până la gripare",
+      cand: "peste 80.000 km",
+      cost_lei: [6000, 14000],
+      gravitate: "mare",
+      semne: "consumă ulei fără fum vizibil; dacă rămâne fără, motorul se duce",
+      intreaba: [
+        "cât ulei consumă la 1.000 km?",
+        "s-a umblat vreodată la motor?",
+      ],
+      nota:
+        "Motorul cu cea mai proastă reputație din gama Renault modernă. " +
+        "Verifică nivelul de ulei chiar la vizionare, nu doar în timpul probei.",
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "opel-17-cdti",
+  nume: "Opel 1.7 CDTi",
+  verificat: false,
+  potrivire: { marci: ["opel"], combustibil: "diesel", cc: [1650, 1720], ani: [2003, 2015] },
+  modele: ["Astra H/J", "Corsa D", "Meriva", "Zafira B"],
+  probleme: [
+    {
+      ce: "valva EGR se înfundă",
+      cand: "peste 120.000 km, mai ales pe mașini de oraș",
+      cost_lei: [800, 2000],
+      gravitate: "medie",
+      semne: "mers neregulat, martor de motor, putere redusă",
+      intreaba: ["s-a curățat sau schimbat EGR-ul?"],
+    },
+    {
+      ce: "turbină",
+      cand: "peste 180.000 km",
+      cost_lei: [2000, 4500],
+      gravitate: "medie",
+      semne: "fum, pierdere de putere, zgomot ca de sirenă",
+      intreaba: ["s-a schimbat turbina?"],
+    },
+  ],
+});

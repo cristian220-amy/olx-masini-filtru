@@ -14,7 +14,13 @@
   "content_scripts": [
     {
       "matches": ["https://www.olx.ro/*", "https://olx.ro/*"],
-      "js": ["motoare/index.js", "motoare/date.js", "motoare/modele.js", "content.js"],
+      "js": [
+        "motoare/index.js",
+        "motoare/date.js",
+        "motoare/date-2.js",
+        "motoare/modele.js",
+        "content.js"
+      ],
       "css": ["panel.css"],
       "run_at": "document_idle"
     }
