@@ -613,7 +613,11 @@
           return;
         }
 
-        line(`${s.active} active · ${s.gone} dispărute · ${s.historyRows} schimbări de preț`);
+        // historyRows include și înregistrarea de la prima vedere a fiecărui
+        // anunț, care nu e o schimbare. Fără scăderea asta scria "58 schimbări
+        // de preț" pentru 58 de anunțuri văzute o singură dată.
+        const changes = Math.max(0, s.historyRows - s.total);
+        line(`${s.active} active · ${s.gone} dispărute · ${changes} scăderi/creșteri de preț`);
 
         const gens = Object.entries(s.perGen).sort((a, b) => b[1] - a[1]);
         for (const [name, n] of gens.slice(0, 8)) {
@@ -1292,13 +1296,15 @@
         <button id="olxmf-toggle" title="Restrânge">–</button>
       </div>
       <div id="olxmf-body" class="${settings.collapsed ? "olxmf-collapsed" : ""}">
-        <div class="olxmf-row">
+
+        <div id="olxmf-stats"></div>
+
+        <div class="olxmf-row olxmf-row-tight">
           <div class="olxmf-row-top">
             <label>Prag chilipir</label>
             <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span>
           </div>
           <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
-          <div class="olxmf-hint">sub prețul corect estimat</div>
         </div>
 
         <div class="olxmf-modes">
@@ -1306,14 +1312,46 @@
           <button data-mode="filter" class="${settings.mode === "filter" ? "olxmf-active" : ""}">Doar chilipiruri</button>
         </div>
 
+        <div class="olxmf-actions">
+          <button id="olxmf-sort" class="olxmf-btn olxmf-btn-primary">⬆ Sortează după chilipir</button>
+          <button id="olxmf-open" class="olxmf-btn olxmf-btn-secondary">🔗 Deschide chilipirurile în tab-uri</button>
+          <button id="olxmf-rescan" class="olxmf-btn olxmf-btn-ghost">↻ Rescanează</button>
+        </div>
+
+        <div id="olxmf-favs" class="olxmf-panel-section">
+          <div id="olxmf-favs-head" class="olxmf-section-head">
+            <b>⭐ Favorite (<span id="olxmf-favcount">0</span>)</b>
+            <button id="olxmf-favs-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▸</button>
+          </div>
+          <div id="olxmf-favs-list" class="olxmf-section-list olxmf-collapsed"></div>
+        </div>
+
+        <div id="olxmf-searches" class="olxmf-panel-section">
+          <div id="olxmf-searches-head" class="olxmf-section-head">
+            <b>🔍 Căutări salvate (<span id="olxmf-searchcount">0</span>)</b>
+            <button id="olxmf-searches-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▸</button>
+          </div>
+          <div id="olxmf-searches-list" class="olxmf-section-list olxmf-collapsed"></div>
+          <button id="olxmf-save-search" class="olxmf-section-btn">💾 Salvează căutarea curentă</button>
+        </div>
+
+        <div id="olxmf-db" class="olxmf-panel-section">
+          <div id="olxmf-db-head" class="olxmf-section-head">
+            <b>🗃️ Bază de date (<span id="olxmf-dbcount">0</span>)</b>
+            <button id="olxmf-db-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▸</button>
+          </div>
+          <div id="olxmf-db-list" class="olxmf-section-list olxmf-collapsed"></div>
+          <button id="olxmf-db-export" class="olxmf-section-btn">⬇ Exportă datele (JSON)</button>
+        </div>
+
         <details id="olxmf-advanced">
           <summary>⚙ Setări avansate</summary>
           <div class="olxmf-adv-body">
-            <div class="olxmf-row">
-              <div class="olxmf-row-top"><label>Curs € → lei</label></div>
+            <div class="olxmf-row olxmf-row-inline">
+              <label for="olxmf-rate">Curs € → lei</label>
               <input type="number" id="olxmf-rate" min="1" max="10" step="0.1" value="${settings.euroRate}">
             </div>
-            <div class="olxmf-row">
+            <div class="olxmf-row olxmf-row-tight">
               <div class="olxmf-row-top">
                 <label>Pagini extra estimare</label>
                 <span class="olxmf-val" id="olxmf-epval">${settings.extraPages}</span>
@@ -1329,40 +1367,6 @@
             </div>
           </div>
         </details>
-
-        <div id="olxmf-stats"></div>
-
-        <div id="olxmf-favs" class="olxmf-panel-section">
-          <div id="olxmf-favs-head" class="olxmf-section-head">
-            <b>⭐ Favorite (<span id="olxmf-favcount">0</span>)</b>
-            <button id="olxmf-favs-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
-          </div>
-          <div id="olxmf-favs-list" class="olxmf-section-list"></div>
-        </div>
-
-        <div id="olxmf-searches" class="olxmf-panel-section">
-          <div id="olxmf-searches-head" class="olxmf-section-head">
-            <b>🔍 Căutări salvate (<span id="olxmf-searchcount">0</span>)</b>
-            <button id="olxmf-searches-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
-          </div>
-          <div id="olxmf-searches-list" class="olxmf-section-list"></div>
-          <button id="olxmf-save-search" class="olxmf-section-btn">💾 Salvează căutarea curentă</button>
-        </div>
-
-        <div id="olxmf-db" class="olxmf-panel-section">
-          <div id="olxmf-db-head" class="olxmf-section-head">
-            <b>🗃️ Bază de date (<span id="olxmf-dbcount">0</span>)</b>
-            <button id="olxmf-db-toggle" class="olxmf-section-toggle" title="Arată / ascunde">▾</button>
-          </div>
-          <div id="olxmf-db-list" class="olxmf-section-list"></div>
-          <button id="olxmf-db-export" class="olxmf-section-btn">⬇ Exportă datele (JSON)</button>
-        </div>
-
-        <div class="olxmf-actions">
-          <button id="olxmf-sort" class="olxmf-btn olxmf-btn-primary">⬆ Sortează după chilipir</button>
-          <button id="olxmf-open" class="olxmf-btn olxmf-btn-secondary">🔗 Deschide chilipirurile în tab-uri</button>
-          <button id="olxmf-rescan" class="olxmf-btn olxmf-btn-ghost">↻ Rescanează</button>
-        </div>
       </div>
     `;
     document.body.appendChild(panel);
