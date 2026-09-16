@@ -158,6 +158,30 @@ olxmfRegisterEngine({
       semne: "scurgeri de ulei pe lateralul motorului",
       intreaba: [],
     },
+    {
+      ce: "zornăit de la supapa de descărcare a turbinei",
+      cand: "peste 80.000 km",
+      cost_lei: [600, 4500],
+      gravitate: "medie",
+      semne: "bâzâit metalic la sarcină mică, ca un zornăit de tablă subțire",
+      intreaba: [],
+    },
+    {
+      ce: "pompa de înaltă presiune",
+      cand: "peste 120.000 km",
+      cost_lei: [1800, 3000],
+      gravitate: "medie",
+      semne: "pornire grea, ralanti neregulat, putere redusă",
+      intreaba: [],
+    },
+    {
+      ce: "pompă de apă și carcasă de termostat",
+      cand: "peste 100.000 km",
+      cost_lei: [1500, 2500],
+      gravitate: "medie",
+      semne: "pierdere de antigel, risc de supraîncălzire",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
   ],
 });
 
