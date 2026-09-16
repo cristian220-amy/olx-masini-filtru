@@ -84,22 +84,35 @@
   // apară ca dotare într-un anunț de mașină.
   const PART_RE = /\b(dezmembr|banchet|portier|electromotor|alternator|planetar|amortizoare|catalizator|chiulas|bloc motor)/i;
 
-  // Sub ~1000 € nu mai e o mașină care merge; și oricum, una reală ar avea
-  // an și km pe card. Pragul e doar o siguranță peste testul de structură.
-  const CAR_PRICE_FLOOR_LEI = 5000;
+  // Peste ~5.000 € o piesă practic nu există, dar o mașină fără kilometraj
+  // completat da. Deasupra pragului dăm prezumția de nevinovăție.
+  const PART_PRICE_CEILING_LEI = 25000;
 
-  // Marchează item.notACar. Primește dacă pagina are, în general, an/km:
-  // fără verificarea asta, o schimbare de structură la OLX (cum a fost cea
-  // care rupsese citirea kilometrilor) ar șterge toate anunțurile, nu piesele.
+  // OLX și-a filtrat deja categoria: /autoturisme/ conține doar mașini.
+  function inCarCategory() {
+    try { return /\/autoturisme(\/|$)/.test(location.pathname); }
+    catch (_) { return false; }
+  }
+
+  // Marchează item.notACar.
   function markNonCars(items) {
-    const withAny = items.filter((i) => i.year || i.km).length;
-    const pageHasData = items.length >= 5 && withAny / items.length >= 0.3;
+    // Kilometrajul desparte cel mai curat: pe cardurile OLX mașinile îl au,
+    // piesele nu. Ne bazăm pe el DOAR când pagina chiar îl arată la
+    // majoritatea - altfel o schimbare de structură la ei (cum a fost cea
+    // care rupsese citirea kilometrilor) ar șterge toate anunțurile.
+    const withKm = items.filter((i) => i.km).length;
+    const pageHasKm = items.length >= 5 && withKm / items.length >= 0.3;
+
+    // În categoria Autoturisme nu mai presupunem nimic din structură: acolo
+    // un anunț fără kilometraj e o mașină cu anunțul prost completat, nu o
+    // piesă, și n-avem voie s-o ascundem.
+    const carCat = inCarCategory();
 
     for (const it of items) {
       const byWords = PART_RE.test(it.title || "");
       const byShape =
-        pageHasData && !it.year && !it.km && it.price < CAR_PRICE_FLOOR_LEI;
-      it.notACar = byWords || byShape;
+        pageHasKm && !it.km && it.price < PART_PRICE_CEILING_LEI;
+      it.notACar = byWords || (!carCat && byShape);
     }
     return items.filter((i) => i.notACar).length;
   }
