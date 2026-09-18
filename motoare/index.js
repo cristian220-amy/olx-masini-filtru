@@ -361,6 +361,18 @@ function olxmfEngineFromTitle(title) {
       t.match(/drive\s?(\d{2})\s?e\b/i) || t.match(/\b[1-8]?(\d{2})\s?e\b/i);
     if (phev) cc = parseInt(phev[1], 10) >= 45 ? 3000 : 2000;
 
+    // Audi modern numerotează diesel-ul după putere, nu după litri, dar
+    // regula e curată: 30, 35 și 40 TDI sunt de 2.0 cu patru cilindri,
+    // iar 45, 50 și 55 TDI sunt V6 de 3.0. Fără asta, un Q7 50 TDI
+    // primea și motorul de 2.0, care n-are nicio legătură cu el.
+    // (La benzină NU merge: 45 TFSI e tot de 2.0, deci acolo tăcem.)
+    const audiTdi = t.match(/\b(\d{2})\s?tdi\b/i);
+    if (audiTdi) {
+      const n = parseInt(audiTdi[1], 10);
+      if (n >= 45) cc = 3000;
+      else if (n >= 25) cc = 2000;
+    }
+
     const bmw =
       t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
       t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i) ||

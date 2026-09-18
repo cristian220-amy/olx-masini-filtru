@@ -18,7 +18,7 @@ olxmfRegisterEngine({
   id: "vag-v6-tdi",
   nume: "VAG 2.7 / 3.0 V6 TDI",
   verificat: false,
-  potrivire: { marci: VAG, combustibil: "diesel", cc: [2650, 3010], ani: [2004, 2018] },
+  potrivire: { marci: VAG, combustibil: "diesel", cc: [2650, 3010], ani: [2004, 2025] },
   modele: ["A4 B7/B8/B9", "A5", "A6 C6/C7", "A7", "A8", "Q5", "Q7", "Touareg", "Phaeton"],
   bun:
     "Motor puternic și liniștit, care trece de 250.000 km dacă a fost " +
@@ -223,6 +223,12 @@ olxmfRegisterEngine({
     ani: [1998, 2025],
     // Doar pe exemplarele cu tracțiune integrală.
     titluDa: /\bquattro\b|\b4motion\b|\b4x4\b|\b4drive\b/i,
+    // ...dar NU pe orice quattro. Haldex-ul e doar pe mașinile cu motorul
+    // montat TRANSVERSAL: A3, TT, Q3, Golf, Tiguan. Cele cu motorul
+    // longitudinal - A4, A5, A6, Q5, Q7, Q8 - au cu totul alt sistem,
+    // cu diferențial central, care n-are nici pompă, nici filtru de
+    // schimbat. Un Q7 nu trebuie să primească avertizarea asta.
+    titluNu: /\bq[5-8]\b|\ba[4-8]\b|\bs[4-8]\b|\brs\s?[4-7]\b|\btouareg\b|\bcayenne\b/i,
   },
   modele: ["A3 quattro", "TT quattro", "Q3", "S3", "Golf 4Motion", "Tiguan", "Octavia 4x4"],
   probleme: [

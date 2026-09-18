@@ -93,12 +93,14 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 - [x] 1.9 TDI PD · 2.0 TDI PD · EA189 · EA288 · 2.0 TDI CGLC
 - [x] V6 TDI 2.7/3.0 · 3.0 TFSI cu compresor · 3.2 FSI · 3.2 VR6 · 4.0 TFSI V8
 - [x] Haldex · multitronic · DQ200 · DQ250 · DQ381 · DL501 · S-tronic ude
-- [ ] **3.0 TFSI TURBO (EA839, 2017+)** — Q7, Q8, A6 C8, A7. ALT motor
-      decât cel cu compresor. Al nostru se oprește în 2018
-- [ ] 4.2 FSI V8 aspirat — S5 coupé, RS4 B7, A8, Q7
-- [ ] 4.2 TDI V8 — Q7, A8
-- [ ] 2.5 TFSI 5 cilindri — TT RS, RS3, RSQ3
-- [ ] 2.5 TDI V6 vechi — A6 C5, A4 B6. Uzură de axă cu came, pompă VP44
+- [x] 4.2 FSI V8 aspirat — S5 coupé, RS4 B7, A8, Q7
+- [x] 2.5 TFSI 5 cilindri — TT RS, RS3, RSQ3
+- [x] 2.5 TDI V6 vechi — A6 C5, A4 B6
+- [x] **Generator-demaror 48V** — Q7 4M, Q8, A6 C8, A7. Piesa care lasă
+      mașina în drum, și n-are legătură cu motorul
+- [ ] 3.0 TFSI TURBO (EA839) — pe A6 C8 și A7. Al nostru acoperă varianta
+      cu compresor; pe Q7/Q8 diesel-ul e oricum motorul de volum
+- [ ] 4.2 TDI V8 — Q7, A8. Volum mic la noi
 
 ## Audi — caroserii
 
@@ -106,14 +108,14 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 - A3: [x] 8L · [x] 8P · [x] 8V · [ ] 8Y
 - A4: [x] B7 · [x] B8 · [x] B9 · [ ] B6 · [ ] B5
 - A5: [x] B8 · [ ] B9
-- A6: [ ] C5 · [x] C6 · [x] C7 · [ ] C8
+- A6: [x] C5 · [x] C6 · [x] C7 · [ ] C8
 - A7: [ ] C7 · [ ] C8
 - A8: [ ] D3 · [ ] D4
 - Q2: [ ] GA
 - Q3: [x] 8U · [ ] F3
 - Q5: [ ] **8R** · [ ] FY
-- Q7: [ ] **4L** · [ ] 4M
-- Q8: [ ] 4M
+- Q7: [x] **4L** · [x] 4M
+- Q8: [x] 4M
 - TT: [x] 8N · [x] 8J · [ ] 8S
 
 ---
@@ -140,7 +142,7 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 1. ~~B57~~ — FĂCUT
 2. **Mercedes** — C-Class și E-Class se vând masiv și n-avem nicio caroserie
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
-4. **Audi Q5 și Q7** — SUV-urile care se vând
+4. **Audi Q5** — singurul SUV Audi de volum rămas
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
 6. Renault, Skoda, Seat, VW — caroserii peste motoare deja scrise
 7. Toyota, Hyundai, Kia, Mazda — mărci întregi lipsă
