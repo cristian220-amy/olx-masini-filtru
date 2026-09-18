@@ -822,7 +822,7 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
   /* ================= Curățenie ================= */
 
   function clearMarks() {
-    document.querySelectorAll(".olxmf-badges, .olxmf-right, .olxmf-perunit, .olxmf-fav").forEach((e) => e.remove());
+    document.querySelectorAll(".olxmf-badges, .olxmf-right, .olxmf-perunit, .olxmf-engline, .olxmf-fav").forEach((e) => e.remove());
     document.querySelectorAll(".olxmf-deal").forEach((e) => e.classList.remove("olxmf-deal"));
     document.querySelectorAll(".olxmf-hidden").forEach((e) => e.classList.remove("olxmf-hidden"));
   }
@@ -1451,6 +1451,49 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     });
   }
 
+  /* O singură bandă, jos pe card, cu ce se strică la motorul din anunț.
+
+     Până acum nu era deloc. Fusese scoasă fiindcă pe card se adunaseră
+     procentul, scorul, "preț suspect", prețul pe an și eticheta de
+     vânzător - iar toate împreună acopereau poza.
+
+     Dar s-a scos fix ce trebuia păstrat. Ce se strică la motor e
+     singurul lucru din extensie pe care nu-l are nimeni altcineva;
+     procentul de sub piață îl poate calcula oricine. Așa că am tăiat
+     zgomotul din jur și am lăsat locul liber pentru el.
+
+     Banda stă JOS, pe toată lățimea, nu ca autocolant peste poză. Ia o
+     singură problemă - cea mai gravă - fiindcă un card nu e un raport.
+     Restul rămâne în panou. */
+  function addEngineLine(card, raport, perText) {
+    const prob = raport && raport.probleme && raport.probleme[0];
+    if (!prob && !perText) return;
+
+    const strip = document.createElement("div");
+    strip.className = "olxmf-engline";
+
+    if (prob) {
+      const g =
+        prob.gravitate === "mare" ? "hi" : prob.gravitate === "medie" ? "mid" : "lo";
+      strip.classList.add("olxmf-engline-" + g);
+      const c = prob.cost_lei;
+      const cost =
+        Array.isArray(c) && c[1] ? " · " + lei(c[0]) + "-" + lei(c[1]) + " lei" : "";
+      const txt = document.createElement("span");
+      txt.className = "olxmf-engline-txt";
+      txt.textContent = "🔧 " + prob.ce + cost;
+      txt.title = prob.ce + cost + (prob.nota ? "\n\n" + prob.nota : "");
+      strip.appendChild(txt);
+    }
+    if (perText) {
+      const per = document.createElement("span");
+      per.className = "olxmf-engline-per olxmf-mono";
+      per.textContent = perText;
+      strip.appendChild(per);
+    }
+    card.appendChild(strip);
+  }
+
   /* ================= Scanare principală ================= */
 
   function scan() {
@@ -1513,7 +1556,10 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
         continue; // ascuns => nu mai adăugăm restul
-      } else if (item.deltaPct > 5) {
+      } else if (item.deltaPct > 15) {
+        /* Era de la 5%. La pragul ăla primeau badge aproape toate
+           anunțurile care nu erau chilipir, deci nu mai spunea nimic -
+           doar umplea cardurile. Peste 15% chiar e o abatere. */
         addBadge(card, `+${item.deltaPct}%`, "olxmf-badge olxmf-badge-over olxmf-mono");
       }
 
@@ -1540,20 +1586,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       if (item.raport && item.raport.probleme.length) engineWarnings++;
 
       // --- #2: preț pe an de vechime / pe 1000 km ---
+      /* Pe bandă încape o singură cifră, nu două. Prețul pe an spune mai
+         mult decât cel pe 1000 km, fiindcă vechimea se vede mai greu
+         decât kilometrajul. Cel pe 1000 km rămâne în panou. */
       const perParts = [];
       if (item.year) {
         const age = Math.max(1, NOW_YEAR - item.year);
         perParts.push(`${fromLei(Math.round(item.price / age))}/an`);
       }
-      if (item.km) {
-        perParts.push(`${fromLei(Math.round(item.price / (item.km / 1000)))}/1000km`);
-      }
-      if (perParts.length) {
-        const info = document.createElement("div");
-        info.className = "olxmf-perunit olxmf-mono";
-        info.textContent = perParts.join(" · ");
-        card.appendChild(info);
-      }
+      // Prețul pe an stătea ca autocolant peste poză, se tăia la
+      // marginea ei și se bătea cap în cap cu restul. Acum merge în
+      // aceeași bandă cu motorul, la dreapta.
+      addEngineLine(card, item.raport, perParts.join(" · "));
 
       if (settings.sellerBadge && item.seller) addSellerBadge(card, item.seller);
       addFavButton(card, item);
