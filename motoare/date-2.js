@@ -222,16 +222,26 @@ olxmfRegisterEngine({
   modele: ["Seria 3 F30 (320i/328i)", "Seria 5 F10 (520i/528i)", "X1", "X3"],
   probleme: [
     {
-      ce: "lanț de distribuție, pe exemplarele de dinainte de 2015",
+      ce: "ghidajele de plastic ale lanțului se sfărâmă (exemplarele dinainte de mijlocul lui 2015)",
       cand: "de la 100.000 km",
-      cost_lei: [4000, 8000],
+      cost_lei: [5000, 11000],
       gravitate: "mare",
-      semne: "zgomot de lanț la pornirea la rece",
+      semne:
+        "primul semn NU e zăngănitul, ci un FLUIERAT sau un vuiet subțire " +
+        "dinspre fața motorului, pe la 1.500-2.500 rpm. Zăngănitul la rece " +
+        "vine mai târziu, când e deja avansat",
       intreaba: [
-        "s-a schimbat lanțul de distribuție? ai factura?",
+        "s-a schimbat lanțul de distribuție și ghidajele? ai factura?",
         "pot să-l pornesc eu, cu motorul rece?",
       ],
-      nota: "Exemplarele de după 2015 au lanț revizuit, la ele problema e mult mai rară.",
+      nota:
+        "Fluieratul la 1.500-2.500 rpm e cea mai bună verificare de pe " +
+        "motorul ăsta, fiindcă apare cu mult înainte de orice altceva. " +
+        "Ascultă-l în probă, cu geamurile închise. " +
+        "Exemplarele de după mijlocul lui 2015 au piese revizuite și " +
+        "problema e mult mai rară. A existat și un program de bunăvoință " +
+        "al producătorului, nu o rechemare formală - deci nu te aștepta " +
+        "să-l mai prinzi, dar întreabă dacă s-a lucrat.",
     },
     {
       ce: "garnitura carcasei filtrului de ulei",

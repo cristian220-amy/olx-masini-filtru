@@ -177,11 +177,18 @@ function getModelInfo(car) {
   const year = car.year != null ? Number(car.year) : null;
   if (!brand || !model || year == null) return [];
 
+  // Uneori două mașini complet diferite poartă același nume de model.
+  // "Seria 2" e și coupé cu tracțiune spate, și monovolum cu tracțiune
+  // față - n-au nimic în comun în afară de siglă. Aceleași reguli de
+  // titlu ca la motoare rezolvă și asta.
+  const titlu = String(car.titlu || "");
   return OLXMF_MODELS.filter((m) => {
     const p = m.potrivire || {};
     if (p.marca && olxmfNormBrand(p.marca) !== brand) return false;
     if (p.model && model.indexOf(String(p.model).toLowerCase()) === -1) return false;
     if (p.ani && (year < p.ani[0] || year > p.ani[1])) return false;
+    if (p.titluNu && p.titluNu.test(titlu)) return false;
+    if (p.titluDa && !p.titluDa.test(titlu)) return false;
     return true;
   });
 }
@@ -357,6 +364,9 @@ function olxmfEngineFromTitle(title) {
         // Deci nu ghicim nimic din ea - lăsăm anul și sigla din titlu să
         // facă treaba. Singura excepție sigură e 35i / 40i, mereu 3.0.
         if (n >= 35) cc = 3000;
+        // 16i, 18i, 20i nu au fost niciodată șase cilindri. Fără plafonul
+        // ăsta, un Z4 sDrive20i primea și N52, și N53 - motoare de 3.0.
+        else if (n <= 20) ccMax = 2010;
       }
     }
   }
