@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "description": "Chilipiruri auto pe OLX.",
   "permissions": [
     "storage",

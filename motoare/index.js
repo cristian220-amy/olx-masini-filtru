@@ -55,7 +55,22 @@ function olxmfNormFuel(s) {
   // e tot cel pe benzină. Un Duster ECO-G are exact motorul H4Dt de pe
   // varianta pe benzină, plus instalația. Deci îl normalizăm la "benzina"
   // și ținem GPL-ul separat, în olxmfIsGpl.
-  if (/benzin|petrol|gasolin|gpl|lpg|eco-?g/.test(t)) return "benzina";
+  // "Hibrid" la OLX inseamna aproape intotdeauna hibrid pe benzina - blocul
+  // e tot unul pe benzina, cu un motor electric langa. Fara randul asta,
+  // orice hibrid ramanea fara combustibil, deci fara niciun motor.
+  if (/benzin|petrol|gasolin|gpl|lpg|eco-?g|hibrid|hybrid/.test(t)) return "benzina";
+  return null;
+}
+
+/* Cutia vine din doua locuri cu formate diferite: din titlu ("DSG", "automat")
+   sau din dropdown-ul OLX ("Automată", "Manuală"). Potrivirea se face pe
+   valori scurte, deci le aducem pe amandoua la aceeasi forma. Fara asta,
+   un anunt cu "Automată" de la OLX nu se potrivea cu nicio cutie. */
+function olxmfNormCutie(s) {
+  const t = String(s || "").toLowerCase();
+  if (/dsg|s[- ]?tronic|dct|dublu ?ambreiaj|powershift/.test(t)) return "dsg";
+  if (/automat/.test(t)) return "automata";
+  if (/manual/.test(t)) return "manuala";
   return null;
 }
 
@@ -159,7 +174,7 @@ function getEngineInfo(car) {
     // Cutia: la fel ca motorul, dacă o cere și n-o știm, nu presupunem.
     // O avertizare despre DSG pe o mașină cu manuală e pur și simplu greșită.
     if (m.cutie) {
-      if (car.cutie !== m.cutie) continue;
+      if (olxmfNormCutie(car.cutie) !== m.cutie) continue;
       known += 2;
     }
     if (fuel) known += 1;

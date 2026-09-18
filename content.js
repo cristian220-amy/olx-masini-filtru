@@ -403,9 +403,18 @@
     return Number(n).toLocaleString("ro-RO");
   }
 
-  // Raportul pentru un anunț. Motorizarea vine din titlu, fiindcă pagina de
-  // căutare OLX nu dă combustibilul (verificat pe HTML salvat: cuvântul
-  // "Diesel" apare de zero ori).
+  /* Raportul pentru un anunț.
+
+     Motorizarea vine, în ordinea asta:
+       1. parametrii OLX (dropdown-uri) - completi și de încredere
+       2. ce se poate citi din titlu - acoperă anunțurile la care
+          parametrii lipsesc
+
+     Comentariul de dinainte spunea că pagina de căutare nu dă
+     combustibilul. Era adevărat despre HTML-ul AFIȘAT, dar nu și despre
+     blobul de hidratare, unde parametrii există. Sunt două lucruri
+     diferite, iar confuzia asta ne-a ținut pe ghicit din titlu mult
+     mai mult decât trebuia. */
   function carReport(item) {
     if (typeof getCarReport !== "function") return null;
     const hint = olxmfEngineFromTitle(item.title);
@@ -415,6 +424,7 @@
       year: item.year,
       fuel: item.fuel || hint.fuel,
       engineCc: item.engineCc || hint.engineCc,
+      enginePower: item.enginePower || null,
       engineCcMax: hint.engineCcMax,
       engineCcMin: hint.engineCcMin,
       cutie: item.gearbox || hint.cutie,
@@ -794,6 +804,28 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
   // pentru un document obținut prin fetch, la reverificarea din fundal)
   function collectItems(doc) {
     const cards = getCards(doc);
+
+    /* Specificațiile REALE ale anunțului - combustibil, capacitate, cutie -
+       nu sunt în HTML-ul afișat, dar sunt în blobul de hidratare al paginii.
+       Diferența e mare: titlul îl scrie vânzătorul cum vrea el, pe când
+       parametrii ăștia vin din dropdown-uri, deci sunt completi și
+       comparabili.
+
+       Până acum le citeam, dar le foloseam DOAR pentru baza de date de
+       prețuri. Raportul de motor ghicea mai departe din titlu, așa că un
+       anunț scris "VW Golf 2015 impecabil" nu primea nimic - nu fiindcă
+       n-am fi avut datele, ci fiindcă nu ajungeau unde trebuie. */
+    const specs = new Map();
+    try {
+      const state = readPrerenderedState(doc);
+      for (const ad of adsFromState(state)) {
+        const rec = adFromState(ad);
+        if (rec) specs.set(rec.id, rec);
+      }
+    } catch (_) {
+      /* structură schimbată la OLX: mergem mai departe doar pe titlu */
+    }
+
     const items = [];
     const noPrice = []; // carduri fără preț utilizabil (candidate la "gunoi")
     let eur = 0, lei = 0;
@@ -804,17 +836,39 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       if (pr.info.currency === "eur") eur++; else lei++;
       const txt = card.textContent || "";
       const title = getCardTitle(card);
-      const bm = detectBrandModel(title);
+      const link = getCardLink(card);
+      const sp = specs.get(olxIdFromUrl(link)) || {};
+
+      let bm = detectBrandModel(title);
+      /* Modelul din dropdown e ales dintr-o listă, deci e scris corect.
+         Titlul nu. Dacă titlul n-a dat modelul, încercăm cu el - așa
+         prindem anunțurile scrise prost, care sunt fix cele pe care
+         cumpărătorul le înțelege cel mai greu singur. */
+      if ((!bm || !bm.model) && sp.modelParam) {
+        const alt = detectBrandModel(
+          (bm && bm.brand ? bm.brand + " " : "") + sp.modelParam
+        );
+        if (alt && alt.model) bm = alt;
+      }
+
+      const yearTxt = parseYear(txt);
+      const kmTxt = parseKm(txt);
       items.push({
         card,
         price,
         currency: pr.info.currency,
-        year: parseYear(txt),
-        km: parseKm(txt),
-        link: getCardLink(card),
+        year: yearTxt != null ? yearTxt : sp.year != null ? sp.year : null,
+        km: kmTxt != null ? kmTxt : sp.km != null ? sp.km : null,
+        link,
         title,
         brand: bm ? bm.brand : null,
         model: bm ? bm.model : null,
+        // de aici încolo: date de la OLX, nu ghicite din titlu
+        fuel: sp.fuel || null,
+        engineCc: sp.engineCc || null,
+        enginePower: sp.enginePower || null,
+        gearbox: sp.gearbox || null,
+        specsReale: !!(sp.fuel || sp.engineCc || sp.gearbox),
       });
     }
     return { items, noPrice, cardCount: cards.length, eur, lei };
