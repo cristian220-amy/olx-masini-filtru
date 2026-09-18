@@ -752,9 +752,11 @@ olxmfRegisterEngine({
     marci: ["mercedes", "mercedesbenz"],
     combustibil: "diesel",
     cc: [2100, 2200],
-    ani: [2008, 2016],
+    // Pe autoturisme s-a oprit prin 2016, dar pe Vito si Sprinter a mers
+    // pana spre 2019 - un Vito 114 CDI din 2018 ramanea fara motorul lui.
+    ani: [2008, 2019],
   },
-  modele: ["C W204/W205", "E W212", "GLK", "Sprinter", "Vito"],
+  modele: ["C W204/W205", "E W212", "GLK", "GLA", "Sprinter", "Vito"],
   probleme: [
     {
       ce: "injectoare (mai ales pe primele serii)",

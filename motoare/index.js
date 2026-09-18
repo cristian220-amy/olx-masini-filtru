@@ -421,21 +421,34 @@ function olxmfEngineFromTitle(title) {
     // niciun motor, iar un 530d pierdea B57. Deci ne legam de ceva ce
     // BMW nu scrie niciodata: fie "CDI", fie o litera de clasa Mercedes
     // lipita de cifre. "BMW 320d" nu are nici una, nici alta.
-    const mbD =
-      // Fara granita la inceput: in "E320 CDI" cifrele sunt LIPITE de
-      // litera clasei, deci nu exista granita de cuvant inaintea lui "3"
-      // si tiparul nu se aplica deloc - exact cazul care lasa un E320 CDI
-      // sa primeasca si motorul de 2.2. "CDI" e oricum un cuvant pe care
-      // nicio alta marca din catalog nu-l foloseste, deci putem fi largi.
-      t.match(/(?:^|[^0-9])(\d{3})\s?cdi\b/i) ||
-      t.match(
-        /\b(?:a|b|c|e|s|g|v|r|cla|cls|clk|slk|slc|sl|gla|glb|glc|gle|glk|gls|ml|vito|viano)\s?(\d{3})\s?d\b/i
-      );
-    if (mbD) {
-      const nD = parseInt(mbD[1], 10);
+    // Cele doua nomenclaturi diesel ale lui Mercedes NU inseamna acelasi
+    // lucru, si asta e usor de ratat:
+    //
+    // "CDI" e cea veche si chiar urmareste litrii. 220 CDI = 2.2,
+    // 320 CDI = 3.0 sau 3.2.
+    //
+    // "d" la final e cea noua si urmareste PUTEREA. Un C 300 d si un
+    // E 300 d au motor de 2.0, nu de 3.0. Daca le-am trata la fel, un
+    // C 300 d ar primi limita de 2.9-3.3 litri si ar ramane fara niciun
+    // motor. Acolo singura concluzie sigura e numarul de cilindri: pana
+    // la 300 sunt patru, de la 350 in sus sase.
+    //
+    // Tiparul de "CDI" n-are granita la inceput, fiindca in "E320 CDI"
+    // cifrele sunt lipite de litera clasei. Cel cu "d" o are, si cere o
+    // litera de clasa Mercedes, altfel ar prinde "320d" de la BMW.
+    const mbCdi = t.match(/(?:^|[^0-9])(\d{3})\s?cdi\b/i);
+    const mbD = t.match(
+      /\b(?:a|b|c|e|s|g|v|r|cla|cls|clk|slk|slc|sl|gla|glb|glc|gle|glk|gls|ml|vito|viano)\s?(\d{3})\s?d\b/i
+    );
+    if (mbCdi) {
+      const nD = parseInt(mbCdi[1], 10);
       if (nD <= 260) ccMax = 2300;
       else if (nD >= 280 && nD <= 350) { ccMin = 2900; ccMax = 3300; }
       else if (nD >= 400) ccMin = 3900;
+    } else if (mbD) {
+      const nD = parseInt(mbD[1], 10);
+      if (nD <= 300) ccMax = 2300;
+      else if (nD >= 350) ccMin = 2900;
     }
 
     const audiPhev = t.match(/\b(\d{2})\s?tfsi\s?e\b/i);

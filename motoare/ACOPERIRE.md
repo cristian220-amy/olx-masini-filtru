@@ -144,30 +144,42 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 - [x] **Blocator electronic de volan (ESL)** - nu e motor, dar te lasa in parcare
       si NU are rechemare, deci nimeni nu te anunta
 - [ ] **OM611 / OM612 / OM613** - CDI-urile vechi de pe W203 si W211 timpuriu
-- [ ] **OM654 2.0** - C220d dupa 2018, E220d W213, GLC
-- [ ] OM656 3.0 in linie - E400d, GLE 400d
+- [x] **OM654 2.0 diesel** - C/E/GLC dupa 2019, V-Class, Sprinter, Vito.
+      Singurul lui defect serios care nu e de emisii: culbutorii si camele
+- [x] **M274 1.6 / 2.0 turbo** - C, E, GLC. Versiunea de 2.0 din 2015-2017
+      are defectul de bolt de piston; cea de 1.6 NU il are
+- [x] M264 cu EQ Boost - urmasul lui M274, fara defectul de bolt
+- [x] **Cutie 9G-Tronic (725.0)** - tot ce e Mercedes cu propulsie spate
+      dupa 2014. Uleiul ei e AURIU, nu rosu - deci nu se judeca dupa culoare
+- [ ] **OM611 / OM612 / OM613** - CDI-urile vechi de pe W203 si W211 timpuriu
+- [ ] **OM656 3.0 in linie** - E350d, E400d, GLE 400d. Singurul gol care mai
+      apare in teste
 - [ ] **M272 V6 / M273 V8 benzina** - au o problema cunoscuta de pinion de
       arbore de echilibrare
-- [ ] M274 2.0 turbo - C200/C250 W205
 - [ ] OM640 2.0 CDI - A/B W169, W245
-- [ ] Cutie 9G-Tronic - tot ce e Mercedes dupa 2014
+- [ ] M282 1.3 - A/B/CLA/GLA din generatia noua (il avem ca motor Renault,
+      dar exclus pe Mercedes)
 - [ ] Motoarele AMG
 
 ## Mercedes - caroserii
 
 - Clasa A: [ ] W168 · [ ] W169 · [x] **W176** · [ ] W177
-- Clasa B: [ ] W245 · [ ] W246
-- Clasa C: [x] **W203** · [x] **W204** · [ ] **W205** · [ ] W206
-- Clasa E: [ ] W210 · [x] **W211** · [x] **W212** · [ ] **W213**
+- Clasa B: [ ] W245 · [x] **W246**
+- Clasa C: [x] **W203** · [x] **W204** · [x] **W205** · [ ] W206
+- Clasa E: [ ] W210 · [x] **W211** · [x] **W212** · [x] **W213**
 - Clasa S: [ ] W220 · [ ] W221 · [ ] W222
-- CLA: [ ] C117 · CLS: [ ] W219 · [ ] W218
-- GLA: [ ] X156 · GLC: [ ] **X253** · GLE/ML: [x] **W164** · [ ] W166 · [ ] W167
+- CLA: [x] **C117** · CLS: [ ] W219 · [ ] W218
+- GLA: [x] **X156** · GLC: [x] **X253** · GLE/ML: [x] **W164** · [ ] W166 · [ ] W167
 - GLK: [ ] X204 · SLK: [ ] R171 · CLK: [ ] W209
-- Utilitare: [x] **Vito / Viano W639** · [ ] **Vito W447** · [ ] **Sprinter**
+- Utilitare: [x] **Vito / Viano W639** · [x] **Vito / V-Class W447** · [ ] **Sprinter**
 
-Urmatorul lot care merita cel mai mult: **C-Class W205**, **E-Class W213**,
-**GLC X253**, **Sprinter** si **CLA C117**. Cu ele si cu OM654, Mercedes
-ajunge unde e acum Audi.
+Familia de compacte e completa: A-Class W176, B-Class W246, CLA C117 si
+GLA X156 sunt aceeasi masina pe dedesubt, cu patru caroserii. Daca una e
+prea scumpa, celelalte trei dau exact aceeasi mecanica.
+
+Ce mai lipseste si chiar conteaza: **Sprinter** (utilitara numarul unu la
+noi), **C-Class W206**, **GLE W166/W167** si motorul **OM656**. Restul sunt
+masini pe care le vezi rar pe OLX.
 
 ---
 
@@ -180,7 +192,7 @@ ajunge unde e acum Audi.
 | Seat | acoperit prin VAG | 1 (Leon Mk3) | lipsesc Ibiza, Ateca, Leon Mk1/2/4 |
 | Dacia | 9 | 4 | lipsește **1.0 SCe** (aspirat, B4D) - Logan/Sandero de bază |
 | Renault | prin Dacia | 0 | Clio, Megane, Captur, Kadjar — zero caroserii |
-| Mercedes | 11 | 7 | vezi sectiunea separata de mai jos |
+| Mercedes | 15 | 14 | vezi sectiunea separata de mai jos |
 | **Ford** | **1** | **0** | doar 1.0 EcoBoost |
 | **Opel** | **1** | **0** | doar 1.7 CDTi |
 | **PSA** | **1** | **0** | doar 1.6 diesel |
@@ -191,8 +203,8 @@ ajunge unde e acum Audi.
 ## Ordinea în care merită atacate
 
 1. ~~B57~~ — FĂCUT
-2. **Mercedes** - lot 1 FACUT (7 caroserii, 11 motoare). Mai trebuie
-   W205, W213, GLC, Sprinter, CLA si motorul OM654
+2. **Mercedes** - loturile 1 si 2 FACUTE (14 caroserii, 15 motoare).
+   Mai trebuie Sprinter, W206, GLE si motorul OM656
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
 4. ~~Audi Q5~~ - FĂCUT (8R și FY)
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT

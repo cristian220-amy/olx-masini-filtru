@@ -194,7 +194,9 @@
     // Ordinea conteaza: CLA, CLS, GLA, GLC, GLE si ML trebuie incercate
     // INAINTEA claselor de o litera, altfel "CLA 200" ar fi citit "C".
     { brand: "Mercedes-Benz", aliases: ["mercedes", "mb"], models: [
-      { nume: "Vito", re: "\\bvito\\b|\\bviano\\b" },
+      // V-Class e acelasi vehicul cu Vito, doar cu scaune si geamuri,
+      // deci il trimitem pe aceeasi caroserie.
+      { nume: "Vito", re: "\\bvito\\b|\\bviano\\b|\\bv[-\\s]?class\\b|\\bclasa\\s?v\\b|\\bv\\s?(200|220|250|300)\\s?d?\\b" },
       { nume: "Sprinter", re: "\\bsprinter\\b" },
       { nume: "ML", re: "\\bml\\b|\\bml\\s?\\d{3}\\b" },
       { nume: "GLA", re: "\\bgla\\b" },
