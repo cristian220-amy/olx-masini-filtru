@@ -305,6 +305,28 @@ function olxmfEngineFromTitle(title) {
   // de mult capacitatea reală, așa că luăm doar combustibilul.
   if (!fuel && /\b[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\bcdi\b/i.test(t)) fuel = "diesel";
+  // Perechea lui: "i" de la benzină. Lipsea, deci un "BMW 120i" sau un
+  // "318i" nu primea niciun combustibil și, prin urmare, niciun motor -
+  // exact mașinile de început, cumpărate de cei care au nevoie cel mai
+  // mult de avertizări. Diesel-ul se testează primul, deci "320d" e în
+  // siguranță.
+  if (!fuel && /\b[1-8]\d{2}\s?i\b/i.test(t)) fuel = "benzina";
+
+  // Cifra nu mai dă capacitatea exactă de mult, dar încă spune CLASA - și
+  // asta e destul ca să separe patru cilindri de șase. Fără ea, un 530d
+  // primea cinci motoare deodată, dintre care patru greșite: capacitatea
+  // necunoscută nu respingea nimic.
+  if (cc == null) {
+    const bmw = t.match(/\b[1-8](\d{2})\s?([di])\b/i);
+    if (bmw) {
+      const n = parseInt(bmw[1], 10);
+      const diesel = bmw[2].toLowerCase() === "d";
+      // La diesel, 116d și 118d chiar pot fi 1.5, 1.6 sau 2.0 - acolo
+      // tăcem, fiindcă o presupunere ar respinge motorul corect.
+      if (n >= 25) cc = 3000;
+      else if (n >= 20 || !diesel) cc = 2000;
+    }
+  }
 
   // Cutia nu e motor, dar se strică la fel de scump și oamenii o scriu în
   // titlu mai des decât motorizarea ("DSG", "DSG7", "S-tronic", "automat").

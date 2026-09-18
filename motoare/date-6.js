@@ -135,6 +135,10 @@ olxmfRegisterEngine({
     cc: [1950, 2010],
     ani: [2007, 2013],
     cp: [195, 215],
+    // A existat DOAR în 123d. Fără asta, se potrivea cu orice 2.0 diesel
+    // de BMW din perioada aia - inclusiv cu un 116d de 116 CP, care n-are
+    // nicio legătură cu un bi-turbo de 204.
+    titluDa: /\b123\s?d\b/i,
   },
   modele: ["Seria 1 E82/E87/E88 (123d)"],
   probleme: [

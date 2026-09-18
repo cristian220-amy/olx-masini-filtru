@@ -126,6 +126,43 @@ olxmfRegisterEngine({
       gravitate: "mare",
       semne: "niciunul până se rup; mulți proprietari le scot preventiv",
       intreaba: ["s-au scos sau blindat clapetele de admisie?"],
+      nota:
+        "Cea mai bună afacere de pe motorul ăsta: un set de dopuri costă " +
+        "cât nimic, iar reparația dacă o bucată ajunge în cilindru costă " +
+        "cât motorul. Dacă n-au fost scoase, fă-o imediat după cumpărare.",
+    },
+    {
+      ce: "actuatorul turbinei se gripează",
+      cand: "peste 150.000 km",
+      cost_lei: [1200, 4500],
+      gravitate: "medie",
+      semne: "ezitare sau pierdere bruscă de putere la accelerare în treaptă mare",
+      intreaba: ["a intrat vreodată în avarie?"],
+    },
+    {
+      ce: "supapa de ventilație a carterului (CCV)",
+      cand: "peste 120.000 km",
+      cost_lei: [400, 1200],
+      gravitate: "medie",
+      semne: "scurgeri de ulei, presiune în carter",
+      intreaba: [],
+      nota: "Ieftină, dar nefăcută împinge uleiul prin garnituri și poate lua cu ea și turbina.",
+    },
+    {
+      ce: "valva EGR se încarcă cu calamină",
+      cand: "peste 120.000 km",
+      cost_lei: [800, 2000],
+      gravitate: "mica",
+      semne: "ralanti neregulat, ezitare, coduri de eroare",
+      intreaba: ["s-a curățat sau schimbat EGR-ul?"],
+    },
+    {
+      ce: "garnituri de capac culbutori și de carcasă a filtrului de ulei",
+      cand: "peste 150.000 km",
+      cost_lei: [1000, 2500],
+      gravitate: "mica",
+      semne: "miros de ars după oprire, ulei pe galeria de evacuare",
+      intreaba: [],
     },
   ],
 });

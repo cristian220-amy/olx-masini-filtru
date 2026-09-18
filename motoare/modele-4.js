@@ -13,14 +13,18 @@ olxmfRegisterModel({
 
   rezumat:
     "Prima Serie 1, cu tracțiune spate. Fiabilitatea depinde aproape " +
-    "complet de motor: până în martie 2007 e M47, care nu are problema de " +
-    "lanț; după, e N47, care o are. Comune ambelor: clapetele de admisie, " +
-    "rugina la puntea spate și apa în portbagaj.",
+    "complet de motorul de sub capotă, iar sub același nume au stat " +
+    "motoare foarte diferite: la diesel, M47 (liniștit) apoi N47 (cu " +
+    "lanțul în spate); la benzină, N46 cu Valvetronic apoi N43 cu " +
+    "injecție directă. Comune tuturor: rugina la puntea spate și apa în " +
+    "portbagaj.",
 
   ce_conteaza:
-    "Martie 2007 e linia care desparte totul: înainte M47 (liniștit), după " +
-    "N47 (cu lanțul în spatele motorului). La prețurile astea, un lanț " +
-    "nefăcut costă mai mult decât mașina.",
+    "Ce contează e CODUL DE MOTOR, nu anul. Schimbările s-au făcut în " +
+    "jurul lui 2007, dar nu la o dată curată pe care să te poți baza: " +
+    "există piețe și versiuni la care vechiul motor a mers mai departe. " +
+    "Citește codul de pe bloc sau cere confirmarea de la BMW pe seria de " +
+    "șasiu. La prețurile astea, un lanț nefăcut costă mai mult decât mașina.",
 
   verdict: {
     cumpara_daca:
@@ -56,11 +60,14 @@ olxmfRegisterModel({
   checklist: [
     {
       faza: "Înainte să te duci",
-      ce: "Află data de fabricație: înainte sau după martie 2007",
+      ce: "Află CODUL de motor, nu doar anul",
       cum:
-        "Înainte = M47 de 122 CP, mult mai liniștit. După = N47 de 143 CP, " +
-        "cu riscul de lanț. Data e pe autocolantul de pe stâlpul ușii, nu te " +
-        "lua după anul din anunț.",
+        "La diesel: M47 e cel liniștit, N47 are lanțul în spatele " +
+        "motorului. La benzină: N46 are Valvetronic, N43 are injecție " +
+        "directă cu injectoare piezo scumpe. Schimbările s-au făcut în " +
+        "jurul lui 2007, dar nu la o dată curată - BMW a listat și un N46 " +
+        "de facelift pe unele piețe. Deci data de pe stâlpul ușii ajută, " +
+        "dar nu decide. Cere codul din acte sau confirmarea de la BMW.",
     },
     {
       faza: "La mașină",
@@ -71,10 +78,12 @@ olxmfRegisterModel({
     },
     {
       faza: "La mașină",
-      ce: "Pornește-l complet RECE (doar la N47)",
+      ce: "Pornește-l complet RECE",
       cum:
-        "Zăngănit metalic dinspre spatele motorului, 1-30 de secunde. Dacă " +
-        "se aude, negociezi serios sau pleci.",
+        "La N47, zăngănit dinspre SPATELE motorului, 1-30 de secunde: " +
+        "lanțul, iar acolo se scoate motorul ca să ajungi la el. La N43 și " +
+        "N46, zăngănit din față: ghidaje de lanț. În ambele cazuri, dacă se " +
+        "aude, ori negociezi serios, ori pleci.",
     },
     {
       faza: "La mașină",
@@ -97,10 +106,12 @@ olxmfRegisterModel({
     },
     { ce: "Airbag Takata", ani: "campanii pe 2004-2005 și 2006-2008", gravitate: "critica" },
     {
-      ce: "Conexiunea de plus a bateriei",
-      ani: "fabricație mar. 2007 - iul. 2011",
-      gravitate: "normala",
-      nota: "Dacă cedează, rămâi fără instalație electrică și fără motor.",
+      ce: "Cablul pozitiv de baterie se poate freca - pierdere TOTALĂ de curent în mers",
+      ani: "campanie germană din mai 2019, fabricație martie 2007 - iulie 2011",
+      gravitate: "critica",
+      nota:
+        "Rămâi fără instalație electrică din mers, nu în parcare. E cea " +
+        "mai serioasă de pe generația asta și se verifică doar pe VIN.",
     },
     { ce: "Cablaj la încălzitorul de filtru de motorină", ani: "anumite variante diesel", gravitate: "normala" },
   ],

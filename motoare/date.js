@@ -285,9 +285,16 @@ olxmfRegisterEngine({
       nota:
         "Cea mai scumpă reparație obișnuită de pe piață: se scoate motorul ca " +
         "să se ajungă la lanț. Un N47 la preț bun nu e chilipir dacă lanțul " +
-        "n-a fost făcut - e reparația care te așteaptă. ATENȚIE: nu te lua " +
-        "după facelift ca să afli ce motor e. Citește codul de pe bloc sau " +
-        "cere-i BMW-ului să-l confirme după seria de șasiu.",
+        "n-a fost făcut - e reparația care te așteaptă. " +
+        "IANUARIE 2009: atunci s-au schimbat piesele. Exemplarele de " +
+        "dinainte sunt cele mai afectate. Dar lucrarea rămâne prevăzută și " +
+        "pe N47T-urile de mai târziu, deci 2009 nu e o linie care te scapă " +
+        "de grijă - doar una care scade riscul. " +
+        "NU te lua după un an sau o lună ca să afli ce motor e. Varianta de " +
+        "177 CP a intrat în vânzare în SEPTEMBRIE 2007, iar din primăvara " +
+        "lui 2010 au coexistat 184 CP pe versiunea normală și 163 CP pe " +
+        "EfficientDynamics. Nici faceliftul nu ajută. Citește codul de pe " +
+        "bloc sau cere-i BMW-ului să-l confirme după seria de șasiu.",
     },
     {
       ce: "clapete de turbulență (swirl flaps) se sfărâmă",
@@ -304,6 +311,43 @@ olxmfRegisterEngine({
       gravitate: "medie",
       semne: "intrare în avarie, pierdere de putere",
       intreaba: ["a intrat vreodată în avarie?"],
+    },
+    {
+      ce: "pompa de înaltă presiune",
+      cand: "oricând",
+      cost_lei: [2500, 7000],
+      gravitate: "mare",
+      semne: "pornire grea, pierdere de putere",
+      intreaba: ["s-a schimbat pompa de înaltă presiune?"],
+      nota:
+        "Când cedează, poate contamina cu așchii tot circuitul de " +
+        "combustibil - și atunci nu se schimbă doar pompa, ci și " +
+        "injectoarele și conductele. De aia intervalul de cost e larg.",
+    },
+    {
+      ce: "supapa de ventilație a carterului (CCV) se înfundă",
+      cand: "peste 120.000 km",
+      cost_lei: [500, 1400],
+      gravitate: "medie",
+      semne: "scurgeri de ulei, presiune în carter",
+      intreaba: [],
+      nota: "Nefăcută la timp, presiunea împinge uleiul prin garnituri și poate strica turbina.",
+    },
+    {
+      ce: "garnituri de capac culbutori și de carcasă a filtrului de ulei",
+      cand: "peste 120.000 km",
+      cost_lei: [1200, 3000],
+      gravitate: "mica",
+      semne: "miros de ars, ulei prelins pe galeria de evacuare",
+      intreaba: [],
+    },
+    {
+      ce: "modulul de bujii incandescente",
+      cand: "oricând",
+      cost_lei: [500, 1300],
+      gravitate: "mica",
+      semne: "pornire grea pe frig, probleme la regenerarea filtrului de particule",
+      intreaba: [],
     },
   ],
 });
@@ -340,7 +384,9 @@ olxmfRegisterEngine({
   id: "bmw-20d-egr",
   nume: "BMW 2.0d - răcitor EGR (rechemare cu risc de incendiu)",
   verificat: false,
-  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2011, 2018] },
+  // Din AUGUST 2010, nu din 2011 - si pe perioade diferite de la un model
+  // la altul. Cu intervalul pornit din 2011 pierdeam exact primele masini.
+  potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1550, 2010], ani: [2010, 2018] },
   modele: ["Seria 1", "Seria 3", "Seria 5", "X1", "X3"],
   probleme: [
     {

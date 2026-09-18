@@ -61,8 +61,39 @@ olxmfRegisterEngine({
       cand: "peste 150.000 km, pe variantele care le au",
       cost_lei: [1500, 4000],
       gravitate: "medie",
-      semne: "dacă se rup și ajung în motor, paguba e mare",
-      intreaba: ["s-au scos sau înlocuit clapetele din galeria de admisie?"],
+      semne: "niciunul dinainte; dacă o bucată e înghițită, paguba e totală",
+      intreaba: ["s-au blindat sau scos clapetele din galeria de admisie?"],
+      nota:
+        "E cea mai importantă întrebare de pe orice mașină cu M57 și, în " +
+        "același timp, cea mai ieftină de rezolvat: dopurile costă câteva " +
+        "sute de lei, iar un motor înlocuit costă zeci de mii. Dacă " +
+        "clapetele originale sunt încă montate, pune blindarea ca prima " +
+        "cheltuială după cumpărare, nu ca opțiune.",
+    },
+    {
+      ce: "turbina",
+      cand: "peste 200.000 km",
+      cost_lei: [3500, 8000],
+      gravitate: "mare",
+      semne: "fum, pierdere de putere, fluierat",
+      intreaba: ["s-a schimbat turbina?"],
+    },
+    {
+      ce: "filtrul de particule se înfundă (pe exemplarele care îl au)",
+      cand: "dacă mașina face numai drumuri scurte",
+      cost_lei: [1500, 5000],
+      gravitate: "medie",
+      semne: "regenerări dese, martor aprins",
+      intreaba: ["mașina face drum lung sau numai oraș?"],
+      nota: "Un termostat obosit agravează problema: motorul nu ajunge la temperatura de regenerare.",
+    },
+    {
+      ce: "garnituri de capac culbutori și de carcasă a filtrului de ulei",
+      cand: "peste 150.000 km",
+      cost_lei: [1200, 3000],
+      gravitate: "mica",
+      semne: "miros de ars, ulei prelins pe galeria de evacuare",
+      intreaba: [],
     },
   ],
 });
@@ -207,6 +238,43 @@ olxmfRegisterEngine({
       gravitate: "medie",
       semne: "fum albăstrui la pornire sau când ridici piciorul de pe accelerație",
       intreaba: ["cât ulei consumă la 1.000 km?"],
+    },
+    {
+      ce: "motorașul Valvetronic și senzorul de ax excentric",
+      cand: "oricând",
+      cost_lei: [800, 4500],
+      gravitate: "medie",
+      semne: "ralanti neregulat, putere redusă, martor de motor",
+      intreaba: [],
+      nota:
+        "Valvetronic e chiar specificul motorului ăsta: reglează cursa " +
+        "supapelor în loc de clapeta de accelerație. Succesorul lui, N43, " +
+        "renunță la el complet și pune injecție directă - deci cele două " +
+        "motoare au liste de griji care nu se suprapun deloc.",
+    },
+    {
+      ce: "sistemul de răcire: vas de expansiune crăpat, termostat, pompă cu paletă de plastic",
+      cand: "peste 120.000 km",
+      cost_lei: [700, 2500],
+      gravitate: "medie",
+      semne: "pierdere de antigel, temperatură instabilă",
+      intreaba: ["s-a schimbat pompa de apă sau termostatul?"],
+    },
+    {
+      ce: "solenoizi VANOS înfundați",
+      cand: "peste 120.000 km",
+      cost_lei: [400, 1400],
+      gravitate: "mica",
+      semne: "ralanti neregulat, putere redusă",
+      intreaba: [],
+    },
+    {
+      ce: "garnitura capacului de culbutori",
+      cand: "peste 120.000 km",
+      cost_lei: [700, 2000],
+      gravitate: "mica",
+      semne: "ulei scurs pe galeria de evacuare, miros de ars; ulei în locașul bujiei",
+      intreaba: [],
     },
   ],
 });
