@@ -466,7 +466,12 @@ function olxmfEngineFromTitle(title) {
       } else ccMax = 1440; // 25 și 30 TFSI: 1.0 sau 1.4, niciodată 1.5
     }
 
-    const bmw =
+    // Regula BMW nu se aplica daca am recunoscut deja o sigla Mercedes.
+    // Altfel "GLE 400 d" ajunge aici, iar tiparul BMW citeste ultimele
+    // doua cifre ca fiind "00" - deci pune un plafon de 2 litri pe un
+    // motor de 2.9, si masina ramane fara niciun motor. Acelasi lucru
+    // se intampla la orice sigla Mercedes care se termina in doua zerouri.
+    const bmw = mbCdi || mbD ? null :
       t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
       t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i) ||
       t.match(/\bm(\d{2})\s?([di])\b/i);
