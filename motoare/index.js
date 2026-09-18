@@ -386,7 +386,13 @@ function olxmfEngineFromTitle(title) {
     // exact motorul de Polo pe o mașină de executiv.
     // "55 TFSI e" e hibridul plug-in, care e de 2.0, nu V6 - de aia îl
     // scoatem din calcul.
-    const audiTfsi = !/tfsi\s?e\b/i.test(t) && t.match(/\b(\d{2})\s?tfsi\b/i);
+    // Hibridul plug-in are propria numerotare: 60 TFSI e e V6 de 3.0,
+    // dar 50 si 55 TFSI e sunt de 2.0. Deci nu merge pe aceeasi regula
+    // ca restul siglelor de benzina si se trateaza separat.
+    const audiPhev = t.match(/\b(\d{2})\s?tfsi\s?e\b/i);
+    if (audiPhev) cc = parseInt(audiPhev[1], 10) >= 60 ? 3000 : 2000;
+
+    const audiTfsi = !audiPhev && t.match(/\b(\d{2})\s?tfsi\b/i);
     if (audiTfsi) {
       const n = parseInt(audiTfsi[1], 10);
       if (n >= 60) cc = 4000; // V8

@@ -104,9 +104,11 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
       rămânea fără niciun motor
 - [x] **1.6 aspirat cu 8 supape** - A4 B5/B6, A3 8L, plus Golf 4/5,
       Octavia 1/2, Leon 1. Motorul mașinilor de sub 4.000 de euro
-- [ ] 3.0 TFSI TURBO (EA839) - pe A6 C8 și A7. Al nostru acoperă varianta
-      cu compresor; pe Q7/Q8 diesel-ul e oricum motorul de volum
-- [ ] 4.2 TDI V8 - Q7, A8. Volum mic la noi
+- [x] **3.0 TFSI TURBO (EA839)** - A6 C8, A7 C8, A8 D5, Q7, Q8, Touareg,
+      Cayenne. Aduce cea mai clara verificare gratuita din proiect:
+      pompa de apa cu PATRU suruburi la fulie e cea defecta, cea cu
+      SASE e revizuita
+- [x] **4.2 TDI V8 bi-turbo** - A8 D3/D4, Q7 4L, Touareg
 
 ## Audi — caroserii
 
@@ -116,17 +118,17 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 - A5: [x] B8 · [x] B9
 - A6: [x] C5 · [x] C6 · [x] C7 · [x] C8
 - A7: [x] C7 · [x] C8
-- A8: [ ] D3 · [ ] D4
+- A8: [x] D3 · [x] D4 · [x] D5
 - Q2: [x] GA
-- Q3: [x] 8U · [ ] F3
+- Q3: [x] 8U · [x] F3
 - Q5: [x] **8R** · [x] FY
 - Q7: [x] **4L** · [x] 4M
 - Q8: [x] 4M
 - TT: [x] 8N · [x] 8J · [x] 8S
 
-Audi e închis pentru piața românească. Au mai rămas A8 (D3, D4) și
-Q3 F3 - un sedan de lux vechi și un SUV compact recent, amândouă de
-volum mic față de ce avem deja.
+**Audi e complet.** Toate motoarele si toate caroseriile de pe piata
+romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
+57.000. Nu mai are rost sa cerem pagini de Audi.
 
 ---
 
@@ -154,6 +156,7 @@ volum mic față de ce avem deja.
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
 4. ~~Audi Q5~~ - FĂCUT (8R și FY)
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
+5b. ~~Audi A8, Q3 F3, EA839, 4.2 TDI V8~~ - FACUT. Audi e inchis.
 6. Renault, Skoda, Seat, VW — caroserii peste motoare deja scrise
 7. Toyota, Hyundai, Kia, Mazda — mărci întregi lipsă
 8. M-urile BMW și motoarele rare Audi — ultimele

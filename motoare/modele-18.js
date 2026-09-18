@@ -230,6 +230,12 @@ olxmfRegisterModel({
       gravitate: "critica",
     },
     {
+      ce: "Baterie de înaltă tensiune, risc de supraîncălzire (KBA 15663R)",
+      ani: "doar plug-in hybrid, fabricație 2019-2024",
+      gravitate: "critica",
+      nota: "Acoperă Q7, A8 și Q8. Se verifică pe VIN înaintea oricărei alte probe.",
+    },
+    {
       ce: "Campanie de service pentru generatorul-demaror de 48V",
       ani: "se confirmă pe VIN",
       gravitate: "normala",
