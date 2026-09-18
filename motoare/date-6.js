@@ -15,7 +15,14 @@ olxmfRegisterEngine({
   id: "bmw-n52",
   nume: "BMW N52 2.5 / 3.0 benzină aspirat (6 cilindri)",
   verificat: false,
-  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [2450, 3010], ani: [2004, 2013] },
+  potrivire: {
+    marci: ["bmw"],
+    combustibil: "benzina",
+    cc: [2450, 3010],
+    ani: [2004, 2013],
+    // Reversul regulii de la N55: orice poarta sigla 35i sau M nu e N52.
+    titluNu: /\bm?[1-8]?35\s?i\b|\bm\s?[24]\b/i,
+  },
   modele: ["Seria 1 125i/130i", "Seria 3 E90 325i/330i", "Seria 5 E60 523i/525i/530i", "Z4", "X3"],
   bun:
     "Unul dintre cele mai bune motoare moderne de la BMW: aspirat, cu " +

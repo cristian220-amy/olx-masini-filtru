@@ -117,3 +117,129 @@ olxmfRegisterEngine({
     },
   ],
 });
+
+olxmfRegisterEngine({
+  id: "bmw-n55",
+  nume: "BMW N55 3.0 benzină turbo (6 cilindri)",
+  verificat: false,
+  potrivire: {
+    marci: ["bmw"],
+    combustibil: "benzina",
+    cc: [2900, 3010],
+    ani: [2009, 2017],
+    // N55 e turbo, N52 e aspirat, si amandoua sunt 3.0 pe ani care se
+    // suprapun. Singurul lucru care le separă e sigla: 35i, M135i,
+    // M235i si M2 sunt N55; 125i, 130i, 325i, 330i sunt N52.
+    titluDa: /\bm?[1-8]?35\s?i\b|\bm\s?[24]\b/i,
+  },
+  modele: [
+    "Seria 1 M135i F20", "Seria 2 M235i F22", "M2 F87",
+    "Seria 3 335i F30", "Seria 4 435i F32", "Seria 5 535i F10",
+    "X3 35i", "X5 35i", "Z4 35i",
+  ],
+  bun:
+    "Succesorul lui N54 și varianta mai linistita: o singura turbina cu " +
+    "dublă spirală in loc de doua, deci mai puține piese care cedează. " +
+    "Trece de 200.000 km fără dramă. Ce are sunt scurgeri de ulei și " +
+    "răceală - lucruri previzibile, nu catastrofale.",
+  probleme: [
+    {
+      ce: "pompa de apă electrică cedează FĂRĂ niciun avertisment",
+      cand: "de obicei peste 100.000 km",
+      cost_lei: [2200, 4000],
+      gravitate: "mare",
+      semne:
+        "niciunul dinainte. Se oprește pur și simplu, iar temperatura urcă " +
+        "foarte repede - de acolo se ajunge la chiulasă",
+      intreaba: ["s-a schimbat pompa de apă? la ce kilometraj?"],
+      nota:
+        "Cel mai periculos defect al motorului, tocmai fiindcă nu te " +
+        "anunță. Pe un exemplar cu peste 100.000 km pe pompa originală, " +
+        "schimbarea preventivă e mai ieftină decât consecința.",
+    },
+    {
+      ce: "garnitura carcasei filtrului de ulei",
+      cand: "aproape sigur până la 100.000 km",
+      cost_lei: [1400, 3000],
+      gravitate: "medie",
+      semne: "ulei prelins pe lateralul motorului, uneori pe evacuare - miros de ars",
+      intreaba: ["s-a schimbat garnitura de la carcasa filtrului de ulei?"],
+      nota: "Nu e o chestiune de dacă, ci de când. Dacă n-a fost făcută, pune-o în ofertă.",
+    },
+    {
+      ce: "garnitura capacului de culbutori",
+      cand: "peste 100.000 km",
+      cost_lei: [1600, 3500],
+      gravitate: "medie",
+      semne: "ulei pe partea de sus a motorului, miros de ars după oprire",
+      intreaba: [],
+    },
+    {
+      ce: "axul excentric și motorașul Valvetronic",
+      cand: "oricând, de la ungere slabă",
+      cost_lei: [2800, 8000],
+      gravitate: "mare",
+      semne: "ralanti neregulat, pierdere de putere, uneori refuză să pornească",
+      intreaba: [],
+    },
+    {
+      ce: "conducta de aer de sub presiune, din plastic, crapă",
+      cand: "oricand",
+      cost_lei: [500, 1600],
+      gravitate: "mica",
+      semne: "pierdere bruscă de presiune și de putere, ca și cum ar fi cedat turbina",
+      intreaba: [],
+      nota:
+        "Sperie rău, dar e piesă ieftină. Mulți plătesc diagnoze scumpe " +
+        "convinși că s-a dus turbina. Există variante metalice de schimb.",
+    },
+    {
+      ce: "joc la actuatorul de wastegate",
+      cand: "peste 80.000 km",
+      cost_lei: [500, 5000],
+      gravitate: "medie",
+      semne: "ticăit metalic la ralanti și la turație mică",
+      intreaba: [],
+      nota: "Un ticăit ușor îl au multe. Unul puternic și constant înseamnă actuator uzat.",
+    },
+    {
+      ce: "semeringul de intrare în diferențialul spate",
+      cand: "peste 100.000 km",
+      cost_lei: [1400, 2600],
+      gravitate: "mica",
+      semne: "urme de ulei în jurul diferențialului",
+      intreaba: [],
+    },
+    {
+      ce: "solenoizi VANOS înfundați",
+      cand: "peste 100.000 km",
+      cost_lei: [700, 1600],
+      gravitate: "mica",
+      semne: "ralanti neregulat, putere redusă",
+      intreaba: [],
+    },
+  ],
+});
+
+olxmfRegisterEngine({
+  id: "bmw-dct",
+  nume: "Cutie M-DCT 7 trepte (dublu ambreiaj, BMW M)",
+  verificat: false,
+  potrivire: { marci: ["bmw"], ani: [2008, 2021], cutie: "automata" },
+  modele: ["M2 F87", "M3 E92/F80", "M4 F82", "135i", "335i", "M135i"],
+  probleme: [
+    {
+      ce: "uleiul de cutie, vândut ca fiind pe viață",
+      cand: "la fiecare ~60.000 km, deși producătorul nu-l cere",
+      cost_lei: [1500, 3000],
+      gravitate: "medie",
+      semne: "schimbări mai dure sau ezitare la viteză mică, pe măsură ce uleiul îmbătrânește",
+      intreaba: ["s-a schimbat uleiul de cutie? la ce kilometraj?"],
+      nota:
+        "Cutia în sine e solidă. Problema e mitul de 'ulei pe viață', exact " +
+        "ca la ZF. Service-urile care o cunosc schimbă uleiul la 60.000 km, " +
+        "iar diferența de durată e mare. Schimbul costă o fracțiune dintr-o " +
+        "reparație de cutie.",
+    },
+  ],
+});

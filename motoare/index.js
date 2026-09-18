@@ -303,21 +303,28 @@ function olxmfEngineFromTitle(title) {
 
   // Nomenclatura germană: 320d, 520d, 118d, 220 CDI. Cifra nu mai indică
   // de mult capacitatea reală, așa că luăm doar combustibilul.
-  if (!fuel && /\b[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
+  // "m?" fiindcă M135i și M235i au litera lipită de cifre, iar granița de
+  // cuvânt cădea exact acolo: fără ea, un M135i nu primea nimic.
+  if (!fuel && /\bm?[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\bcdi\b/i.test(t)) fuel = "diesel";
   // Perechea lui: "i" de la benzină. Lipsea, deci un "BMW 120i" sau un
   // "318i" nu primea niciun combustibil și, prin urmare, niciun motor -
   // exact mașinile de început, cumpărate de cei care au nevoie cel mai
   // mult de avertizări. Diesel-ul se testează primul, deci "320d" e în
   // siguranță.
-  if (!fuel && /\b[1-8]\d{2}\s?i\b/i.test(t)) fuel = "benzina";
+  if (!fuel && /\bm?[1-8]\d{2}\s?i\b/i.test(t)) fuel = "benzina";
+  // M2 și M4 n-au nicio cifră de cilindree în nume, dar sunt amândouă
+  // 3.0 pe benzină. Fără cazul ăsta, un M2 nu primea absolut nimic.
+  const mCoupe = /\bm\s?[24]\b/i.test(t) && !/\bm\s?[24]\d/i.test(t);
+  if (!fuel && mCoupe) fuel = "benzina";
 
   // Cifra nu mai dă capacitatea exactă de mult, dar încă spune CLASA - și
   // asta e destul ca să separe patru cilindri de șase. Fără ea, un 530d
   // primea cinci motoare deodată, dintre care patru greșite: capacitatea
   // necunoscută nu respingea nimic.
+  if (cc == null && mCoupe) cc = 3000;
   if (cc == null) {
-    const bmw = t.match(/\b[1-8](\d{2})\s?([di])\b/i);
+    const bmw = t.match(/\bm?[1-8](\d{2})\s?([di])\b/i);
     if (bmw) {
       const n = parseInt(bmw[1], 10);
       const diesel = bmw[2].toLowerCase() === "d";
