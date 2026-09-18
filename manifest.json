@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.9.0",
+  "version": "1.27.0",
   "description": "Chilipiruri auto pe OLX.",
-  "permissions": ["storage", "alarms", "notifications"],
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
   "host_permissions": [
     "https://www.olx.ro/*",
     "https://olx.ro/*"
@@ -13,9 +17,59 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"],
-      "js": ["content.js"],
-      "css": ["panel.css"],
+      "matches": [
+        "https://www.olx.ro/*",
+        "https://olx.ro/*"
+      ],
+      "js": [
+        "motoare/index.js",
+        "motoare/date.js",
+        "motoare/date-2.js",
+        "motoare/date-3.js",
+        "motoare/date-4.js",
+        "motoare/date-5.js",
+        "motoare/date-6.js",
+        "motoare/date-7.js",
+        "motoare/date-8.js",
+        "motoare/date-9.js",
+        "motoare/date-10.js",
+        "motoare/date-11.js",
+        "motoare/date-12.js",
+        "motoare/date-13.js",
+        "motoare/date-14.js",
+        "motoare/date-15.js",
+        "motoare/date-16.js",
+        "motoare/date-17.js",
+        "motoare/date-18.js",
+        "motoare/date-19.js",
+        "motoare/date-20.js",
+        "motoare/date-21.js",
+        "motoare/modele.js",
+        "motoare/modele-2.js",
+        "motoare/modele-3.js",
+        "motoare/modele-4.js",
+        "motoare/modele-5.js",
+        "motoare/modele-6.js",
+        "motoare/modele-7.js",
+        "motoare/modele-8.js",
+        "motoare/modele-9.js",
+        "motoare/modele-10.js",
+        "motoare/modele-11.js",
+        "motoare/modele-12.js",
+        "motoare/modele-13.js",
+        "motoare/modele-14.js",
+        "motoare/modele-15.js",
+        "motoare/modele-16.js",
+        "motoare/modele-17.js",
+        "motoare/modele-18.js",
+        "motoare/modele-19.js",
+        "motoare/modele-20.js",
+        "motoare/modele-21.js",
+        "content.js"
+      ],
+      "css": [
+        "panel.css"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -26,8 +80,13 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["fonts/*.woff2"],
-      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"]
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "https://www.olx.ro/*",
+        "https://olx.ro/*"
+      ]
     }
   ]
 }

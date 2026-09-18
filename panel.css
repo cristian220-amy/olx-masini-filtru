@@ -624,3 +624,60 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 
 .olxmf-actions { margin-top: var(--s2); margin-bottom: var(--s3); }
 #olxmf-advanced { margin-top: var(--s2); }
+
+/* ===================== MOTOARE (sectiune in panou) =====================
+   Nu pe carduri: acolo sunt deja procentul, "pret suspect", scorul si
+   eticheta OLX de promovare, iar al cincilea element acoperea poza.
+   Aici se aduna o singura data, grupat pe motor - daca pe pagina sunt 8
+   TDI si 3 TSI, alea sunt doua discutii, nu unsprezece anunturi. */
+
+.olxmf-eng-model {
+  font-family: var(--display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-bottom: 2px;
+}
+.olxmf-eng-key {
+  background: var(--surface);
+  border-left: 3px solid var(--primary);
+  padding: 6px 9px;
+  border-radius: 0 5px 5px 0;
+  margin-bottom: 9px;
+  color: var(--text);
+  line-height: 1.45;
+}
+.olxmf-eng-item { margin-bottom: 10px; }
+.olxmf-eng-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--text);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.olxmf-eng-n { color: var(--text-mute); font-size: 10.5px; }
+.olxmf-eng-prob {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 0;
+  font-size: 11px;
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+.olxmf-eng-prob b { white-space: nowrap; font-size: 10.5px; color: var(--accent); }
+.olxmf-eng-hi { color: var(--text); font-weight: 600; }
+.olxmf-eng-good {
+  font-size: 10.5px;
+  color: #0a6f65;
+  line-height: 1.4;
+  margin: 2px 0 4px;
+}
+.olxmf-eng-warn { font-size: 10px; color: var(--text-mute); margin-top: 8px; }
