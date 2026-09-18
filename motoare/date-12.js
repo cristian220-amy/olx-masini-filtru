@@ -82,6 +82,19 @@ olxmfRegisterEngine({
       intreaba: [],
     },
     {
+      ce: "uzura cămășilor pe blocurile M52B20 timpurii (Nikasil)",
+      cand: "pe blocuri europene fabricate până la începutul lui 1998",
+      cost_lei: [5000, 12000],
+      gravitate: "mare",
+      semne: "compresie scăzută, pornire grea, mers neregulat, consum de ulei",
+      intreaba: ["ce an de fabricație are blocul? s-a umblat vreodată la motor?"],
+      nota:
+        "Acoperirea cămășilor folosită pe blocurile europene de până la " +
+        "începutul lui 1998 era atacată de benzina cu sulf mult. Nu " +
+        "afectează motoarele de după, deci contează anul blocului, nu al " +
+        "mașinii. Pe un exemplar din 1996-1997, merită un test de compresie.",
+    },
+    {
       ce: "cutia automată ZF 5HP19, pe exemplarele care o au",
       cand: "oricând",
       cost_lei: [1800, 8000],

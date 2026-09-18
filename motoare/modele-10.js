@@ -150,8 +150,11 @@ olxmfRegisterModel({
     "emisii, direcție electrică și, pe break, suspensie pneumatică.",
 
   ce_conteaza:
-    "O singură verificare contează mai mult decât toate celelalte la un " +
-    "loc: RECHEMAREA DE RĂCITOR EGR, care e risc de incendiu. S-a reluat " +
+    "La 520d, anul decide totul: până în 2015 e N47, cu lanțul în spatele " +
+    "motorului; de la faceliftul din 2014-2015 e B47, care NU a repetat " +
+    "problema aia. Iar la ORICE F10 diesel, o singură verificare contează " +
+    "mai mult decât toate celelalte la un loc: RECHEMAREA DE RĂCITOR EGR, " +
+    "care e risc de incendiu. S-a reluat " +
     "în mai multe runde - 2018, 2019, 2021, 2024 - cu piese actualizate, " +
     "deci o mașină rezolvată într-o rundă veche poate avea nevoie din nou. " +
     "Reparația e gratuită la BMW, indiferent de vârstă.",
@@ -176,6 +179,15 @@ olxmfRegisterModel({
       semne: "spatele se lasă peste noapte; compresorul lucrează mult dimineața",
       intreaba: ["are suspensie pneumatică în spate? s-a schimbat ceva la ea?"],
       nota: "Berlina n-are așa ceva. Dacă te uiți la un break, lasă-l peste noapte și vezi dimineața.",
+    },
+    {
+      ce: "apă în habitaclu, pe la garnitura coloanei de direcție",
+      cand: "oricând",
+      cost_lei: [350, 1600],
+      gravitate: "medie",
+      semne: "mochetă umedă în fața șoferului, miros de umezeală",
+      intreaba: [],
+      nota: "Apa ajunge la module electronice și produce defecte care par fără legătură între ele.",
     },
     {
       ce: "motorul de servodirecție electrică",
@@ -241,6 +253,11 @@ olxmfRegisterModel({
     {
       ce: "Cuplajul elastic al cardanului - pierderea tracțiunii în mers",
       ani: "campanie din 2017, berline fabricate decembrie 2010 - iunie 2011",
+      gravitate: "critica",
+    },
+    {
+      ce: "Conectorul pompei de apă electrice - pătrundere de lichid, risc de incendiu",
+      ani: "fabricație 2012-2018",
       gravitate: "critica",
     },
     { ce: "Airbaguri Takata", ani: "fabricație 2010-2015", gravitate: "critica" },

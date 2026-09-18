@@ -116,12 +116,17 @@ olxmfRegisterEngine({
   modele: ["Seria 1 E87", "Seria 3 E46/E90", "Seria 5 E39/E60", "X3 E83"],
   bun:
     "Predecesorul lui N47 și, pe partea de fiabilitate, varianta liniștită: " +
-    "NU are problema de lanț de distribuție. Dacă vrei un BMW diesel vechi și " +
-    "te temi de N47, un exemplar dinainte de martie 2007 e răspunsul.",
+    "NU are problema de lanț de distribuție. Dacă vrei un BMW diesel vechi " +
+    "și te temi de N47, un M47 e răspunsul. Trece de 300.000 km cu " +
+    "întreținere corectă. " +
+    "Vine în două feluri: până în 2001 cu pompă de injecție, de circa 136 " +
+    "CP, iar din 2001 common-rail (M47TU), de circa 150 CP. Diferența " +
+    "contează: CLAPETELE DE TURBULENȚĂ sunt o grijă doar la varianta " +
+    "common-rail, de după 2001.",
   probleme: [
     {
-      ce: "clapete de turbulență se sfărâmă și ajung în motor",
-      cand: "peste 150.000 km",
+      ce: "clapete de turbulență se sfărâmă și ajung în motor (DOAR common-rail, de după 2001)",
+      cand: "peste 150.000 km, pe exemplarele de după 2001",
       cost_lei: [600, 3000],
       gravitate: "mare",
       semne: "niciunul până se rup; mulți proprietari le scot preventiv",
@@ -130,6 +135,35 @@ olxmfRegisterEngine({
         "Cea mai bună afacere de pe motorul ăsta: un set de dopuri costă " +
         "cât nimic, iar reparația dacă o bucată ajunge în cilindru costă " +
         "cât motorul. Dacă n-au fost scoase, fă-o imediat după cumpărare.",
+    },
+    {
+      ce: "turbina cu geometrie variabilă",
+      cand: "peste 150.000 km",
+      cost_lei: [3000, 7000],
+      gravitate: "mare",
+      semne: "fluierat, fum albastru, pierdere de putere",
+      intreaba: ["s-a schimbat turbina?"],
+      nota:
+        "Durata ei depinde direct de două lucruri: schimbul de ulei la timp " +
+        "și supapa de ventilație a carterului. O turbină schimbată fără să " +
+        "se rezolve cauza se strică din nou.",
+    },
+    {
+      ce: "volantă bimasă și ambreiaj",
+      cand: "peste 150.000 km",
+      cost_lei: [2500, 5000],
+      gravitate: "medie",
+      semne: "zornăit la ralanti care DISPARE când apeși ambreiajul, vibrații la plecare",
+      intreaba: [],
+    },
+    {
+      ce: "furtunuri de vacuum crăpate",
+      cand: "la vârsta asta, garantat",
+      cost_lei: [350, 1200],
+      gravitate: "mica",
+      semne: "pierdere de presiune, intrare în avarie",
+      intreaba: [],
+      nota: "Cauciuc de 20 de ani. Multă lume plătește diagnoze scumpe pentru ce se rezolvă cu un set de furtunuri.",
     },
     {
       ce: "actuatorul turbinei se gripează",

@@ -358,12 +358,90 @@ olxmfRegisterEngine({
   verificat: false,
   // Din 2014-2015, în funcție de model. Se suprapune intenționat cu N47.
   potrivire: { marci: ["bmw"], combustibil: "diesel", cc: [1950, 2010], ani: [2014, 2022] },
-  modele: ["Seria 1 F20", "Seria 2", "Seria 3 F30/G20", "Seria 5 F10/G30", "X1", "X3"],
+  modele: ["Seria 1 F20/F40", "Seria 2", "Seria 3 F30/G20", "Seria 5 F10/G30", "X1", "X3"],
   bun:
     "Succesorul lui N47 și motivul principal pentru care merită să cauți un " +
-    "exemplar mai nou: lanțul și admisia au fost reproiectate, iar riscul de " +
-    "lanț scade mult. Lanțul a rămas totuși în spatele motorului.",
+    "exemplar mai nou: lanțul și admisia au fost reproiectate, iar problema " +
+    "de lanț a lui N47 NU s-a repetat. Blocul e solid; ce costă la el e " +
+    "sistemul de emisii din jurul lui.",
   probleme: [
+    {
+      ce: "răcitorul EGR crapă intern - RECHEMARE, risc de incendiu",
+      cand: "oricând; rechemarea s-a extins de mai multe ori între 2018 și 2024",
+      cost_lei: [0, 4000],
+      gravitate: "mare",
+      semne: "pierdere de antigel fără pată vizibilă",
+      intreaba: [
+        "s-a făcut rechemarea de răcitor EGR? în câte runde a fost inclusă mașina?",
+      ],
+      nota:
+        "Cea mai importantă verificare de pe orice B47. Se repară GRATUIT, " +
+        "și există o garanție extinsă de 15 ANI de la prima înmatriculare " +
+        "special pentru piesa asta - deci chiar și o mașină veche mai poate " +
+        "fi acoperită. Rechemarea s-a reluat cu piese actualizate, deci o " +
+        "mașină rezolvată într-o rundă veche poate avea nevoie din nou. " +
+        "Întreabă în CÂTE runde a fost inclusă, nu doar dacă s-a făcut.",
+    },
+    {
+      ce: "electromotorul se poate supraîncălzi - DOUĂ rechemări diferite",
+      cand: "pe ferestre de producție specifice, se verifică pe VIN",
+      cost_lei: [0, 0],
+      gravitate: "mare",
+      semne: "niciunul; e risc de incendiu, nu defect de funcționare",
+      intreaba: ["s-au verificat rechemările de electromotor? sunt două, nu una"],
+      nota:
+        "Sunt DOUĂ acțiuni separate, iar o mașină poate intra sub una, sub " +
+        "alta, sub amândouă sau sub niciuna: una pentru pătrundere de apă și " +
+        "coroziune, alta pentru uzura contactului magnetic din releu. Ambele " +
+        "sunt din 2025-2026, deci foarte recente - multe mașini n-au fost " +
+        "încă duse. Se înlocuiește gratuit.",
+    },
+    {
+      ce: "filtrul de particule se înfundă la drumuri scurte",
+      cand: "dacă mașina face numai oraș",
+      cost_lei: [800, 6000],
+      gravitate: "mare",
+      semne: "martor aprins, intrare în avarie; nivel de ulei PESTE maxim pe jojă",
+      intreaba: ["mașina face drum lung sau numai oraș?"],
+      nota:
+        "Verifică joja: un nivel de ulei peste maxim înseamnă motorină " +
+        "ajunsă în ulei, de la regenerări nereușite. Miros de motorină pe " +
+        "jojă e semnal serios, nu o scăpare de la schimbul de ulei.",
+    },
+    {
+      ce: "sistemul AdBlue: senzori de NOx, pompă, modul de dozare",
+      cand: "oricând",
+      cost_lei: [1400, 5500],
+      gravitate: "medie",
+      semne:
+        "avertismente de AdBlue, apoi o numărătoare inversă după care mașina " +
+        "pur și simplu nu mai pornește",
+      intreaba: ["ai avut vreodată erori de AdBlue?"],
+    },
+    {
+      ce: "pompa de apă și carcasa de termostat",
+      cand: "de obicei între 80.000 și 120.000 km",
+      cost_lei: [1800, 3500],
+      gravitate: "medie",
+      semne: "pierdere de antigel, temperatură instabilă",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
+    {
+      ce: "actuatorul de turbină se gripează de la calamină",
+      cand: "peste 120.000 km",
+      cost_lei: [1400, 7000],
+      gravitate: "medie",
+      semne: "pierdere de presiune, intrare în avarie",
+      intreaba: ["a intrat vreodată în avarie?"],
+    },
+    {
+      ce: "garnitura carcasei filtrului de ulei",
+      cand: "peste 100.000 km",
+      cost_lei: [1000, 2200],
+      gravitate: "mica",
+      semne: "ulei prelins în jurul carcasei filtrului",
+      intreaba: [],
+    },
     {
       ce: "întinzător de lanț (serie revizuită ulterior)",
       cand: "oricând, pe exemplarele cu întinzătorul vechi",
