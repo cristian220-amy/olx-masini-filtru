@@ -53,8 +53,17 @@ olxmfRegisterEngine({
       cost_lei: [1200, 2500],
       gravitate: "mare",
       semne: "niciunul dinainte",
-      intreaba: ["când s-a schimbat cureaua de distribuție, cu pompa de apă? ai factura?"],
-      nota: "Se face împreună cu pompa de apă - altfel plătești manopera de două ori.",
+      intreaba: [
+        "când s-a schimbat cureaua de distribuție, cu pompa de apă? ai factura?",
+        "ce cod de motor are?",
+      ],
+      nota:
+        "Se face împreună cu pompa de apă - altfel plătești manopera de " +
+        "două ori. ATENȚIE: intervalul NU e același la toate variantele - " +
+        "pe unele coduri de motor producătorul îl dă la 120.000 km, pe " +
+        "altele mult mai sus, spre 180.000. Deci nu te lua după ce ai " +
+        "citit despre alt 1.8T: cere codul de motor și verifică " +
+        "intervalul pentru el.",
     },
     {
       ce: "bobine de aprindere",
@@ -192,7 +201,11 @@ olxmfRegisterEngine({
       nota:
         "Cel mai frecvent defect al motorului, identic cu cel de pe Golf " +
         "GTI. Dacă mașina are peste 100.000 km pe piesa originală, pune " +
-        "costul în ofertă - e chestiune de când, nu de dacă.",
+        "costul în ofertă - e chestiune de când, nu de dacă. " +
+        "ȘI UN MIT DE IGNORAT: acoperirea de opt ani pentru pompa de apă, " +
+        "care se citează des pe internet, vine dintr-un proces colectiv " +
+        "AMERICAN. Nu se aplică în Europa. Bugetează reparația ca și cum " +
+        "ai plăti-o tu, fiindcă exact asta se va întâmpla.",
     },
     {
       ce: "turbina IS20 pe exemplarele de început",

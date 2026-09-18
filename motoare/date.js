@@ -251,8 +251,19 @@ olxmfRegisterEngine({
       semne: "EGR și filtrul de particule se înfundă mai des decât înainte",
       intreaba: [
         "s-a făcut actualizarea de la rechemare? (contează, mașina se comportă diferit după)",
+        "la 1.6: s-a montat și piesa din galeria de admisie, nu doar software?",
         "s-a schimbat vreodată valva EGR sau filtrul de particule?",
       ],
+      nota:
+        "ATENȚIE la două lucruri pe care mulți le înțeleg greșit. " +
+        "PRIMUL: la motoarele de 1.6, reparația NU a fost doar software. " +
+        "S-a montat și o piesă fizică în galeria de admisie, un " +
+        "transformator de flux. Deci întreabă ce s-a făcut efectiv, nu " +
+        "doar dacă s-a făcut. " +
+        "AL DOILEA: acoperirea oferită după lucrare nu e o garanție " +
+        "generală. E o măsură condiționată, limitată la 250.000 km și la " +
+        "unsprezece componente anume - deci citește condițiile înainte să " +
+        "te bazezi pe ea.",
     },
     {
       ce: "filtru de particule înfundat",

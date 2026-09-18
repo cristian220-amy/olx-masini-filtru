@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "description": "Chilipiruri auto pe OLX.",
   "permissions": [
     "storage",
@@ -39,6 +39,7 @@
         "motoare/date-14.js",
         "motoare/date-15.js",
         "motoare/date-16.js",
+        "motoare/date-17.js",
         "motoare/modele.js",
         "motoare/modele-2.js",
         "motoare/modele-3.js",
@@ -54,6 +55,7 @@
         "motoare/modele-13.js",
         "motoare/modele-14.js",
         "motoare/modele-15.js",
+        "motoare/modele-16.js",
         "content.js"
       ],
       "css": [

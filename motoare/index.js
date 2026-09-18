@@ -285,7 +285,10 @@ const FUEL_SUFFIX = {
     // capacitate, e notația clasică a turbo-benzinelor VAG de dinainte de
     // TFSI. Fără ea, un "Golf 4 GTI 1.8T" nu primea niciun motor. E sigur
     // tocmai fiindcă TDI, TDCi și dCi sunt prinse primele, ca diesel.
-    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|16 ?v|8 ?v|\d[.,]\d\s?t|benzina|benzin[ăa])\b/i,
+    // "VR6" și "R32" sunt siglele unor motoare care apar des pe OLX și nu
+    // conțin niciun alt cuvânt care să spună benzină. V6 și V8 sunt sigure
+    // fiindcă diesel-ul se testează primul: un "3.0 V6 TDI" rămâne diesel.
+    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|16 ?v|8 ?v|vr6|r32|v[68]|\d[.,]\d\s?t|benzina|benzin[ăa])\b/i,
 };
 
 function olxmfEngineFromTitle(title) {

@@ -16,7 +16,14 @@ olxmfRegisterEngine({
   id: "vag-32-fsi-v6",
   nume: "Audi 3.2 FSI V6 aspirat",
   verificat: false,
-  potrivire: { marci: VAG, combustibil: "benzina", cc: [3100, 3250], ani: [2004, 2011] },
+  potrivire: {
+    marci: VAG,
+    combustibil: "benzina",
+    cc: [3100, 3250],
+    ani: [2004, 2011],
+    // Reversul regulii de la VR6.
+    titluNu: /\bvr6\b|\br32\b/i,
+  },
   modele: ["A6 C6", "A4 B7/B8", "A5", "A3 8P (3.2 quattro)", "Q7", "TT 8J"],
   bun:
     "V6 aspirat, fără turbină - deci fără niciunul dintre defectele " +
