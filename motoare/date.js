@@ -363,7 +363,13 @@ olxmfRegisterEngine({
     "Succesorul lui N47 și motivul principal pentru care merită să cauți un " +
     "exemplar mai nou: lanțul și admisia au fost reproiectate, iar problema " +
     "de lanț a lui N47 NU s-a repetat. Blocul e solid; ce costă la el e " +
-    "sistemul de emisii din jurul lui.",
+    "sistemul de emisii din jurul lui. " +
+    "O nelămurire de care merită să știi: sursele se contrazic dacă lanțul " +
+    "a fost mutat în FAȚA motorului sau a rămas în spate, lângă volantă. " +
+    "Ce nu e disputat e că lanțul și întinzătorul au fost reproiectate și " +
+    "că defectarea nu s-a repetat. Dar dacă totuși ar fi de făcut, " +
+    "manopera diferă enorm între cele două variante - deci nu presupune că " +
+    "e o lucrare ieftină doar fiindcă e B47.",
   probleme: [
     {
       ce: "răcitorul EGR crapă intern - RECHEMARE, risc de incendiu",

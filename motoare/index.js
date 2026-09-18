@@ -307,6 +307,14 @@ function olxmfEngineFromTitle(title) {
   // cuvânt cădea exact acolo: fără ea, un M135i nu primea nimic.
   if (!fuel && /\bm?[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\bcdi\b/i.test(t)) fuel = "diesel";
+
+  // SUV-urile BMW folosesc DOUĂ cifre, nu trei: xDrive20d, sDrive18d,
+  // xDrive30d. Regula de mai sus cere trei cifre, deci absolut niciun X1,
+  // X3 sau X5 nu primea combustibil - adică nici măcar un motor. Plus
+  // forma veche, "X5 3.0d", care scrie capacitatea în litri.
+  if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?d\b/i.test(t)) fuel = "diesel";
+  if (!fuel && /\b[0-6][.,][0-9]\s?d\b/i.test(t)) fuel = "diesel";
+  if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?i\b/i.test(t)) fuel = "benzina";
   // Perechea lui: "i" de la benzină. Lipsea, deci un "BMW 120i" sau un
   // "318i" nu primea niciun combustibil și, prin urmare, niciun motor -
   // exact mașinile de început, cumpărate de cei care au nevoie cel mai
@@ -324,7 +332,9 @@ function olxmfEngineFromTitle(title) {
   // necunoscută nu respingea nimic.
   if (cc == null && mCoupe) cc = 3000;
   if (cc == null) {
-    const bmw = t.match(/\bm?[1-8](\d{2})\s?([di])\b/i);
+    const bmw =
+      t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
+      t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i);
     if (bmw) {
       const n = parseInt(bmw[1], 10);
       const diesel = bmw[2].toLowerCase() === "d";
