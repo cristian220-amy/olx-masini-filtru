@@ -187,7 +187,29 @@
     { brand: "Peugeot", aliases: [], models: ["208", "308", "3008", "5008", "508", "2008", "207", "407", "108"] },
     { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 7", "X1", "X2", "X3", "X4", "X5", "X6"] },
     { brand: "Audi", aliases: [], models: ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8"] },
-    { brand: "Mercedes-Benz", aliases: ["mercedes", "mb"], models: ["Clasa A", "Clasa B", "Clasa C", "Clasa E", "Clasa S", "GLA", "GLC", "GLE", "Vito", "Sprinter", "ML"] },
+    // Mercedes e singura marca unde numele din catalog nu apare aproape
+    // niciodata in titlu: nimeni nu scrie "Clasa C", toata lumea scrie
+    // "C 220 CDI". Fara tiparele de mai jos, orice anunt de Mercedes
+    // ramanea fara model - deci fara nicio informatie despre caroserie.
+    // Ordinea conteaza: CLA, CLS, GLA, GLC, GLE si ML trebuie incercate
+    // INAINTEA claselor de o litera, altfel "CLA 200" ar fi citit "C".
+    { brand: "Mercedes-Benz", aliases: ["mercedes", "mb"], models: [
+      { nume: "Vito", re: "\\bvito\\b|\\bviano\\b" },
+      { nume: "Sprinter", re: "\\bsprinter\\b" },
+      { nume: "ML", re: "\\bml\\b|\\bml\\s?\\d{3}\\b" },
+      { nume: "GLA", re: "\\bgla\\b" },
+      { nume: "GLC", re: "\\bglc\\b" },
+      { nume: "GLE", re: "\\bgle\\b" },
+      { nume: "CLA", re: "\\bcla\\b" },
+      { nume: "CLS", re: "\\bcls\\b" },
+      { nume: "CLK", re: "\\bclk\\b" },
+      { nume: "SLK", re: "\\bslk\\b" },
+      { nume: "Clasa A", re: "\\ba[-\\s]?class\\b|\\bclasa\\s?a\\b|\\ba\\s?(140|150|160|170|180|200|220|250)\\s?d?\\b" },
+      { nume: "Clasa B", re: "\\bb[-\\s]?class\\b|\\bclasa\\s?b\\b|\\bb\\s?(150|160|170|180|200|220|250)\\s?d?\\b" },
+      { nume: "Clasa C", re: "\\bc[-\\s]?class\\b|\\bclasa\\s?c\\b|\\bc\\s?(160|180|200|220|230|240|250|270|280|300|320|350|400|450)\\s?d?\\b" },
+      { nume: "Clasa E", re: "\\be[-\\s]?class\\b|\\bclasa\\s?e\\b|\\be\\s?(200|220|230|240|250|260|270|280|290|300|320|350|400|420|430|450|500)\\s?d?\\b" },
+      { nume: "Clasa S", re: "\\bs[-\\s]?class\\b|\\bclasa\\s?s\\b|\\bs\\s?(250|280|300|320|350|400|420|430|450|500)\\s?d?\\b" },
+    ] },
     { brand: "Toyota", aliases: [], models: ["Corolla", "Yaris", "RAV4", "Auris", "Avensis", "C-HR", "Aygo"] },
     { brand: "Hyundai", aliases: [], models: ["i10", "i20", "i30", "Tucson", "Santa Fe", "ix35", "Elantra"] },
     { brand: "Kia", aliases: [], models: ["Sportage", "Ceed", "Rio", "Sorento", "Picanto"] },
@@ -218,8 +240,16 @@
       const brandHit = names.some((n) => new RegExp(`\\b${escapeRe(n.toLowerCase())}\\b`).test(t));
       if (!brandHit) continue;
       for (const model of entry.models) {
-        const re = new RegExp(`\\b${escapeRe(model.toLowerCase())}\\b`);
-        if (re.test(t)) return { brand: entry.brand, model };
+        // Un model poate fi un simplu nume ("Golf"), care se cauta ca
+        // atare, sau { nume, re } cand numele din catalog nu e ce scrie
+        // omul in titlu - cazul Mercedes, unde "Clasa C" se anunta "C 220".
+        if (typeof model === "string") {
+          if (new RegExp(`\\b${escapeRe(model.toLowerCase())}\\b`).test(t)) {
+            return { brand: entry.brand, model };
+          }
+        } else if (new RegExp(model.re, "i").test(t)) {
+          return { brand: entry.brand, model: model.nume };
+        }
       }
       return { brand: entry.brand, model: null };
     }

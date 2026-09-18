@@ -132,6 +132,45 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 
 ---
 
+## Mercedes - motoare
+
+- [x] OM646 2.2 CDI · OM651 2.1 CDI
+- [x] **OM642 3.0 V6 CDI** - E320/E350 CDI, ML, GL, R, S350, Sprinter, Vito 3.0
+- [x] OM648 3.2 CDI, 6 cilindri in linie - E320 CDI pana in 2006
+- [x] **M271 1.8 Kompressor** - C180, C200, E200, SLK, CLK
+- [x] M111 2.0 / 2.3 aspirat - C180/C200 pana in 2003
+- [x] M270 1.6 / 2.0 turbo - A, B, CLA, GLA
+- [x] **Cutie 722.6 (5G-Tronic)** · **Cutie 722.9 (7G-Tronic)** · Cutie 7G-DCT
+- [x] **Blocator electronic de volan (ESL)** - nu e motor, dar te lasa in parcare
+      si NU are rechemare, deci nimeni nu te anunta
+- [ ] **OM611 / OM612 / OM613** - CDI-urile vechi de pe W203 si W211 timpuriu
+- [ ] **OM654 2.0** - C220d dupa 2018, E220d W213, GLC
+- [ ] OM656 3.0 in linie - E400d, GLE 400d
+- [ ] **M272 V6 / M273 V8 benzina** - au o problema cunoscuta de pinion de
+      arbore de echilibrare
+- [ ] M274 2.0 turbo - C200/C250 W205
+- [ ] OM640 2.0 CDI - A/B W169, W245
+- [ ] Cutie 9G-Tronic - tot ce e Mercedes dupa 2014
+- [ ] Motoarele AMG
+
+## Mercedes - caroserii
+
+- Clasa A: [ ] W168 · [ ] W169 · [x] **W176** · [ ] W177
+- Clasa B: [ ] W245 · [ ] W246
+- Clasa C: [x] **W203** · [x] **W204** · [ ] **W205** · [ ] W206
+- Clasa E: [ ] W210 · [x] **W211** · [x] **W212** · [ ] **W213**
+- Clasa S: [ ] W220 · [ ] W221 · [ ] W222
+- CLA: [ ] C117 · CLS: [ ] W219 · [ ] W218
+- GLA: [ ] X156 · GLC: [ ] **X253** · GLE/ML: [x] **W164** · [ ] W166 · [ ] W167
+- GLK: [ ] X204 · SLK: [ ] R171 · CLK: [ ] W209
+- Utilitare: [x] **Vito / Viano W639** · [ ] **Vito W447** · [ ] **Sprinter**
+
+Urmatorul lot care merita cel mai mult: **C-Class W205**, **E-Class W213**,
+**GLC X253**, **Sprinter** si **CLA C117**. Cu ele si cu OM654, Mercedes
+ajunge unde e acum Audi.
+
+---
+
 ## Restul mărcilor — starea reală
 
 | Marcă | Motoare | Caroserii | Comentariu |
@@ -141,7 +180,7 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 | Seat | acoperit prin VAG | 1 (Leon Mk3) | lipsesc Ibiza, Ateca, Leon Mk1/2/4 |
 | Dacia | 9 | 4 | lipsește **1.0 SCe** (aspirat, B4D) - Logan/Sandero de bază |
 | Renault | prin Dacia | 0 | Clio, Megane, Captur, Kadjar — zero caroserii |
-| **Mercedes** | **2** | **0** | OM646, OM651. Nimic altceva |
+| Mercedes | 11 | 7 | vezi sectiunea separata de mai jos |
 | **Ford** | **1** | **0** | doar 1.0 EcoBoost |
 | **Opel** | **1** | **0** | doar 1.7 CDTi |
 | **PSA** | **1** | **0** | doar 1.6 diesel |
@@ -152,7 +191,8 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 ## Ordinea în care merită atacate
 
 1. ~~B57~~ — FĂCUT
-2. **Mercedes** — C-Class și E-Class se vând masiv și n-avem nicio caroserie
+2. **Mercedes** - lot 1 FACUT (7 caroserii, 11 motoare). Mai trebuie
+   W205, W213, GLC, Sprinter, CLA si motorul OM654
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
 4. ~~Audi Q5~~ - FĂCUT (8R și FY)
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
