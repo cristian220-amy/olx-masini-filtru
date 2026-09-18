@@ -124,11 +124,14 @@ olxmfRegisterEngine({
         "s-a verificat sau schimbat tachetul pompei de înaltă presiune? când?",
       ],
       nota:
-        "Defectul emblematic al motorului. Piesa costă o nimica toată și se " +
-        "verifică într-o jumătate de oră - dar dacă nu se prinde la timp, " +
-        "nota de plată crește de douăzeci de ori. Pe un exemplar fără nicio " +
-        "dovadă de verificare, pune verificarea ca prima cheltuială după " +
-        "cumpărare, nu ca opțiune.",
+        "Defectul emblematic al motorului, și cel mai bun raport dintre " +
+        "cât te costă verificarea și cât te costă dacă n-o faci: piesa e de " +
+        "câteva zeci de lei, verificarea durează o jumătate de oră, iar " +
+        "reparația dacă se roade prin acoperire trece de douăzeci de ori " +
+        "prețul ăla. Se verifică la fiecare 30.000 km. " +
+        "Pe un exemplar fără nicio dovadă că s-a uitat cineva la el, " +
+        "presupune că nu s-a verificat niciodată și pune-o ca prima " +
+        "cheltuială după cumpărare.",
     },
     {
       ce: "curea de distribuție",
@@ -225,6 +228,19 @@ olxmfRegisterEngine({
         "Se formează mult mai încet decât pe motoarele cu injecție directă " +
         "pură, fiindcă are și injecție în poartă care spală supapele. Dar " +
         "nu dispare complet.",
+    },
+    {
+      ce: "pompa de combustibil se poate GRIPA și opri motorul - campanie",
+      cand: "exemplare selectate, campanie din 2015",
+      cost_lei: [0, 2500],
+      gravitate: "mare",
+      semne: "niciunul dinainte; motorul se poate opri pur și simplu în mers",
+      intreaba: ["s-a făcut campania pentru pompa de combustibil? verifică pe VIN"],
+      nota:
+        "Acoperirea cu nichel a pompei era insuficientă, iar pompa se putea " +
+        "bloca. E o campanie, deci reparația e gratuită - dar se aplică " +
+        "doar anumitor serii. Merită întrebată explicit, fiindcă un motor " +
+        "oprit în mers e altceva decât o pană obișnuită.",
     },
     {
       ce: "volantă bimasă, pe variantele cu manuală",

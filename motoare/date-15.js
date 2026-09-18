@@ -54,7 +54,14 @@ olxmfRegisterEngine({
       nota:
         "Se schimbă rar unul singur. Un injector care curge intern poate " +
         "ajunge să spargă un piston, deci nu e o problemă de amânat. " +
-        "Versiunile de după 2008 sunt considerate mai bune.",
+        "Versiunile de după 2008 sunt considerate mai bune. " +
+        "ATENȚIE la o confuzie frecventă: pentru injectoarele V6 NU a " +
+        "existat rechemare. Producătorul a tratat problema printr-un " +
+        "buletin tehnic, care se aplică doar dacă mașina are simptomele și " +
+        "doar pe anumite serii. Acțiunea de injectoare despre care se " +
+        "vorbește pe internet a fost pentru motoarele de 2.0 cu pompe-duze, " +
+        "nu pentru V6. Deci nu te baza pe ea - cere să se citească valorile " +
+        "de corecție ale injectoarelor la un service care știe motorul.",
     },
     {
       ce: "tijele clapetelor din galeria de admisie se uzează",
@@ -92,6 +99,15 @@ olxmfRegisterEngine({
         "Cutia e solidă, dar uleiul se schimbă - producătorul îl dă la " +
         "150.000 km, iar la o mașină folosită greu sau cu trecut necunoscut, " +
         "mai devreme. Un exemplar de 250.000 km fără niciun schimb e risc real.",
+    },
+    {
+      ce: "fulia amortizor de pe vibrochen se delaminează",
+      cand: "peste 150.000 km",
+      cost_lei: [1000, 2800],
+      gravitate: "medie",
+      semne: "inelul exterior al fuliei oscilează sau se mișcă vizibil, cu motorul pornit",
+      intreaba: [],
+      nota: "Dacă se desprinde, aruncă cureaua de accesorii și te lasă în drum. Se vede cu ochiul liber.",
     },
     {
       ce: "ventilația carterului se înfundă și împinge ulei în admisie",
