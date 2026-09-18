@@ -228,8 +228,9 @@ olxmfRegisterEngine({
       gravitate: "mare",
       semne:
         "primul semn NU e zăngănitul, ci un FLUIERAT sau un vuiet subțire " +
-        "dinspre fața motorului, pe la 1.500-2.500 rpm. Zăngănitul la rece " +
-        "vine mai târziu, când e deja avansat",
+        "dinspre fața motorului, pe la 1.500-2.500 rpm, sub sarcină mică - " +
+        "lumea îl compară cu o freză de dentist. Urcă și coboară odată cu " +
+        "turația. Zăngănitul la rece vine mai târziu, când e deja avansat",
       intreaba: [
         "s-a schimbat lanțul de distribuție și ghidajele? ai factura?",
         "pot să-l pornesc eu, cu motorul rece?",

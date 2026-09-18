@@ -245,6 +245,12 @@ function getCarReport(car) {
     rechemari: model ? model.rechemari || [] : [],
     rezumat: model ? model.rezumat || null : null,
     intretinere: model ? model.intretinere || null : null,
+    /* De unde știm motorizarea contează la fel de mult ca ce știm.
+       "olx" = din parametrii anunțului, aleși de vânzător din dropdown.
+       "titlu" = citită din cum a scris el titlul, deci o deducție.
+       Omul are dreptul să vadă diferența, fiindcă în al doilea caz putem
+       nimeri motorul greșit fără să greșim nimic altceva. */
+    sursaSpec: car && car.sursaSpec === "olx" ? "olx" : "titlu",
     // "verificat" doar dacă TOT ce am folosit a fost verificat de un om
     verificat:
       motoare.concat(modele).length > 0 &&

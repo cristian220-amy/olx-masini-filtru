@@ -430,6 +430,7 @@
       cutie: item.gearbox || hint.cutie,
       gpl: hint.gpl,
       titlu: item.title,
+      sursaSpec: item.specsReale ? "olx" : "titlu",
     });
   }
 
@@ -546,8 +547,28 @@
       list.appendChild(print);
     }
 
+    /* Două avertismente diferite, care nu trebuie confundate:
+       - de unde am luat motorizarea (parametri OLX vs ghicit din titlu)
+       - dacă datele despre motor au fost verificate de un om
+       Primul spune cât de sigur e CARE motor e. Al doilea, cât de sigure
+       sunt informațiile despre el. */
+    const ghicit = lastItems.some(
+      (it) => it.raport && it.raport.sursaSpec === "titlu" && it.raport.motoare.length
+    );
+    if (ghicit) {
+      line(
+        "Pentru o parte din anunțuri, motorizarea e dedusă din titlu - " +
+        "acolo motorul poate fi greșit. Unde anunțul are specificațiile " +
+        "completate, le folosim pe alea.",
+        "olxmf-eng-warn"
+      );
+    }
     if (motoare.some((m) => !m.e.verificat)) {
-      line("Date neverificate încă de un om.", "olxmf-eng-warn");
+      line(
+        "Datele despre motoare n-au fost verificate de un om. Costurile " +
+        "sunt estimări convertite din prețuri din vest - vezi COSTURI.md.",
+        "olxmf-eng-warn"
+      );
     }
   }
 
@@ -636,6 +657,9 @@
 
     if (!rep.verificat) {
       L.push("", "(date neverificate - punct de pornire, nu adevar absolut)");
+      if (rep.sursaSpec === "titlu") {
+        L.push("(motorizarea e dedusa din titlu, nu din specificatiile anuntului)");
+      }
     }
     return L.join("\n");
   }
@@ -743,7 +767,7 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
 <div class="note">
   ${it.link ? esc(it.link) + "<br>" : ""}
   Costurile sunt estimări pentru România, manoperă inclusă; variază mult între service-uri.
-  ${rep.verificat ? "" : "Date neverificate încă de un om — tratează-le ca punct de pornire, nu ca adevăr."}
+  ${rep.sursaSpec === "titlu" ? "Motorizarea e dedusă din titlul anunțului, nu din specificațiile lui — verific-o înainte să te bazezi pe ea. " : ""}${rep.verificat ? "" : "Datele n-au fost verificate de un om — tratează-le ca punct de pornire, nu ca adevăr. Costurile sunt estimări."}
 </div>
 </body></html>`;
 
