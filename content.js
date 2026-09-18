@@ -1377,22 +1377,92 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     return v;
   }
 
+  /* Specificațiile scrise ca TEXT în pagina anunțului.
+
+     Verificat pe o pagină reală de OLX, nu presupus: blobul de hidratare
+     nu mai există nici pe lista de căutare, nici pe pagina anunțului.
+     Ce există, pe pagina anunțului, sunt rândurile scrise omenește:
+
+       Combustibil: Diesel
+       Capacitate motor: 2 000 cm³
+       Cutie de viteze: Automata
+       Putere: 184 CP
+
+     Deci le citim de acolo. E mai fragil decât un JSON - dacă își schimbă
+     cuvintele, ne oprim - dar e singurul loc unde datele chiar sunt. */
+  const SPEC_ETICHETE = [
+    ["fuel", /^combustibil$/i],
+    ["engineCc", /^capacitate\s+motor$/i],
+    ["gearbox", /^cutie\s+de\s+viteze$/i],
+    ["enginePower", /^putere$/i],
+    ["modelParam", /^model$/i],
+  ];
+
+  function specDinPagina(doc) {
+    const out = {};
+    let gasite = 0;
+
+    // Forma 1: eticheta și valoarea în ACELAȘI element ("Combustibil: Diesel")
+    const noduri = doc.querySelectorAll("p, li, span, div");
+    for (const el of noduri) {
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 60) continue; // un bloc lung nu e o etichetă
+      const sep = t.indexOf(":");
+      if (sep <= 0) continue;
+      const eticheta = t.slice(0, sep).trim();
+      const valoare = t.slice(sep + 1).trim();
+      if (!valoare) continue;
+      for (const [cheie, re] of SPEC_ETICHETE) {
+        if (out[cheie] || !re.test(eticheta)) continue;
+        out[cheie] = valoare;
+        gasite++;
+      }
+    }
+
+    // Forma 2: eticheta într-un element, valoarea în următorul.
+    // OLX a folosit și varianta asta, deci o încercăm dacă prima n-a dat nimic.
+    if (!gasite) {
+      for (const el of noduri) {
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 30) continue;
+        for (const [cheie, re] of SPEC_ETICHETE) {
+          if (out[cheie] || !re.test(t)) continue;
+          const urm = el.nextElementSibling;
+          const v = urm ? (urm.textContent || "").trim() : "";
+          if (v && v.length < 40) {
+            out[cheie] = v;
+            gasite++;
+          }
+        }
+      }
+    }
+
+    if (!gasite) return null;
+    if (out.engineCc) out.engineCc = firstInt(out.engineCc);
+    if (out.enginePower) out.enginePower = firstInt(out.enginePower);
+    return out;
+  }
+
   async function citesteSpecDinAnunt(url, id) {
     const res = await fetch(url, { credentials: "include" });
     if (!res.ok) return null;
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, "text/html");
+
+    /* Întâi blobul de hidratare: nu mai apare pe OLX azi, dar dacă revine
+       e sursa mai sigură, fiindcă valorile vin din dropdown-uri. */
     const ads = adsFromState(readPrerenderedState(doc));
     let fallback = null;
     for (const ad of ads) {
       const rec = adFromState(ad);
       if (!rec) continue;
-      // pagina unui anunț le conține și pe cele "similare" de dedesubt,
-      // deci luăm anunțul al cărui id se potrivește cu adresa cerută
       if (id && rec.id === id) return rec;
       if (!fallback) fallback = rec;
     }
-    return ads.length === 1 ? fallback : null;
+    if (ads.length === 1 && fallback) return fallback;
+
+    // Apoi textul din pagină, care e ce există de fapt acum.
+    return specDinPagina(doc);
   }
 
   async function ruleazaCoadaSpec() {
