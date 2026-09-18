@@ -185,12 +185,53 @@ olxmfRegisterEngine({
       ],
     },
     {
-      ce: "întinzător de lanț",
+      ce: "întinzătorul de lanț poate lăsa lanțul să SARĂ la pornire",
       cand: "60.000-150.000 km",
-      cost_lei: [2000, 4000],
+      cost_lei: [4500, 11000],
+      gravitate: "mare",
+      semne: "zgomot scurt și metalic la pornire, mai ales la rece",
+      intreaba: [
+        "s-a schimbat întinzătorul de lanț cu versiunea revizuită?",
+        "pot să-l pornesc eu, cu motorul complet rece?",
+      ],
+      nota:
+        "Nu e doar un zgomot: întinzătorul defect poate lăsa lanțul să " +
+        "sară peste dinți chiar la pornire, iar atunci supapele lovesc " +
+        "pistoanele. Există o versiune revizuită - întreabă explicit dacă " +
+        "s-a montat, nu doar dacă s-a umblat la lanț.",
+    },
+    {
+      ce: "supapa de descărcare (diverter) cu membrană de cauciuc se rupe",
+      cand: "oricând",
+      cost_lei: [300, 900],
+      gravitate: "mica",
+      semne: "pierdere de presiune și de putere, martor EPC aprins",
+      intreaba: [],
+      nota: "Piesă ieftină, cu variantă revizuită. Se schimbă preventiv, nu se așteaptă.",
+    },
+    {
+      ce: "pompa de apă și carcasa de termostat, din plastic",
+      cand: "de obicei între 80.000 și 120.000 km",
+      cost_lei: [1800, 3500],
       gravitate: "medie",
-      semne: "zgomot scurt la pornire",
-      intreaba: ["s-a schimbat întinzătorul de lanț?"],
+      semne: "pierdere de antigel, avertisment de temperatură",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
+    {
+      ce: "depuneri de calamină pe supapele de admisie",
+      cand: "peste 100.000 km",
+      cost_lei: [1200, 2200],
+      gravitate: "medie",
+      semne: "rateuri, ralanti neregulat, pierdere de putere",
+      intreaba: ["s-a făcut vreodată curățare la admisie?"],
+    },
+    {
+      ce: "bobine de aprindere",
+      cand: "oricând",
+      cost_lei: [350, 1200],
+      gravitate: "mica",
+      semne: "rateuri, mers neregulat",
+      intreaba: [],
     },
   ],
 });
@@ -246,6 +287,55 @@ olxmfRegisterEngine({
       gravitate: "mare",
       semne: "presiune scăzută de ulei; când cedează, distruge motorul",
       intreaba: ["s-a intervenit la pompa de ulei / arborele de echilibrare?"],
+      nota:
+        "ATENȚIE unde se aplică: arborii de echilibrare sunt pe A4 B7 și " +
+        "pe alte mașini cu motorul montat longitudinal. A3 8P și Golf 5 NU " +
+        "au piesa asta, deci nici riscul. Același motor, două niveluri de " +
+        "grijă, în funcție de mașina în care stă.",
+    },
+    {
+      ce: "chiulasă POROASĂ pe codul de motor BKD, reviziile A și B",
+      cand: "oricând; mai ales exemplarele 2003-2005",
+      cost_lei: [4500, 9000],
+      gravitate: "mare",
+      semne:
+        "fum ALB dulceag la ralanti, mai ales la repornirea cu motorul " +
+        "cald; antigel care scade fără nicio pată pe jos",
+      intreaba: [
+        "ce cod de motor are și ce revizie e chiulasa?",
+        "a scăzut vreodată antigelul fără să vezi unde pierde?",
+      ],
+      nota:
+        "Cea mai concretă verificare de pe motorul ăsta, și e gratuită: " +
+        "revizia e ȘTANȚATĂ pe chiulasă, după codul piesei 03G 103 308, " +
+        "urmat de o literă. A înseamnă risc mare, B e incert, C sau mai " +
+        "departe înseamnă rezolvat. Se citește cu capota deschisă, cu " +
+        "lanterna de pe telefon. " +
+        "Antigelul trece prin porii turnării direct în cilindri - de aia " +
+        "fumul e alb și dulceag, iar nivelul scade fără să vezi vreo " +
+        "scurgere pe jos.",
+    },
+    {
+      ce: "pompa tandem pierde pe garnitura interioară",
+      cand: "peste 150.000 km",
+      cost_lei: [1200, 2800],
+      gravitate: "medie",
+      semne:
+        "nivelul de ulei URCĂ peste maxim și uleiul miroase a motorină; " +
+        "sau frâna devine tare, dacă pierde vacuum",
+      intreaba: [],
+      nota:
+        "Scoate joja și miroase-o. Motorina în ulei subțiază uleiul și " +
+        "distruge lagărele - e o verificare de zece secunde care poate " +
+        "salva motorul.",
+    },
+    {
+      ce: "volantă bimasă obosită",
+      cand: "peste 150.000 km",
+      cost_lei: [2800, 5000],
+      gravitate: "medie",
+      semne: "zornăit la ralanti care dispare când apeși ambreiajul; vibrații la plecarea din loc",
+      intreaba: ["s-a schimbat ambreiajul și volanta?"],
     },
   ],
 });
