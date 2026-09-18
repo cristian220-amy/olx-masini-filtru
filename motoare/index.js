@@ -361,6 +361,11 @@ function olxmfEngineFromTitle(title) {
   // forma veche, "X5 3.0d", care scrie capacitatea în litri.
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\b[0-6][.,][0-9]\s?d\b/i.test(t)) fuel = "diesel";
+  // Perechea ei la benzina: "X5 3.0i", "Z4 2.5i", "X5 4.4i". BMW scria asa
+  // pe masinile vechi, cu litrii in loc de trei cifre. Regula de mai jos
+  // cere TREI cifre, deci forma asta nu intra pe ea si masinile ramaneau
+  // fara combustibil - adica fara niciun motor.
+  if (!fuel && /\b[0-6][.,][0-9]\s?i\b/i.test(t)) fuel = "benzina";
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?i\b/i.test(t)) fuel = "benzina";
   // "M50i", "M60i" - siglele de V8 ale modelelor mari. Tot două cifre.
   if (!fuel && /\bm\d{2}\s?i\b/i.test(t)) fuel = "benzina";

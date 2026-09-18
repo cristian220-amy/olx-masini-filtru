@@ -187,7 +187,10 @@
     { brand: "Ford", aliases: [], models: ["Focus", "Fiesta", "Mondeo", "Kuga", "Puma", "EcoSport", "Transit", "C-Max", "S-Max", "Galaxy"] },
     { brand: "Renault", aliases: [], models: ["Megane", "Clio", "Scenic", "Laguna", "Captur", "Kadjar", "Talisman", "Fluence"] },
     { brand: "Peugeot", aliases: [], models: ["208", "308", "3008", "5008", "508", "2008", "207", "407", "108"] },
-    { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 7", "X1", "X2", "X3", "X4", "X5", "X6"] },
+    // Seria 6, Seria 8 si Z4 lipseau. Caroseria Z4 E89 era scrisa de mult
+    // in date, dar catalogul nu producea niciodata modelul "Z4", deci nu se
+    // potrivea cu nimic. X7 lipsea la fel, desi ii aveam caroseria.
+    { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 6", "Seria 7", "Seria 8", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "Z4"] },
     { brand: "Audi", aliases: [], models: ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8"] },
     // Mercedes e singura marca unde numele din catalog nu apare aproape
     // niciodata in titlu: nimeni nu scrie "Clasa C", toata lumea scrie
