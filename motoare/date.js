@@ -372,7 +372,7 @@ olxmfRegisterEngine({
       ce: "lanț de distribuție",
       unde: "în SPATELE motorului, lângă volantă",
       cand: "100.000-200.000 km",
-      cost_lei: [4500, 10000],
+      cost_lei: [4000, 7000],
       gravitate: "mare",
       semne:
         "zăngănit metalic la pornirea la rece, mai mult de câteva secunde, " +
@@ -875,7 +875,7 @@ olxmfRegisterEngine({
     {
       ce: "mecatronica cutiei DSG",
       cand: "oricând peste 80.000 km",
-      cost_lei: [3000, 7000],
+      cost_lei: [1000, 4000],
       gravitate: "mare",
       semne:
         "smucituri la treptele 1-2, ezitare la pornirea din loc, " +
