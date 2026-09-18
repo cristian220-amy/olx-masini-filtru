@@ -265,7 +265,10 @@ const FUEL_SUFFIX = {
   // se potrivea niciun motor. Un "Dacia Duster 1.0 TCe" trecea complet pe
   // lângă noi. La fel EcoBoost la Ford și PureTech la Peugeot/Citroen.
   benzina:
-    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|benzina|benzin[ăa])\b/i,
+    // "16V" și "8V" sunt singurul indiciu de pe multe anunțuri vechi: un
+    // "Golf 4 1.4 16V" nu conține niciun alt cuvânt care să spună benzină.
+    // Diesel-ul se testează primul, deci un "1.9 TDI 16V" rămâne diesel.
+    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|16 ?v|8 ?v|benzina|benzin[ăa])\b/i,
 };
 
 function olxmfEngineFromTitle(title) {

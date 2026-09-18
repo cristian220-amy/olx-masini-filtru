@@ -38,7 +38,18 @@ olxmfRegisterEngine({
       intreaba: [
         "s-a schimbat lanțul de distribuție? ai factura?",
         "pot să-l pornesc eu, cu motorul complet rece?",
+        "ce dată de fabricație are? (de pe stâlpul ușii, nu anul din anunț)",
       ],
+      nota:
+        "NOIEMBRIE 2011 e linia care desparte totul. VW a recunoscut defectul " +
+        "și a scos piese revizuite atunci, plus acțiunea de service 15D8. Un " +
+        "exemplar fabricat după și unul fabricat înainte sunt două mașini " +
+        "diferite, chiar dacă anunțul zice același an: data reală e pe " +
+        "autocolantul de pe stâlpul ușii șoferului, nu în anunț. ATENȚIE " +
+        "însă: 15D8 acoperă exemplare SELECTATE pe VIN, de 77 kW - nu orice " +
+        "motor de dinainte de noiembrie 2011. Deci întreabă la reprezentanță " +
+        "și dacă mașina a fost în campanie, și dacă lucrarea s-a făcut " +
+        "efectiv. Fără nicio dovadă de lanț schimbat, pune costul în ofertă.",
     },
     {
       ce: "segmenți și consum de ulei",
@@ -63,8 +74,47 @@ olxmfRegisterEngine({
       cand: "peste 100.000 km",
       cost_lei: [2500, 4500],
       gravitate: "mare",
-      semne: "zgomot de lanț la rece",
-      intreaba: ["s-a schimbat lanțul? pot să-l pornesc rece?"],
+      semne: "zăngănit metalic la pornirea la rece, primele 1-30 de secunde",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție? ai factura?",
+        "pot să vin dimineața să-l pornesc eu, complet rece?",
+        "ce dată de fabricație are? (de pe stâlpul ușii)",
+      ],
+      nota:
+        "NOIEMBRIE 2011 e linia care desparte totul. VW a recunoscut defectul " +
+        "și a scos piese revizuite atunci, plus acțiunea de service 15D8. Un " +
+        "exemplar fabricat după și unul fabricat înainte sunt două mașini " +
+        "diferite, chiar dacă anunțul zice același an: data reală e pe " +
+        "autocolantul de pe stâlpul ușii șoferului, nu în anunț. ATENȚIE " +
+        "însă: 15D8 acoperă exemplare SELECTATE pe VIN, de 77 kW - nu orice " +
+        "motor de dinainte de noiembrie 2011. Deci întreabă la reprezentanță " +
+        "și dacă mașina a fost în campanie, și dacă lucrarea s-a făcut " +
+        "efectiv. Fără nicio dovadă de lanț schimbat, pune costul în ofertă.",
+    },
+    {
+      ce: "clapetele din galeria de admisie se gripează",
+      cand: "peste 100.000 km",
+      cost_lei: [700, 2200],
+      gravitate: "medie",
+      semne: "pierdere de putere, martor de motor",
+      intreaba: [],
+      nota: "Cu un tester OBD ieftin, codul P2015 e exact ăsta. Argument bun la negociat.",
+    },
+    {
+      ce: "supapa de ventilație a carterului (PCV)",
+      cand: "peste 100.000 km",
+      cost_lei: [700, 1800],
+      gravitate: "mica",
+      semne: "fluierat, consum de ulei, garnituri împinse afară de presiune",
+      intreaba: [],
+    },
+    {
+      ce: "bobine și fișe de aprindere",
+      cand: "oricând, mai des pe vreme umedă",
+      cost_lei: [350, 1000],
+      gravitate: "mica",
+      semne: "rateuri, mers neregulat",
+      intreaba: [],
     },
   ],
 });
@@ -454,22 +504,18 @@ olxmfRegisterEngine({
   id: "vag-tsi-ea211",
   nume: "VAG 1.0 / 1.2 / 1.4 TSI (EA211)",
   verificat: false,
-  potrivire: { marci: VAG, combustibil: "benzina", cc: [950, 1420], ani: [2012, 2021] },
-  modele: ["Golf 7", "Leon Mk3", "Octavia 3", "A3 8V", "Polo 6", "Ibiza 5", "Fabia 3"],
+  potrivire: { marci: VAG, combustibil: "benzina", cc: [950, 1420], ani: [2012, 2024] },
+  modele: [
+    "Golf 7", "Golf 8", "Leon Mk3", "Octavia 3", "A3 8V",
+    "Polo 6", "Ibiza 5", "Fabia 3", "T-Cross", "Scala",
+  ],
   bun:
-    "Generația care a rezolvat problema de lanț a lui EA111: EA211 are " +
-    "curea de distribuție dimensionată pentru peste 200.000 km. Dacă " +
-    "alegi între un 1.4 TSI de 2011 și unul de 2014, diferența asta e " +
-    "mai importantă decât kilometrajul.",
+    "Generația care a rezolvat problema de lanț a lui EA111: EA211 trece " +
+    "pe CUREA, iar VW nu-i dă niciun interval fix de schimbare - prima " +
+    "inspecție e prevăzută abia la 240.000 km, apoi din 30.000 în 30.000 " +
+    "km. Dacă alegi între un 1.4 TSI de 2011 și unul de 2014, diferența " +
+    "asta e mai importantă decât kilometrajul.",
   probleme: [
-    {
-      ce: "depuneri de calamină pe supapele de admisie",
-      cand: "peste 80.000 km",
-      cost_lei: [600, 1200],
-      gravitate: "mica",
-      semne: "ralanti neregulat, pornire mai grea, pierdere ușoară de putere",
-      intreaba: ["s-a făcut vreodată curățare la admisie?"],
-    },
     {
       ce: "actuator de wastegate gripat la turbo",
       cand: "mai ales pe mașinile care au mers doar distanțe scurte",
@@ -477,6 +523,61 @@ olxmfRegisterEngine({
       gravitate: "medie",
       semne: "martor EPC, intrare în avarie, putere care pică brusc",
       intreaba: ["s-a aprins vreodată martorul EPC?"],
+      nota:
+        "Cel mai frecvent defect al familiei. Se gripează de la calamină, " +
+        "deci o mașină care a făcut și drum lung e într-o formă mai bună " +
+        "decât una de oraș cu jumătate din kilometri.",
+    },
+    {
+      ce: "șuruburile de la roata de distribuție a axei cu came se slăbesc",
+      cand: "fabricație decembrie 2013 - martie 2015",
+      cost_lei: [2000, 7000],
+      gravitate: "mare",
+      semne: "de cele mai multe ori niciunul, până sare cureaua",
+      intreaba: [
+        "s-a făcut campania 15H2? verifică la reprezentanță cu seria de șasiu",
+      ],
+      nota:
+        "E cea mai serioasă de pe motorul ăsta, tocmai fiindcă nu dă semne: " +
+        "dacă se slăbesc, cureaua sare și motorul se distruge. Există " +
+        "campania 15H2 pentru fereastra decembrie 2013 - martie 2015. Un " +
+        "telefon la reprezentanță cu VIN-ul îți spune dacă se aplică și " +
+        "dacă s-a făcut. Merită făcut ÎNAINTE să te duci la mașină.",
+    },
+    {
+      ce: "carcasa de termostat și pompa de apă, din plastic, pierd antigel",
+      cand: "peste 80.000 km",
+      cost_lei: [1500, 3500],
+      gravitate: "medie",
+      semne:
+        "antigel care scade încet, fără baltă; miros dulceag în " +
+        "compartimentul motor; urme în dreapta motorului",
+      intreaba: ["s-a schimbat pompa de apă sau carcasa de termostat?"],
+    },
+    {
+      ce: "depuneri de calamină pe supapele de admisie",
+      cand: "peste 80.000 km",
+      cost_lei: [600, 1200],
+      gravitate: "mica",
+      semne: "ralanti neregulat, pornire mai grea, pierdere ușoară de putere",
+      intreaba: ["s-a făcut vreodată curățare la admisie?"],
+      nota: "Inerent injecției directe: benzina nu mai spală supapele. Se curăță, nu se repară.",
+    },
+    {
+      ce: "supapa de ventilație a carterului (PCV) se rupe",
+      cand: "peste 100.000 km",
+      cost_lei: [700, 1800],
+      gravitate: "mica",
+      semne: "fluierat din compartimentul motor, consum de ulei, martor de motor",
+      intreaba: [],
+    },
+    {
+      ce: "bobine de aprindere",
+      cand: "oricând",
+      cost_lei: [350, 900],
+      gravitate: "mica",
+      semne: "rateuri, mers neregulat, martor de motor",
+      intreaba: [],
     },
   ],
 });
