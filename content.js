@@ -31,6 +31,8 @@
     sellerBadge: true,  // etichetă dealer / persoană fizică pe card
     extraPages: 2,      // pagini suplimentare preluate în fundal pt. un eșantion mai mare
                         // (o pagină OLX are ~3,5 MB, deci ținem default-ul mic)
+    citesteAnunturi: true, // intră în pagina anunțurilor la care lista nu dă
+                           // motorizarea, ca să o citească de acolo
   };
 
   let settings = { ...DEFAULTS };
@@ -861,7 +863,16 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       const txt = card.textContent || "";
       const title = getCardTitle(card);
       const link = getCardLink(card);
-      const sp = specs.get(olxIdFromUrl(link)) || {};
+      const adId = olxIdFromUrl(link);
+      let sp = specs.get(adId) || {};
+      /* Dacă lista nu ne-a dat motorizarea, poate am citit-o deja din
+         pagina anunțului la o vizită anterioară. */
+      if (!sp.fuel && !sp.engineCc) {
+        const dinCache = specDinCache(adId);
+        if (dinCache && (dinCache.fuel || dinCache.engineCc || dinCache.gearbox)) {
+          sp = Object.assign({}, sp, dinCache);
+        }
+      }
 
       let bm = detectBrandModel(title);
       /* Modelul din dropdown e ales dintr-o listă, deci e scris corect.
@@ -1287,6 +1298,156 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       });
   }
 
+  /* ============ Motorizarea din pagina anunțului ============
+
+     Lista de căutare OLX dă parametrii doar la o parte din anunțuri. La
+     restul, singurul loc unde există combustibilul și capacitatea e
+     pagina anunțului în sine.
+
+     Intrăm acolo, dar cu măsură. Nu fiindcă ne-ar opri cineva, ci fiindcă
+     o extensie care trage zeci de pagini pe secundă e o extensie care
+     ajunge blocată, și atunci nu mai ajută pe nimeni:
+
+       - una pe rând, niciodată în paralel
+       - pauză între cereri
+       - cel mult câteva pe scanare
+       - un anunț se citește O SINGURĂ DATĂ, pentru totdeauna
+
+     Ultima regulă e cea care face toată treaba suportabilă: specificațiile
+     unei mașini nu se schimbă niciodată. Deci al doilea om care se uită
+     la același anunț primește răspunsul din memorie, fără nicio cerere.
+     Un eșec se reîncearcă după câteva ore - poate a fost doar rețeaua. */
+
+  const SPEC_KEY = "olxmf_spec_cache";
+  const SPEC_PAUZA_MS = 1500;
+  const SPEC_PE_SCANARE = 10;
+  const SPEC_MAX_TINUTE = 4000;
+  const SPEC_ESEC_TTL = 6 * 3600 * 1000;
+
+  let specCache = null; // null = încă neîncărcat din storage
+  let specQueue = [];
+  let specBusy = false;
+  let specSaveTimer = null;
+
+  function specCacheLoad(cb) {
+    if (specCache) return void (cb && cb());
+    try {
+      chrome.storage.local.get({ [SPEC_KEY]: {} }, (res) => {
+        /* Atenție la momentul verificării: paza de mai sus se uită dacă
+           memoria e încărcată ACUM, dar callback-ul ăsta vine mai târziu.
+           Dacă între timp au pornit două citiri, a doua ștergea tot ce
+           apucase prima să marcheze - și anunțurile intrau iar și iar în
+           coadă, la nesfârșit. */
+        if (!specCache) specCache = (res && res[SPEC_KEY]) || {};
+        cb && cb();
+      });
+    } catch (_) {
+      specCache = {};
+      cb && cb();
+    }
+  }
+
+  function specCacheSave() {
+    clearTimeout(specSaveTimer);
+    specSaveTimer = setTimeout(() => {
+      try {
+        const chei = Object.keys(specCache || {});
+        if (chei.length > SPEC_MAX_TINUTE) {
+          chei.sort((a, b) => (specCache[a].t || 0) - (specCache[b].t || 0));
+          for (const k of chei.slice(0, chei.length - SPEC_MAX_TINUTE)) delete specCache[k];
+        }
+        chrome.storage.local.set({ [SPEC_KEY]: specCache });
+      } catch (_) {}
+    }, 2000);
+  }
+
+  // {} = am încercat și n-a ieșit (nu reîncercăm încă)
+  // null = nu știm nimic despre anunțul ăsta
+  function specDinCache(id) {
+    if (!specCache || !id) return null;
+    const v = specCache[id];
+    if (!v) return null;
+    // "cerut" = e deja în coadă sau se citește acum. Contează ca știut,
+    // ca să nu ajungă a doua oară acolo.
+    if (v.cerut) return {};
+    if (v.esec) return Date.now() - (v.t || 0) < SPEC_ESEC_TTL ? {} : null;
+    return v;
+  }
+
+  async function citesteSpecDinAnunt(url, id) {
+    const res = await fetch(url, { credentials: "include" });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const ads = adsFromState(readPrerenderedState(doc));
+    let fallback = null;
+    for (const ad of ads) {
+      const rec = adFromState(ad);
+      if (!rec) continue;
+      // pagina unui anunț le conține și pe cele "similare" de dedesubt,
+      // deci luăm anunțul al cărui id se potrivește cu adresa cerută
+      if (id && rec.id === id) return rec;
+      if (!fallback) fallback = rec;
+    }
+    return ads.length === 1 ? fallback : null;
+  }
+
+  async function ruleazaCoadaSpec() {
+    if (specBusy) return;
+    specBusy = true;
+    let citite = 0;
+    try {
+      while (specQueue.length && citite < SPEC_PE_SCANARE) {
+        const { id, url } = specQueue.shift();
+        try {
+          const rec = await citesteSpecDinAnunt(url, id);
+          specCache[id] =
+            rec && (rec.fuel || rec.engineCc || rec.gearbox)
+              ? {
+                  fuel: rec.fuel,
+                  engineCc: rec.engineCc,
+                  enginePower: rec.enginePower,
+                  gearbox: rec.gearbox,
+                  modelParam: rec.modelParam,
+                  t: Date.now(),
+                }
+              : { esec: true, t: Date.now() };
+          citite++;
+        } catch (_) {
+          specCache[id] = { esec: true, t: Date.now() };
+          break; // eroare de rețea: ne oprim, reluăm la scanarea următoare
+        }
+        await new Promise((r) => setTimeout(r, SPEC_PAUZA_MS));
+      }
+    } finally {
+      specBusy = false;
+      specCacheSave();
+      // redesenăm o singură dată la final, nu după fiecare anunț
+      if (citite) scan();
+    }
+  }
+
+  function cereSpecPentru(items) {
+    if (!settings.citesteAnunturi) return;
+    specCacheLoad(() => {
+      const noi = [];
+      for (const it of items) {
+        if (it.specsReale || !it.link || it.notACar) continue;
+        const id = olxIdFromUrl(it.link);
+        if (!id || specDinCache(id)) continue;
+        /* Îl marcăm ca cerut ÎN CLIPA în care intră în coadă, nu când
+           începem să-l citim. Între cele două momente pot trece secunde,
+           iar o scanare pornită între timp îl găsea necunoscut și îl
+           cerea a doua oară. Marcajul se șterge când vine răspunsul. */
+        specCache[id] = { cerut: true, t: Date.now() };
+        noi.push({ id, url: it.link });
+      }
+      if (!noi.length) return;
+      specQueue = specQueue.concat(noi).slice(0, 60);
+      ruleazaCoadaSpec();
+    });
+  }
+
   /* ================= Scanare principală ================= */
 
   function scan() {
@@ -1307,6 +1468,10 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     if (!items.length) return updateStats({ total: cardCount, allHidden: true, hidden: hidden + parts });
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
+
+    /* Cerem motorizarea pentru anunțurile la care lista n-a dat-o. Se
+       întâmplă în fundal; când vin datele, se redesenează singur. */
+    cereSpecPentru(items);
 
     const base = baseSearchUrl();
     const extraPool = extraPoolIsFresh(base) ? extraPoolCache.pool : [];
