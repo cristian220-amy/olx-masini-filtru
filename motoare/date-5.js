@@ -82,7 +82,16 @@ olxmfRegisterEngine({
   id: "bmw-b38",
   nume: "BMW B38 1.5 benzină (3 cilindri)",
   verificat: false,
-  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1450, 1520], ani: [2014, 2024] },
+  potrivire: {
+    marci: ["bmw"],
+    combustibil: "benzina",
+    cc: [1450, 1520],
+    ani: [2014, 2024],
+    // Trei cilindri de 1.5 apar DOAR pe siglele mici: 116i, 118i, 218i,
+    // X1 18i. Un 120i sau un 330i sunt 2.0, oricât de asemănătoare ar
+    // părea cifrele - la BMW modern, numărul nu mai spune capacitatea.
+    titluNu: /\b[1-8]?[2-4][0-9]\s?i\b|drive\s?[2-4][0-9]\s?i\b/i,
+  },
   modele: ["Seria 1 F20/F40", "Seria 2 Active Tourer", "X1 F48", "Mini"],
   bun:
     "Succesorul lui N13 și principalul motiv să cauți un exemplar de după " +
@@ -103,6 +112,41 @@ olxmfRegisterEngine({
       gravitate: "mica",
       semne: "dacă mașina stă 5-7 zile nefolosită, nu mai pornește",
       intreaba: ["ți s-a descărcat bateria când ai lăsat-o nefolosită câteva zile?"],
+    },
+    {
+      ce: "întinzătorul de lanț se uzează",
+      cand: "peste 100.000 km",
+      cost_lei: [4000, 8000],
+      gravitate: "mare",
+      semne:
+        "zăngănit sau pleoscăit metalic în primele 1-30 de secunde de la " +
+        "pornirea la rece: întinzătorul pierde presiunea de ulei peste noapte",
+      intreaba: [
+        "s-a schimbat lanțul de distribuție?",
+        "pot să vin dimineața să-l pornesc eu, complet rece?",
+      ],
+      nota:
+        "Cea mai serioasă chestie de pe motor, dar are un avantaj mare: se " +
+        "anunță din timp, prin zgomot. Proba de dimineață o prinde.",
+    },
+    {
+      ce: "joc la actuatorul de wastegate",
+      cand: "oricând",
+      cost_lei: [1000, 4500],
+      gravitate: "mica",
+      semne:
+        "zornăit la accelerație blândă din turație mică - se aude cel mai " +
+        "bine în modurile Comfort și Eco Pro",
+      intreaba: [],
+      nota: "Foarte răspândit și rareori duce la cedarea turbinei. Contează intensitatea, nu prezența.",
+    },
+    {
+      ce: "depuneri de calamină pe supapele de admisie",
+      cand: "peste 80.000 km, mai ales pe mașini de oraș conduse blând",
+      cost_lei: [1400, 2200],
+      gravitate: "mica",
+      semne: "ralanti neregulat, pierdere treptată de putere",
+      intreaba: [],
     },
   ],
 });

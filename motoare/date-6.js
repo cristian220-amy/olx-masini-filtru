@@ -106,27 +106,87 @@ olxmfRegisterEngine({
   nume: "BMW B48 2.0 benzină turbo",
   verificat: false,
   // Din iulie 2016 în 125i. Ca la diesel, schimbarea nu coincide cu faceliftul.
-  potrivire: { marci: ["bmw"], combustibil: "benzina", cc: [1950, 2010], ani: [2015, 2024] },
+  potrivire: {
+    marci: ["bmw"],
+    combustibil: "benzina",
+    cc: [1950, 2010],
+    ani: [2015, 2024],
+    // Reversul regulii de la B38: 116i și 118i sunt de 1.5, niciodată B48.
+    titluNu: /\b[1-8]?1[68]\s?i\b|drive\s?1[68]\s?i\b/i,
+  },
   modele: ["Seria 1 F20", "Seria 2", "Seria 3 F30/G20", "Seria 5 G30", "X1", "X3"],
   bun:
-    "Succesorul lui N20 și motivul să cauți un exemplar mai nou: fără " +
-    "problema de ghidaje de lanț care definește predecesorul.",
+    "Succesorul lui N20 și motivul să cauți un exemplar mai nou: a " +
+    "eliminat cedarea de ghidaje de lanț care definea predecesorul, iar " +
+    "lanțul stă pe partea volantei. Ce rămâne sunt plasticele din răcire " +
+    "și garniturile - previzibile, nu catastrofale. Uleiul schimbat la " +
+    "10.000-12.000 km, nu la intervalul lung din carte, face diferența.",
   probleme: [
     {
-      ce: "scurgeri de ulei de la garnituri",
+      ce: "carcasa filtrului de ulei, din plastic, CRAPĂ",
+      cand: "de obicei între 80.000 și 130.000 km",
+      cost_lei: [1400, 3500],
+      gravitate: "mare",
+      semne: "ulei sau antigel prelins în zona carcasei; la limită, antigelul ajunge ÎN ulei",
+      intreaba: ["s-a schimbat carcasa filtrului de ulei sau garnitura ei?"],
+      nota:
+        "Pe mașinile fără jojă - iar generația G20 n-are - verificarea se " +
+        "face altfel: scoate bușonul de ulei și uită-te pe dedesubt. O " +
+        "depunere ca o cremă maro-deschisă înseamnă antigel amestecat cu " +
+        "ulei, de obicei de la carcasa crăpată. Aia e motiv de oprit " +
+        "discuția, nu de negociat.",
+    },
+    {
+      ce: "conducta rigidă de aerisire a antigelului se rupe FĂRĂ avertisment",
+      cand: "oricând",
+      cost_lei: [500, 1400],
+      gravitate: "mare",
+      semne: "niciunul dinainte; apoi pierzi antigelul repede, în mers",
+      intreaba: [],
+      nota:
+        "Piesă de câteva sute de lei care, dacă cedează pe drum, duce la " +
+        "supraîncălzire. Merită schimbată preventiv pe un exemplar cu kilometri.",
+    },
+    {
+      ce: "pompa de apă și modulul electric de gestiune a temperaturii",
+      cand: "între 100.000 și 160.000 km",
+      cost_lei: [2000, 3500],
+      gravitate: "mare",
+      semne: "pierdere de antigel, avertisment de temperatură, de multe ori fără preaviz",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
+    {
+      ce: "garnitura capacului de culbutori",
       cand: "peste 100.000 km",
-      cost_lei: [1200, 3500],
+      cost_lei: [1400, 2500],
       gravitate: "mica",
-      semne: "ulei pe lateralul motorului, de la capacul culbutorilor sau carcasa filtrului",
+      semne: "miros de ars; ulei ajuns în locașurile bujiilor",
       intreaba: [],
     },
     {
-      ce: "pompă de apă și carcasă de termostat",
-      cand: "peste 100.000 km",
-      cost_lei: [1500, 2500],
+      ce: "conducta de aer sub presiune, din plastic, crapă",
+      cand: "oricând",
+      cost_lei: [900, 2200],
+      gravitate: "mica",
+      semne: "pierdere bruscă de putere și intrare în avarie, ca și cum ar fi cedat turbina",
+      intreaba: [],
+      nota: "Sperie rău, dar e piesă ieftină. Există variante metalice de schimb.",
+    },
+    {
+      ce: "joc la actuatorul de wastegate",
+      cand: "peste 80.000 km",
+      cost_lei: [1400, 6000],
       gravitate: "medie",
-      semne: "pierdere de antigel, avertisment de temperatură",
-      intreaba: ["s-a schimbat pompa de apă?"],
+      semne: "zornăit metalic la turație mică",
+      intreaba: [],
+    },
+    {
+      ce: "solenoizi VANOS înfundați cu depuneri de ulei",
+      cand: "peste 100.000 km",
+      cost_lei: [500, 1600],
+      gravitate: "mica",
+      semne: "ralanti neregulat, răspuns leneș la accelerație",
+      intreaba: [],
     },
   ],
 });

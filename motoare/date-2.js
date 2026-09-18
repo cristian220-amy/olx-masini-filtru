@@ -68,7 +68,11 @@ olxmfRegisterEngine({
         "același timp, cea mai ieftină de rezolvat: dopurile costă câteva " +
         "sute de lei, iar un motor înlocuit costă zeci de mii. Dacă " +
         "clapetele originale sunt încă montate, pune blindarea ca prima " +
-        "cheltuială după cumpărare, nu ca opțiune.",
+        "cheltuială după cumpărare, nu ca opțiune. " +
+        "ATENȚIE, nu toate exemplarele le au: pe E46, variantele " +
+        "pre-facelift cu cutie MANUALĂ nu au clapete deloc. Cele de " +
+        "facelift și TOATE cele cu automată au. Deci prima întrebare e " +
+        "dacă mașina are clapete, nu doar dacă s-au blindat.",
     },
     {
       ce: "turbina",
@@ -86,6 +90,54 @@ olxmfRegisterEngine({
       semne: "regenerări dese, martor aprins",
       intreaba: ["mașina face drum lung sau numai oraș?"],
       nota: "Un termostat obosit agravează problema: motorul nu ajunge la temperatura de regenerare.",
+    },
+    {
+      ce: "galeria de evacuare crapă",
+      cand: "de la ciclurile de încălzire, mai des pe varianta de 204 CP",
+      cost_lei: [2000, 4500],
+      gravitate: "medie",
+      semne:
+        "șuierat la pornirea la rece, care se estompează când se încălzește; " +
+        "urme de funingine în jurul îmbinării cu turbina",
+      intreaba: ["s-a schimbat galeria de evacuare? e cea din fontă?"],
+      nota:
+        "E un defect de construcție al galeriei de inox, nu ghinion. " +
+        "Există variante de schimb din fontă, care rezolvă definitiv - " +
+        "dacă vânzătorul zice că s-a montat una, e un plus real.",
+    },
+    {
+      ce: "injectoarele se gripează ÎN chiulasă",
+      cand: "peste 200.000 km",
+      cost_lei: [1800, 7000],
+      gravitate: "mare",
+      semne: "pornire grea, mers neregulat - dar problema apare abia la scos",
+      intreaba: ["s-au schimbat vreodată injectoarele?"],
+      nota:
+        "Aici nu piesa e scumpă, ci scosul ei: calamina le lipește de " +
+        "chiulasă, iar un injector rupt la extragere transformă o lucrare " +
+        "de câteva sute de lei într-una de mii. De aia intervalul e atât " +
+        "de larg.",
+    },
+    {
+      ce: "fulia amortizor de vibrații de pe vibrochen",
+      cand: "peste 150.000 km",
+      cost_lei: [1000, 2500],
+      gravitate: "medie",
+      semne: "vibrații; cauciucul din fulie crapă circular și se vede cu ochiul liber",
+      intreaba: [],
+      nota: "Dacă cedează, rupe cureaua de accesorii și te lasă în drum.",
+    },
+    {
+      ce: "cutia automată GM 5L40-E, pe exemplarele vechi care o au",
+      cand: "oricând",
+      cost_lei: [5000, 9000],
+      gravitate: "mare",
+      semne: "schimbări dure, ezitare, pierdere de trepte",
+      intreaba: ["s-a schimbat uleiul de cutie? s-a reparat vreodată cutia?"],
+      nota:
+        "Cutia asta e sub-dimensionată pentru cuplul lui M57 și se uzează " +
+        "mai repede decât ar trebui. Pe generațiile vechi, varianta cu " +
+        "manuală e clar cea mai deșteaptă alegere.",
     },
     {
       ce: "garnituri de capac culbutori și de carcasă a filtrului de ulei",

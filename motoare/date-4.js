@@ -39,5 +39,54 @@ olxmfRegisterEngine({
       semne: "vibrații la ralanti, mai ales la rece",
       intreaba: [],
     },
+    {
+      ce: "filtrul de particule se înfundă la drumuri scurte",
+      cand: "dacă mașina face numai oraș",
+      cost_lei: [1200, 5500],
+      gravitate: "mare",
+      semne: "martor aprins, intrare în avarie; nivel de ulei peste maxim pe jojă",
+      intreaba: ["mașina face drum lung sau numai oraș?"],
+      nota:
+        "La un motor mic de trei cilindri folosit exclusiv în oraș, ăsta e " +
+        "defectul cel mai probabil dintre toate. Mai probabil decât orice " +
+        "altceva de pe listă.",
+    },
+    {
+      ce: "răcitorul EGR crapă intern - RECHEMARE, risc de incendiu",
+      cand: "pe ferestre de producție stabilite pe VIN",
+      cost_lei: [0, 4000],
+      gravitate: "mare",
+      semne: "pierdere de antigel fără pată vizibilă",
+      intreaba: ["s-a făcut rechemarea de răcitor EGR? cere confirmarea pe seria de șasiu"],
+      nota:
+        "Gratuită, cu acoperire extinsă la 15 ani de la prima înmatriculare. " +
+        "ATENȚIE: unii proprietari raportează probleme NOI apărute imediat " +
+        "DUPĂ lucrarea de rechemare. Dacă s-a făcut de curând, verifică să " +
+        "nu existe coduri de eroare sau pierdere de putere.",
+    },
+    {
+      ce: "tija actuatorului de clapete din galeria de admisie se slăbește sau se rupe",
+      cand: "peste 100.000 km",
+      cost_lei: [1400, 3500],
+      gravitate: "medie",
+      semne: "intrare în avarie, pierdere de putere",
+      intreaba: [],
+    },
+    {
+      ce: "senzori de NOx și sistemul AdBlue",
+      cand: "oricând",
+      cost_lei: [1400, 3000],
+      gravitate: "medie",
+      semne: "avertismente, iar la limită o numărătoare inversă după care nu mai pornește",
+      intreaba: ["ai avut vreodată erori de AdBlue?"],
+    },
+    {
+      ce: "garnitura carcasei filtrului de ulei",
+      cand: "peste 80.000 km",
+      cost_lei: [900, 1800],
+      gravitate: "mica",
+      semne: "ulei prelins în jurul carcasei",
+      intreaba: [],
+    },
   ],
 });

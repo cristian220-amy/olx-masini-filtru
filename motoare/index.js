@@ -87,6 +87,10 @@ function getEngineInfo(car) {
   const brand = olxmfNormBrand(car.brand);
   const fuel = olxmfNormFuel(car.fuel);
   const cc = car.engineCc != null ? Number(car.engineCc) : null;
+  // Uneori nu știm capacitatea, dar știm o limită de sus: "116d" poate fi
+  // 1.5, 1.6 sau 2.0, însă sigur nu 3.0. Fără asta, un plafon necunoscut
+  // lăsa să treacă motoare de altă clasă.
+  const ccMax = car.engineCcMax != null ? Number(car.engineCcMax) : null;
   const cp = car.enginePower != null ? Number(car.enginePower) : null;
   const year = car.year != null ? Number(car.year) : null;
 
@@ -129,6 +133,7 @@ function getEngineInfo(car) {
     if (m.gpl != null) known += 2;
     if (m.titluDa) known += 2;
     if (m.cc) {
+      if (ccMax != null && m.cc[0] > ccMax) continue;
       if (cc != null) {
         if (cc < m.cc[0] || cc > m.cc[1]) continue;
         known += 2;
@@ -279,6 +284,7 @@ const FUEL_SUFFIX = {
 function olxmfEngineFromTitle(title) {
   const t = String(title || "");
   let cc = null;
+  let ccMax = null;
   let fuel = null;
 
   if (FUEL_SUFFIX.diesel.test(t)) fuel = "diesel";
@@ -338,10 +344,20 @@ function olxmfEngineFromTitle(title) {
     if (bmw) {
       const n = parseInt(bmw[1], 10);
       const diesel = bmw[2].toLowerCase() === "d";
-      // La diesel, 116d și 118d chiar pot fi 1.5, 1.6 sau 2.0 - acolo
-      // tăcem, fiindcă o presupunere ar respinge motorul corect.
-      if (n >= 25) cc = 3000;
-      else if (n >= 20 || !diesel) cc = 2000;
+      if (diesel) {
+        // 116d și 118d chiar pot fi 1.5, 1.6 sau 2.0 - acolo nu ghicim
+        // capacitatea, dar știm sigur că NU sunt de 3.0. Fără plafonul
+        // ăsta, un 116d primea motorul de șase cilindri din 330d.
+        if (n >= 25) cc = 3000;
+        else if (n >= 20) cc = 2000;
+        else ccMax = 2010;
+      } else {
+        // La BENZINĂ, cifra a încetat complet să mai însemne capacitate:
+        // 118i e 1.5, 125i e 3.0, iar 330i e 2.0 azi dar era 3.0 pe E90.
+        // Deci nu ghicim nimic din ea - lăsăm anul și sigla din titlu să
+        // facă treaba. Singura excepție sigură e 35i / 40i, mereu 3.0.
+        if (n >= 35) cc = 3000;
+      }
     }
   }
 
@@ -352,5 +368,5 @@ function olxmfEngineFromTitle(title) {
   else if (/\bautomat[ăa]?\b/i.test(t)) cutie = "automata";
   else if (/\bmanual[ăa]?\b/i.test(t)) cutie = "manuala";
 
-  return { engineCc: cc, fuel, cutie, gpl };
+  return { engineCc: cc, engineCcMax: ccMax, fuel, cutie, gpl };
 }

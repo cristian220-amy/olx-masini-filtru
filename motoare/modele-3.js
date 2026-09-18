@@ -20,8 +20,13 @@ olxmfRegisterModel({
     "trei cilindri, mult mai liniștit.",
 
   ce_conteaza:
-    "Ce motor are contează mai mult decât orice altceva. Înainte de martie " +
-    "2015 e N47, cu lanțul în spatele motorului; după, e B37, fără povestea aia.",
+    "Ce motor are contează mai mult decât orice altceva, iar la 116d sunt " +
+    "TREI variante sub același nume, toate de 116 CP: la lansare, în 2011, " +
+    "un 2.0 N47; din martie 2012, un 1.6 N47 pe versiunea " +
+    "EfficientDynamics - iar cele două s-au vândut în paralel; din martie " +
+    "2015, un 1.5 cu trei cilindri, B37. Primele două au lanțul în " +
+    "spatele motorului, a treia nu are povestea aia. Deci nici capacitatea " +
+    "nu te lămurește singură: și 1.6, și 2.0 sunt N47.",
 
   verdict: {
     cumpara_daca:

@@ -183,6 +183,15 @@ olxmfRegisterModel({
 
   probleme: [
     {
+      ce: "electronica oglinzilor rabatabile cedează de la umezeală",
+      cand: "oricând, indiferent de kilometraj",
+      cost_lei: [1000, 2800],
+      gravitate: "mica",
+      semne: "oglinzile nu se mai pliază; uneori se blochează și comenzile de pe ușă",
+      intreaba: ["se pliază amândouă oglinzile?"],
+      nota: "Specific generației ăsteia. Apare pe multe exemplare, indiferent de kilometraj.",
+    },
+    {
       ce: "motorină ajunsă în ulei, de la regenerări nereușite",
       cand: "pe mașinile de oraș",
       cost_lei: [500, 6000],
@@ -213,6 +222,15 @@ olxmfRegisterModel({
         "Nivel peste maxim sau miros de motorină = regenerări care nu " +
         "reușesc, deci mașină de oraș. E cel mai clar semn despre cum a " +
         "fost folosită, indiferent ce zice vânzătorul.",
+    },
+    {
+      faza: "La mașină",
+      ce: "DACĂ e pe benzină: scoate bușonul de ulei, nu joja",
+      cum:
+        "Generația asta pe benzină n-are jojă deloc. Uită-te pe dedesubtul " +
+        "bușonului: o depunere ca o cremă maro-deschisă înseamnă antigel " +
+        "amestecat cu ulei, de obicei de la carcasa filtrului de ulei " +
+        "crăpată. Aia oprește discuția.",
     },
     {
       faza: "La mașină",

@@ -233,7 +233,7 @@ olxmfRegisterEngine({
     cutie: "automata",
     // N-a existat decât pe M-uri și pe câteva șase-cilindri sportive.
     // Fără asta, un 530d cu automată primea o cutie pe care n-o are.
-    titluDa: /m\s?[2-5]|m?[13]35\s?i|m1[34]0i|m235i/i,
+    titluDa: /\bm\s?[2-5]\b|\bm?[13]35\s?i\b|\bm1[34]0i\b|\bm235i\b/i,
   },
   modele: ["M2 F87", "M3 E92/F80", "M4 F82", "135i", "335i", "M135i"],
   probleme: [
