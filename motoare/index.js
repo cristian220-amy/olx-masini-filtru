@@ -51,8 +51,19 @@ function olxmfNormBrand(s) {
 function olxmfNormFuel(s) {
   const t = String(s || "").toLowerCase();
   if (/diesel|motorin/.test(t)) return "diesel";
-  if (/benzin|petrol|gasolin/.test(t)) return "benzina";
+  // GPL-ul nu e un al treilea combustibil, ci un al doilea rezervor: blocul
+  // e tot cel pe benzină. Un Duster ECO-G are exact motorul H4Dt de pe
+  // varianta pe benzină, plus instalația. Deci îl normalizăm la "benzina"
+  // și ținem GPL-ul separat, în olxmfIsGpl.
+  if (/benzin|petrol|gasolin|gpl|lpg|eco-?g/.test(t)) return "benzina";
   return null;
+}
+
+/* Instalația de GPL aduce defecte proprii - vaporizator, injectoare de gaz,
+   rezervor - pe care un motor pe benzină curat nu le are. Le ținem pe un
+   motor separat, dar avem nevoie să știm care anunț e pe GPL. */
+function olxmfIsGpl(s) {
+  return /\b(gpl|lpg|eco-?g|ecog|bi-?fuel)\b/i.test(String(s || ""));
 }
 
 /**
@@ -93,9 +104,30 @@ function getEngineInfo(car) {
     // ele. Mai bine tăcem decât să speriem omul cu problema altui motor.
     if (m.combustibil && (!fuel || m.combustibil !== fuel)) continue;
 
+    // GPL: instalația schimbă ce se strică, nu doar ce bagi în rezervor.
+    // Pe un ECO-G turbina se uzează mai repede și apar injectoarele de gaz;
+    // pe varianta curat pe benzină, nimic din toate astea. Deci separăm
+    // strict în ambele sensuri - altfel omul care cumpără pe benzină
+    // primește avertizări despre un vaporizator pe care nu-l are.
+    if (m.gpl === true && !car.gpl) continue;
+    if (m.gpl === false && car.gpl) continue;
+
+    // Uneori singurul lucru care separă două motoare e sigla din titlu.
+    // Dacia 1.0 SCe și 1.0 TCe au aceeași capacitate, același an și același
+    // combustibil - dar unul e aspirat și celălalt turbo. Fără asta, omul
+    // care se uită la un SCe primea avertizări despre o turbină pe care
+    // mașina lui n-o are.
+    const titlu = String(car.titlu || "");
+    if (m.titluNu && m.titluNu.test(titlu)) continue;
+    if (m.titluDa && !m.titluDa.test(titlu)) continue;
+
     // Ce știm și nu se potrivește => respinge. Ce nu știm => trecem mai
     // departe, dar cu încredere mai mică.
     let known = 0;
+    // Criteriile de mai sus au respins deja ce nu se potrivea; aici doar
+    // creștem încrederea pentru cele pe care le-am putut chiar verifica.
+    if (m.gpl != null) known += 2;
+    if (m.titluDa) known += 2;
     if (m.cc) {
       if (cc != null) {
         if (cc < m.cc[0] || cc > m.cc[1]) continue;
@@ -228,7 +260,12 @@ function olxmfQuestions(engines) {
 
 const FUEL_SUFFIX = {
   diesel: /\b(tdi|tdci|hdi|dci|cdti|crdi|jtd|jtdm|d4d|bluehdi|blue ?hdi|dti|multijet|diesel|motorina)\b/i,
-  benzina: /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|benzina|benzin[ăa])\b/i,
+  // TCe și SCe lipseau, și asta însemna că exact Dacia și Renault - cele mai
+  // căutate mărci de pe OLX România - nu primeau niciun combustibil, deci nu
+  // se potrivea niciun motor. Un "Dacia Duster 1.0 TCe" trecea complet pe
+  // lângă noi. La fel EcoBoost la Ford și PureTech la Peugeot/Citroen.
+  benzina:
+    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|benzina|benzin[ăa])\b/i,
 };
 
 function olxmfEngineFromTitle(title) {
@@ -238,6 +275,12 @@ function olxmfEngineFromTitle(title) {
 
   if (FUEL_SUFFIX.diesel.test(t)) fuel = "diesel";
   else if (FUEL_SUFFIX.benzina.test(t)) fuel = "benzina";
+
+  // GPL-ul e scris în titlu mult mai des decât combustibilul de bază, fiindcă
+  // e argumentul de vânzare. "Dacia Duster GPL" ne spune, indirect, și că e
+  // pe benzină - nu există Duster diesel cu instalație de gaz.
+  const gpl = olxmfIsGpl(t);
+  if (gpl && !fuel) fuel = "benzina";
 
   // "1.6", "2,0" - luăm prima capacitate plauzibilă (0.6 - 6.5 litri)
   const m = t.match(/\b([0-6])[.,]([0-9])\b/);
@@ -258,5 +301,5 @@ function olxmfEngineFromTitle(title) {
   else if (/\bautomat[ăa]?\b/i.test(t)) cutie = "automata";
   else if (/\bmanual[ăa]?\b/i.test(t)) cutie = "manuala";
 
-  return { engineCc: cc, fuel, cutie };
+  return { engineCc: cc, fuel, cutie, gpl };
 }

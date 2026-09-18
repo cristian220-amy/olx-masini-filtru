@@ -329,25 +329,88 @@ olxmfRegisterEngine({
     marci: ["renault", "dacia", "nissan"],
     combustibil: "diesel",
     cc: [1450, 1520],
-    ani: [2001, 2020],
+    // Se oprește în 2017: de la 2018 preia renault-15-bluedci, care are
+    // AdBlue și defectele lui. Altfel un Duster 2019 primea două seturi de
+    // avertizări suprapuse.
+    ani: [2001, 2017],
   },
-  modele: ["Logan", "Sandero", "Duster", "Clio", "Megane", "Captur", "Qashqai"],
+  modele: ["Logan", "Logan MCV", "Sandero", "Duster", "Clio", "Megane", "Captur", "Qashqai", "Kangoo"],
+  bun:
+    "Peste 10 milioane de bucăți produse, în toată gama Renault-Nissan-Dacia. " +
+    "Mecanic e dovedit și trece lejer de 250.000 km dacă i se schimbă uleiul " +
+    "la timp. Aproape toate defectele de mai jos vin din întreținere sărită " +
+    "sau din drumuri numai scurte, nu din construcție.",
   probleme: [
     {
-      ce: "injectoare",
-      cand: "peste 150.000 km, mai des pe generațiile vechi",
-      cost_lei: [2000, 4500],
-      gravitate: "medie",
-      semne: "pornire grea, mers neregulat la ralanti, consum crescut",
-      intreaba: ["s-au schimbat injectoarele? ai factura?"],
+      ce: "CUREA de distribuție, nu lanț - la 90.000 km sau 5 ani",
+      cand: "la fiecare 90.000 km sau 5 ani, care vine prima",
+      cost_lei: [1200, 2500],
+      gravitate: "mare",
+      semne: "niciunul. Nu dă absolut niciun semn dinainte",
+      intreaba: [
+        "când s-a schimbat cureaua de distribuție și pompa de apă? ai factura?",
+      ],
+      nota:
+        "Cel mai important lucru de pe pagina asta. Multă lume presupune că " +
+        "un diesel modern are lanț pe viață - K9K NU are. Și e motor cu " +
+        "interferență: dacă sare cureaua, pistoanele lovesc supapele și " +
+        "reparația costă de câteva ori mai mult decât cureaua. Fără factură, " +
+        "pune costul în ofertă și schimb-o imediat.",
     },
     {
-      ce: "turbină (pe seriile vechi)",
-      cand: "peste 180.000 km",
-      cost_lei: [2000, 4000],
+      ce: "injectoare (Delphi, sensibile la calitatea motorinei)",
+      cand: "între 150.000 și 200.000 km",
+      cost_lei: [1500, 5000],
       gravitate: "medie",
-      semne: "fum albastru, pierdere de putere",
-      intreaba: ["s-a schimbat turbina?"],
+      semne: "pornire grea, bătaie la rece, mers neregulat la ralanti, consum crescut",
+      intreaba: ["s-au schimbat injectoarele? ai factura?", "de unde alimentezi de obicei?"],
+    },
+    {
+      ce: "turbină, de la conducta de ulei înfundată",
+      cand: "între 120.000 și 180.000 km",
+      cost_lei: [2500, 6000],
+      gravitate: "mare",
+      semne: "fum albastru, pierdere de putere, fluierat",
+      intreaba: ["s-a schimbat turbina? s-a curățat conducta de ulei?"],
+      nota:
+        "Cauza nu e turbina, ci conducta de ulei care o hrănește. Cine " +
+        "schimbă turbina fără să curețe conducta o strică pe a doua la fel.",
+    },
+    {
+      ce: "valva EGR și calamină în galeria de admisie",
+      cand: "peste 120.000 km, mai ales pe mașini de oraș",
+      cost_lei: [400, 1800],
+      gravitate: "medie",
+      semne: "ralanti neregulat, fum, mesaj de anti-poluare",
+      intreaba: ["s-a curățat sau schimbat EGR-ul?"],
+    },
+    {
+      ce: "clapetele de turbulență din galerie se gripează sau se rup",
+      cand: "peste 120.000 km",
+      cost_lei: [500, 2200],
+      gravitate: "medie",
+      semne: "pierdere de putere, martor de motor",
+      intreaba: [],
+      nota:
+        "Dacă ai un tester OBD ieftin, codurile P2004 și P2005 sunt exact " +
+        "astea, iar P0401 e EGR-ul. Sunt printre cele mai frecvente coduri " +
+        "de pe motorul ăsta și sunt argument bun la negociat.",
+    },
+    {
+      ce: "filtrul de particule se înfundă (pe variantele care îl au)",
+      cand: "de la Euro 5 încolo, dacă mașina face numai oraș",
+      cost_lei: [1200, 4000],
+      gravitate: "medie",
+      semne: "martor de particule, intrare în avarie",
+      intreaba: ["mașina face drumuri scurte sau drum lung?"],
+    },
+    {
+      ce: "alternator și baterie cu viață scurtă",
+      cand: "oricând, mai ales pe mașini de drumuri scurte",
+      cost_lei: [500, 1600],
+      gravitate: "mica",
+      semne: "baterie care se descarcă, martor de încărcare",
+      intreaba: [],
     },
   ],
 });

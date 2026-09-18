@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Chilipiruri auto pe OLX.",
-  "permissions": ["storage", "alarms", "notifications"],
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
   "host_permissions": [
     "https://www.olx.ro/*",
     "https://olx.ro/*"
@@ -13,7 +17,10 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"],
+      "matches": [
+        "https://www.olx.ro/*",
+        "https://olx.ro/*"
+      ],
       "js": [
         "motoare/index.js",
         "motoare/date.js",
@@ -22,13 +29,19 @@
         "motoare/date-4.js",
         "motoare/date-5.js",
         "motoare/date-6.js",
+        "motoare/date-7.js",
+        "motoare/date-8.js",
         "motoare/modele.js",
         "motoare/modele-2.js",
         "motoare/modele-3.js",
         "motoare/modele-4.js",
+        "motoare/modele-5.js",
+        "motoare/modele-6.js",
         "content.js"
       ],
-      "css": ["panel.css"],
+      "css": [
+        "panel.css"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -39,8 +52,13 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["fonts/*.woff2"],
-      "matches": ["https://www.olx.ro/*", "https://olx.ro/*"]
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "https://www.olx.ro/*",
+        "https://olx.ro/*"
+      ]
     }
   ]
 }
