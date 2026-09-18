@@ -132,6 +132,60 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 
 ---
 
+## Mercedes - motoare
+
+- [x] OM646 2.2 CDI · OM651 2.1 CDI
+- [x] **OM642 3.0 V6 CDI** - E320/E350 CDI, ML, GL, R, S350, Sprinter, Vito 3.0
+- [x] OM648 3.2 CDI, 6 cilindri in linie - E320 CDI pana in 2006
+- [x] **M271 1.8 Kompressor** - C180, C200, E200, SLK, CLK
+- [x] M111 2.0 / 2.3 aspirat - C180/C200 pana in 2003
+- [x] M270 1.6 / 2.0 turbo - A, B, CLA, GLA
+- [x] **Cutie 722.6 (5G-Tronic)** · **Cutie 722.9 (7G-Tronic)** · Cutie 7G-DCT
+- [x] **Blocator electronic de volan (ESL)** - nu e motor, dar te lasa in parcare
+      si NU are rechemare, deci nimeni nu te anunta
+- [ ] **OM611 / OM612 / OM613** - CDI-urile vechi de pe W203 si W211 timpuriu
+- [x] **OM654 2.0 diesel** - C/E/GLC dupa 2019, V-Class, Sprinter, Vito.
+      Singurul lui defect serios care nu e de emisii: culbutorii si camele
+- [x] **M274 1.6 / 2.0 turbo** - C, E, GLC. Versiunea de 2.0 din 2015-2017
+      are defectul de bolt de piston; cea de 1.6 NU il are
+- [x] M264 cu EQ Boost - urmasul lui M274, fara defectul de bolt
+- [x] **Cutie 9G-Tronic (725.0)** - tot ce e Mercedes cu propulsie spate
+      dupa 2014. Uleiul ei e AURIU, nu rosu - deci nu se judeca dupa culoare
+- [ ] **OM611 / OM612 / OM613** - CDI-urile vechi de pe W203 si W211 timpuriu
+- [x] **OM656 2.9 in linie** - E 350 d / E 400 d, GLE 400 d, S 350 d / 400 d,
+      CLS 400 d. Are aceeasi slabiciune de culbutori ca OM654: e o
+      caracteristica a familiei, nu un defect de exemplar
+- [ ] **M272 V6 / M273 V8 benzina** - au o problema cunoscuta de pinion de
+      arbore de echilibrare
+- [ ] OM640 2.0 CDI - A/B W169, W245
+- [ ] M282 1.3 - A/B/CLA/GLA din generatia noua (il avem ca motor Renault,
+      dar exclus pe Mercedes)
+- [ ] Motoarele AMG
+
+## Mercedes - caroserii
+
+- Clasa A: [ ] W168 · [ ] W169 · [x] **W176** · [ ] W177
+- Clasa B: [ ] W245 · [x] **W246**
+- Clasa C: [x] **W203** · [x] **W204** · [x] **W205** · [x] **W206**
+- Clasa E: [ ] W210 · [x] **W211** · [x] **W212** · [x] **W213**
+- Clasa S: [ ] W220 · [ ] W221 · [ ] W222
+- CLA: [x] **C117** · CLS: [ ] W219 · [ ] W218
+- GLA: [x] **X156** · GLC: [x] **X253** · GLE/ML: [x] **W164** · [x] **W166** · [x] **W167**
+- GLK: [ ] X204 · SLK: [ ] R171 · CLK: [ ] W209
+- Utilitare: [x] **Vito / Viano W639** · [x] **Vito / V-Class W447** · [ ] **Sprinter**
+
+Familia de compacte e completa: A-Class W176, B-Class W246, CLA C117 si
+GLA X156 sunt aceeasi masina pe dedesubt, cu patru caroserii. Daca una e
+prea scumpa, celelalte trei dau exact aceeasi mecanica.
+
+**Mercedes e inchis pentru piata romaneasca.** A mai ramas doar
+**Sprinter**, si acolo nu exista pagina pe sursa - dar motoarele lui
+(OM651, OM642, OM654) le avem deja pe toate, deci ar fi adus numai
+caroseria. Restul - Clasa S, CLS, SLK, CLK, AMG - sunt masini pe care le
+vezi rar pe OLX.
+
+---
+
 ## Restul mărcilor — starea reală
 
 | Marcă | Motoare | Caroserii | Comentariu |
@@ -141,7 +195,7 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 | Seat | acoperit prin VAG | 1 (Leon Mk3) | lipsesc Ibiza, Ateca, Leon Mk1/2/4 |
 | Dacia | 9 | 4 | lipsește **1.0 SCe** (aspirat, B4D) - Logan/Sandero de bază |
 | Renault | prin Dacia | 0 | Clio, Megane, Captur, Kadjar — zero caroserii |
-| **Mercedes** | **2** | **0** | OM646, OM651. Nimic altceva |
+| Mercedes | 16 | 17 | vezi sectiunea separata de mai jos |
 | **Ford** | **1** | **0** | doar 1.0 EcoBoost |
 | **Opel** | **1** | **0** | doar 1.7 CDTi |
 | **PSA** | **1** | **0** | doar 1.6 diesel |
@@ -152,8 +206,10 @@ romaneasca, de la un A4 B5 de 1.700 de euro pana la un A8 D5 de
 ## Ordinea în care merită atacate
 
 1. ~~B57~~ — FĂCUT
-2. **Mercedes** — C-Class și E-Class se vând masiv și n-avem nicio caroserie
-3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
+2. ~~Mercedes~~ - FACUT. 17 caroserii, 16 motoare. A mai ramas
+   doar Sprinter, care n-are pagina pe sursa
+3. **Ford, Opel, PSA, Renault** - URMATORUL PAS. Fiecare are cate un
+   singur motor si ZERO caroserii, iar Focus si Astra sunt in top 5 pe OLX
 4. ~~Audi Q5~~ - FĂCUT (8R și FY)
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
 5b. ~~Audi A8, Q3 F3, EA839, 4.2 TDI V8~~ - FACUT. Audi e inchis.

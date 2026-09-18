@@ -209,6 +209,10 @@ olxmfRegisterEngine({
     combustibil: "benzina",
     cc: [1300, 1360],
     ani: [2018, 2025],
+    // La Mercedes motorul asta e doar pe compacte (A, B, CLA, GLA din
+    // generatia noua). Fara excluderea asta, un C 180 sau un E 200
+    // primea motorul de Dacia.
+    titluNu: /\b(c|e|s|cls|clk|glc|gle|gls|ml|slk)\s?\d{3}\b|\bclasa\s?[ces]\b|\bvito\b|\bviano\b|\bsprinter\b/i,
   },
   modele: ["Duster 2", "Captur 2", "Megane 4", "Kadjar", "Arkana", "Mercedes A180/A200"],
   bun:

@@ -329,6 +329,10 @@ function olxmfEngineFromTitle(title) {
   // cuvânt cădea exact acolo: fără ea, un M135i nu primea nimic.
   if (!fuel && /\bm?[1-8]\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\bcdi\b/i.test(t)) fuel = "diesel";
+  // "E220d", "C250d", "GLC220d" - forma moderna Mercedes. Regula de mai
+  // sus cere granita de cuvant inaintea cifrelor, dar acolo cifra vine
+  // lipita de litera clasei, deci nu se aplica niciodata.
+  if (!fuel && /\b[a-z]{1,3}\s?\d{3}\s?d\b/i.test(t)) fuel = "diesel";
 
   // SUV-urile BMW folosesc DOUĂ cifre, nu trei: xDrive20d, sDrive18d,
   // xDrive30d. Regula de mai sus cere trei cifre, deci absolut niciun X1,
@@ -352,6 +356,20 @@ function olxmfEngineFromTitle(title) {
   // 3.0 pe benzină. Fără cazul ăsta, un M2 nu primea absolut nimic.
   const mCoupe = /\bm\s?[24]\b/i.test(t) && !/\bm\s?[24]\d/i.test(t);
   if (!fuel && mCoupe) fuel = "benzina";
+
+  // Mercedes nu scrie NIMIC la benzina: C180, E200, A180, ML350. Diesel-ul
+  // are intotdeauna "CDI", "d" sau "BlueTEC". Deci lipsa lor e ea insasi
+  // informatia. Fara regula asta, toate Mercedes-urile pe benzina ramaneau
+  // fara combustibil - adica fara niciun motor.
+  // Tiparul cere o litera de clasa urmata de TREI cifre, forma pe care n-o
+  // foloseste nicio alta marca din catalog: BMW scrie "320i", Audi "A4".
+  if (
+    !fuel &&
+    /\b(a|b|c|e|s|g|v|r|cla|cls|clk|slk|slc|sl|gla|glb|glc|gle|glk|gls|ml)\s?\d{3}\b/i.test(t) &&
+    !/\bcdi\b|\bbluetec\b|\d{3}\s?d\b/i.test(t)
+  ) {
+    fuel = "benzina";
+  }
 
   // Cifra nu mai dă capacitatea exactă de mult, dar încă spune CLASA - și
   // asta e destul ca să separe patru cilindri de șase. Fără ea, un 530d
@@ -389,6 +407,50 @@ function olxmfEngineFromTitle(title) {
     // Hibridul plug-in are propria numerotare: 60 TFSI e e V6 de 3.0,
     // dar 50 si 55 TFSI e sunt de 2.0. Deci nu merge pe aceeasi regula
     // ca restul siglelor de benzina si se trateaza separat.
+    // Mercedes numeroteaza diesel-ul dupa clasa de cilindree, si aici
+    // chiar e destul de curat: 200-260 e motorul de 2.1-2.2, iar 280-350
+    // e cel de 3.0-3.2. Vito foloseste trei cifre mici (109, 111, 115),
+    // toate pe acelasi 2.2.
+    // NU fixam o cilindree exacta, ci doar limitele: E320 CDI a fost si
+    // 3.0 (OM642), si 3.2 (OM648), iar o valoare exacta ar fi taiat unul
+    // dintre ele. Fara regula asta, un C 220 CDI primea si motorul de
+    // 3.0 V6, iar un ML 320 CDI primea si pe cel de 2.1.
+    // ATENTIE la cum e scris tiparul: prima versiune accepta orice trei
+    // cifre urmate de "d", si atunci a prins si "320d", si "530d" - adica
+    // BMW-uri. Un 320d primea limita de 2.9-3.3 litri si ramanea FARA
+    // niciun motor, iar un 530d pierdea B57. Deci ne legam de ceva ce
+    // BMW nu scrie niciodata: fie "CDI", fie o litera de clasa Mercedes
+    // lipita de cifre. "BMW 320d" nu are nici una, nici alta.
+    // Cele doua nomenclaturi diesel ale lui Mercedes NU inseamna acelasi
+    // lucru, si asta e usor de ratat:
+    //
+    // "CDI" e cea veche si chiar urmareste litrii. 220 CDI = 2.2,
+    // 320 CDI = 3.0 sau 3.2.
+    //
+    // "d" la final e cea noua si urmareste PUTEREA. Un C 300 d si un
+    // E 300 d au motor de 2.0, nu de 3.0. Daca le-am trata la fel, un
+    // C 300 d ar primi limita de 2.9-3.3 litri si ar ramane fara niciun
+    // motor. Acolo singura concluzie sigura e numarul de cilindri: pana
+    // la 300 sunt patru, de la 350 in sus sase.
+    //
+    // Tiparul de "CDI" n-are granita la inceput, fiindca in "E320 CDI"
+    // cifrele sunt lipite de litera clasei. Cel cu "d" o are, si cere o
+    // litera de clasa Mercedes, altfel ar prinde "320d" de la BMW.
+    const mbCdi = t.match(/(?:^|[^0-9])(\d{3})\s?cdi\b/i);
+    const mbD = t.match(
+      /\b(?:a|b|c|e|s|g|v|r|cla|cls|clk|slk|slc|sl|gla|glb|glc|gle|glk|gls|ml|vito|viano)\s?(\d{3})\s?d\b/i
+    );
+    if (mbCdi) {
+      const nD = parseInt(mbCdi[1], 10);
+      if (nD <= 260) ccMax = 2300;
+      else if (nD >= 280 && nD <= 350) { ccMin = 2900; ccMax = 3300; }
+      else if (nD >= 400) ccMin = 3900;
+    } else if (mbD) {
+      const nD = parseInt(mbD[1], 10);
+      if (nD <= 300) ccMax = 2300;
+      else if (nD >= 350) ccMin = 2900;
+    }
+
     const audiPhev = t.match(/\b(\d{2})\s?tfsi\s?e\b/i);
     if (audiPhev) cc = parseInt(audiPhev[1], 10) >= 60 ? 3000 : 2000;
 
@@ -404,7 +466,12 @@ function olxmfEngineFromTitle(title) {
       } else ccMax = 1440; // 25 și 30 TFSI: 1.0 sau 1.4, niciodată 1.5
     }
 
-    const bmw =
+    // Regula BMW nu se aplica daca am recunoscut deja o sigla Mercedes.
+    // Altfel "GLE 400 d" ajunge aici, iar tiparul BMW citeste ultimele
+    // doua cifre ca fiind "00" - deci pune un plafon de 2 litri pe un
+    // motor de 2.9, si masina ramane fara niciun motor. Acelasi lucru
+    // se intampla la orice sigla Mercedes care se termina in doua zerouri.
+    const bmw = mbCdi || mbD ? null :
       t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
       t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i) ||
       t.match(/\bm(\d{2})\s?([di])\b/i);
