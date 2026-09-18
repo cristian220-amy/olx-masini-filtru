@@ -376,7 +376,9 @@ olxmfRegisterEngine({
     combustibil: "benzina",
     cc: [2900, 3010],
     ani: [2015, 2025],
-    titluDa: /\bm?[1-8]?40\s?i\b/i,
+    // Fără graniță de cuvânt după "drive": în "xDrive40i" urmează cifra
+    // direct. Iar "45e" e hibridul plug-in, care are tot B58 sub capotă.
+    titluDa: /\bm?[1-8]?40\s?i\b|drive\s?40\s?i\b|drive\s?45\s?e\b|\b[1-8]?45\s?e\b/i,
   },
   modele: ["Seria 1 M140i", "Seria 2 M240i", "Seria 3 340i/G20 M340i", "Seria 4 440i", "Seria 5 540i", "X3 M40i"],
   bun:

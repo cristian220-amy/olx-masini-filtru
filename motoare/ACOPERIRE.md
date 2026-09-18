@@ -21,8 +21,7 @@ noastră. Se bifează pe măsură ce intră datele.
 ### Diesel, 6 cilindri
 - [x] M57 (1998-2011)
 - [x] N57 (2008-2017)
-- [ ] **B57 (2015+)** — 530d G30, X5 30d G05, 730d G11, X7 30d.
-      GAURĂ DE VOLUM: un 530d G30 din 2019 nu primește NICIUN motor.
+- [x] **B57 (2015+)** — 530d G30, X5 30d G05, 730d G11, X7 30d
 
 ### Benzină, 4 cilindri
 - [x] N42 / N46 (2001-2011)
@@ -43,7 +42,7 @@ noastră. Se bifează pe măsură ce intră datele.
 - [ ] M50 / M52 (E36, E39 timpuriu) — mașini de 25+ ani
 
 ### Benzină, V8
-- [ ] **N63 4.4 bi-turbo** — 550i, 750i, X5 50i. Notoriu pentru consum de ulei
+- [x] **N63 4.4 bi-turbo** — 550i, 750i, X5 50i, M50i
 - [ ] N62 4.4 / 4.8 — E60 545i/550i, E65 745i, X5 4.8i
 - [ ] M62 4.4 — E39 540i, X5 4.4i
 
@@ -80,9 +79,9 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 - X2: [ ] F39
 - X3: [x] E83 · [x] F25 · [x] G01
 - X4: [ ] F26 · [ ] G02
-- X5: [ ] E53 · [x] E70 · [x] F15 · [ ] **G05**
-- X6: [ ] E71 · [ ] F16 · [ ] G06
-- X7: [ ] G07
+- X5: [ ] E53 · [x] E70 · [x] F15 · [x] **G05**
+- X6: [ ] E71 · [ ] F16 · [x] G06
+- X7: [x] G07
 - Z4: [ ] E85 · [x] E89 · [ ] G29
 
 ---
@@ -138,11 +137,11 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 
 ## Ordinea în care merită atacate
 
-1. **B57** — un singur motor, dar închide 530d G30, X5 G05, 730d, X7
+1. ~~B57~~ — FĂCUT
 2. **Mercedes** — C-Class și E-Class se vând masiv și n-avem nicio caroserie
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
 4. **Audi Q5 și Q7** — SUV-urile care se vând
-5. **BMW X5 G05, N63 V8**
+5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
 6. Renault, Skoda, Seat, VW — caroserii peste motoare deja scrise
 7. Toyota, Hyundai, Kia, Mazda — mărci întregi lipsă
 8. M-urile BMW și motoarele rare Audi — ultimele

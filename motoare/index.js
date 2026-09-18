@@ -331,6 +331,11 @@ function olxmfEngineFromTitle(title) {
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\b[0-6][.,][0-9]\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?i\b/i.test(t)) fuel = "benzina";
+  // "M50i", "M60i" - siglele de V8 ale modelelor mari. Tot două cifre.
+  if (!fuel && /\bm\d{2}\s?i\b/i.test(t)) fuel = "benzina";
+  // Hibrizii plug-in - "45e", "30e", "40e" - au ÎNTOTDEAUNA și un motor
+  // pe benzină. Litera e nu înseamnă electric pur la BMW, ci hibrid.
+  if (!fuel && /drive\s?\d{2}\s?e\b|\b[1-8]?\d{2}\s?e\b/i.test(t)) fuel = "benzina";
   // Perechea lui: "i" de la benzină. Lipsea, deci un "BMW 120i" sau un
   // "318i" nu primea niciun combustibil și, prin urmare, niciun motor -
   // exact mașinile de început, cumpărate de cei care au nevoie cel mai
@@ -348,9 +353,18 @@ function olxmfEngineFromTitle(title) {
   // necunoscută nu respingea nimic.
   if (cc == null && mCoupe) cc = 3000;
   if (cc == null) {
+    // Hibrizii plug-in au propria numerotare, care nu urmează nici regula
+    // de la diesel, nici pe cea de la benzină: 45e e de 3.0, iar 330e și
+    // 530e sunt de 2.0. Fără regula asta, un X5 45e primea trei motoare
+    // deodată - de 1.5, de 2.0 și de 4.4 - toate greșite.
+    const phev =
+      t.match(/drive\s?(\d{2})\s?e\b/i) || t.match(/\b[1-8]?(\d{2})\s?e\b/i);
+    if (phev) cc = parseInt(phev[1], 10) >= 45 ? 3000 : 2000;
+
     const bmw =
       t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
-      t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i);
+      t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i) ||
+      t.match(/\bm(\d{2})\s?([di])\b/i);
     if (bmw) {
       const n = parseInt(bmw[1], 10);
       const diesel = bmw[2].toLowerCase() === "d";
@@ -365,8 +379,12 @@ function olxmfEngineFromTitle(title) {
         // La BENZINĂ, cifra a încetat complet să mai însemne capacitate:
         // 118i e 1.5, 125i e 3.0, iar 330i e 2.0 azi dar era 3.0 pe E90.
         // Deci nu ghicim nimic din ea - lăsăm anul și sigla din titlu să
-        // facă treaba. Singura excepție sigură e 35i / 40i, mereu 3.0.
-        if (n >= 35) cc = 3000;
+        // facă treaba. Singurele excepții sigure sunt sus: 35i și 40i
+        // sunt 3.0 cu șase cilindri, iar de la 45i în sus e V8 de 4.4.
+        // ("45e" nu intră aici: se termină în e, nu în i - și e un
+        // hibrid cu motorul de 3.0.)
+        if (n >= 45) cc = 4400;
+        else if (n >= 35) cc = 3000;
         // 16i, 18i, 20i nu au fost niciodată șase cilindri. Fără plafonul
         // ăsta, un Z4 sDrive20i primea și N52, și N53 - motoare de 3.0.
         else if (n <= 20) ccMax = 2010;
