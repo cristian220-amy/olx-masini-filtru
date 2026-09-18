@@ -22,8 +22,8 @@ olxmfRegisterEngine({
   nume: "VAG 1.6 / 2.0 TDI (EA288)",
   verificat: false,
   // Generația de după EA189. NU e în Dieselgate.
-  potrivire: { marci: VAG, combustibil: "diesel", cc: [1550, 2010], ani: [2012, 2021] },
-  modele: ["Golf 7", "Leon Mk3", "Octavia 3", "A3 8V", "Passat B8", "Tiguan 2"],
+  potrivire: { marci: VAG, combustibil: "diesel", cc: [1550, 2010], ani: [2012, 2024] },
+  modele: ["Golf 7", "Golf 8", "Leon Mk3/Mk4", "Octavia 3", "Octavia 4", "A3 8V/8Y", "Passat B8", "Tiguan 2"],
   bun:
     "Motor solid în esență: peste 200.000 km cu întreținere corectă e " +
     "obișnuit. Nu e în Dieselgate, spre deosebire de EA189-ul dinaintea lui.",

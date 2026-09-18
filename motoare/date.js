@@ -28,6 +28,12 @@ olxmfRegisterEngine({
   verificat: false,
   potrivire: { marci: VAG, combustibil: "benzina", cc: [1350, 1420], ani: [2006, 2013] },
   modele: ["Golf 5/6", "Octavia 2", "Leon 2", "A3 8P", "Passat B6/B7", "Polo 5", "Ibiza 4"],
+  bun:
+    "Vine în două variante care se cheamă la fel: CAXA, cu o singură " +
+    "turbină, de circa 122 CP, și CAVD, cu turbină ȘI compresor mecanic, " +
+    "de circa 160 CP. Ambele sunt EA111 cu injecție directă și LANȚ, deci " +
+    "au aceeași grijă principală - dar CAVD are mai multe piese care se " +
+    "pot strica, pentru cei 40 de cai în plus.",
   probleme: [
     {
       ce: "lanț de distribuție sărit",
@@ -52,12 +58,53 @@ olxmfRegisterEngine({
         "efectiv. Fără nicio dovadă de lanț schimbat, pune costul în ofertă.",
     },
     {
-      ce: "segmenți și consum de ulei",
+      ce: "consum mare de ulei, de la pistoanele de dinainte de februarie 2012",
       cand: "peste 120.000 km",
-      cost_lei: [8000, 15000],
+      cost_lei: [6000, 15000],
       gravitate: "mare",
       semne: "consumă peste 0,5 l ulei la 1.000 km, fum albăstrui",
-      intreaba: ["cât ulei consumă între schimburi?"],
+      intreaba: [
+        "cât ulei consumă la 1.000 km?",
+        "ce dată de fabricație are? (de pe stâlpul ușii)",
+      ],
+      nota:
+        "A DOUA dată importantă de pe motorul ăsta, și e alta decât cea de " +
+        "la lanț: pistoanele au fost revizuite în FEBRUARIE 2012, lanțul în " +
+        "noiembrie 2011. Deci un exemplar poate avea lanțul bun și " +
+        "pistoanele vechi. Verifică data reală de fabricație, nu anul din " +
+        "anunț - un consum mare de ulei aici înseamnă motor desfăcut.",
+    },
+    {
+      ce: "actuatorul de wastegate se gripează",
+      cand: "mai ales pe mașini conduse blând, doar în oraș",
+      cost_lei: [1500, 5000],
+      gravitate: "medie",
+      semne: "intrare în avarie, pierdere bruscă de putere",
+      intreaba: ["s-a aprins vreodată martorul EPC?"],
+    },
+    {
+      ce: "pompa de apă și carcasa de termostat pierd antigel",
+      cand: "peste 80.000 km",
+      cost_lei: [1200, 2700],
+      gravitate: "medie",
+      semne: "antigel care scade fără baltă vizibilă, miros dulceag",
+      intreaba: ["s-a schimbat pompa de apă?"],
+    },
+    {
+      ce: "depuneri de calamină pe supapele de admisie",
+      cand: "peste 100.000 km",
+      cost_lei: [900, 2000],
+      gravitate: "mica",
+      semne: "pierdere treptată de putere, ralanti neregulat",
+      intreaba: [],
+    },
+    {
+      ce: "bobine de aprindere",
+      cand: "oricând",
+      cost_lei: [350, 900],
+      gravitate: "mica",
+      semne: "rateuri, mers neregulat, martor de motor",
+      intreaba: [],
     },
   ],
 });
@@ -608,7 +655,11 @@ olxmfRegisterEngine({
       ],
       nota:
         "Cea mai frecventă reclamație la mașinile VAG mici cu automată. " +
-        "Aceeași mașină cu cutie manuală e considerabil mai liniștită.",
+        "Aceeași mașină cu cutie manuală e considerabil mai liniștită. " +
+        "În 2013 a existat și o acțiune de service (34F6) prin care s-a " +
+        "schimbat uleiul de cutie și software-ul, fiindcă depunerile " +
+        "conductoare puteau produce un scurtcircuit - merită întrebat dacă " +
+        "s-a făcut, pe exemplarele care se calificau.",
     },
   ],
 });

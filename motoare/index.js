@@ -268,7 +268,12 @@ const FUEL_SUFFIX = {
     // "16V" și "8V" sunt singurul indiciu de pe multe anunțuri vechi: un
     // "Golf 4 1.4 16V" nu conține niciun alt cuvânt care să spună benzină.
     // Diesel-ul se testează primul, deci un "1.9 TDI 16V" rămâne diesel.
-    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|16 ?v|8 ?v|benzina|benzin[ăa])\b/i,
+    //
+    // La fel pentru "1.8T" și "2.0T": litera T singură, lipită de
+    // capacitate, e notația clasică a turbo-benzinelor VAG de dinainte de
+    // TFSI. Fără ea, un "Golf 4 GTI 1.8T" nu primea niciun motor. E sigur
+    // tocmai fiindcă TDI, TDCi și dCi sunt prinse primele, ca diesel.
+    /\b(tsi|tfsi|fsi|mpi|vti|thp|gdi|vvt|tce|sce|ecoboost|eco ?boost|puretech|pure ?tech|dig-?t|16 ?v|8 ?v|\d[.,]\d\s?t|benzina|benzin[ăa])\b/i,
 };
 
 function olxmfEngineFromTitle(title) {
@@ -286,7 +291,11 @@ function olxmfEngineFromTitle(title) {
   if (gpl && !fuel) fuel = "benzina";
 
   // "1.6", "2,0" - luăm prima capacitate plauzibilă (0.6 - 6.5 litri)
-  const m = t.match(/\b([0-6])[.,]([0-9])\b/);
+  // Fără \b la final, altfel "1.8T" nu se citea deloc: după "8" vine "T",
+  // deci nu există graniță de cuvânt. Iar capacitatea necitită însemna că
+  // un 1.8T se potrivea și cu motorul de 1.4, fiindcă nimic nu-l respingea.
+  // Lookahead-ul ține la distanță prețurile scrise "1.800".
+  const m = t.match(/\b([0-6])[.,]([0-9])(?![0-9])/);
   if (m) {
     const litri = parseFloat(m[1] + "." + m[2]);
     if (litri >= 0.6 && litri <= 6.5) cc = Math.round(litri * 1000);

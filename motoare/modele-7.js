@@ -388,6 +388,22 @@ olxmfRegisterModel({
       ani: "noiembrie 2013, exemplare DQ200 care se calificau",
       gravitate: "normala",
     },
+    {
+      ce: "Acțiune 34F6: ulei de cutie schimbat și software actualizat, fiindcă depunerile conductoare puteau da scurtcircuit",
+      ani: "2013, doar exemplare 1.4 TSI cu DSG de 7 trepte DQ200",
+      gravitate: "normala",
+    },
+    {
+      ce: "Acțiune de service 24S4: software de motor pentru versiunea twincharger",
+      ani: "motoare CAVD fabricate august 2008 - mai 2010",
+      gravitate: "normala",
+      nota: "E acțiune de service, nu rechemare de siguranță. Se aplică doar variantei de circa 160 CP.",
+    },
+    {
+      ce: "Supraîncălzire termică a calculatorului de ABS/ESP - actualizare de software",
+      ani: "an-model 2009, pe platforma PQ",
+      gravitate: "critica",
+    },
     { ce: "Airbaguri Takata", ani: "selectate pe VIN", gravitate: "critica" },
   ],
 });
