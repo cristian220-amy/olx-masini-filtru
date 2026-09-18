@@ -123,7 +123,12 @@ olxmfRegisterModel({
       gravitate: "critica",
     },
     { ce: "Airbaguri Takata", ani: "2005-2011; în special exemplarele cu volan de schimb", gravitate: "critica" },
-    { ce: "Conexiunea regulatorului de ventilație", ani: "fabricație octombrie 2004 - iulie 2011", gravitate: "normala" },
+    {
+      ce: "Cablajul motorașului de ventilație se poate supraîncălzi - risc de INCENDIU",
+      ani: "fabricație decembrie 2004 - iulie 2011",
+      gravitate: "critica",
+      nota: "Acoperă aproape toată producția generației. Se verifică pe VIN.",
+    },
   ],
 });
 

@@ -91,7 +91,9 @@ olxmfRegisterEngine({
   id: "bmw-zf-6hp",
   nume: "Cutie automată ZF 6HP (6 trepte, BMW)",
   verificat: false,
-  potrivire: { marci: ["bmw"], ani: [2001, 2014], cutie: "automata" },
+  // Se oprește în 2011, când preia ZF 8HP. Altfel o mașină din 2013
+  // primea două cutii deodată.
+  potrivire: { marci: ["bmw"], ani: [2001, 2011], cutie: "automata" },
   modele: ["Seria 3 E90", "Seria 5 E60", "Seria 7 E65", "X3", "X5"],
   bun:
     "Una dintre cele mai bune cutii automate făcute vreodată, dacă i se " +
@@ -225,7 +227,14 @@ olxmfRegisterEngine({
   id: "bmw-dct",
   nume: "Cutie M-DCT 7 trepte (dublu ambreiaj, BMW M)",
   verificat: false,
-  potrivire: { marci: ["bmw"], ani: [2008, 2021], cutie: "automata" },
+  potrivire: {
+    marci: ["bmw"],
+    ani: [2008, 2021],
+    cutie: "automata",
+    // N-a existat decât pe M-uri și pe câteva șase-cilindri sportive.
+    // Fără asta, un 530d cu automată primea o cutie pe care n-o are.
+    titluDa: /m\s?[2-5]|m?[13]35\s?i|m1[34]0i|m235i/i,
+  },
   modele: ["M2 F87", "M3 E92/F80", "M4 F82", "135i", "335i", "M135i"],
   probleme: [
     {
