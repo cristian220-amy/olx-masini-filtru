@@ -161,6 +161,69 @@
     return read(String(text));
   }
 
+  /* Anul și kilometrii citiți din ELEMENTUL lor, nu din tot cardul.
+
+     De ce a fost nevoie: textContent pe un card lipește elementele fără
+     niciun separator. Pe markup-ul real de azi, titlul "Seat Leon FR 2017"
+     urmat de prețul "8 700 €" devine șirul "20178 700", iar anul dispare
+     complet - nu mai există graniță de cuvânt în jurul lui 2017. La fel
+     se strica și kilometrajul.
+
+     Rezultatul, măsurat pe o pagină reală salvată de pe OLX: din 52 de
+     anunțuri, UNUL singur dădea kilometri și NICIUNUL nu avea și an, și
+     km. Adică estimarea de preț mergea pe mediana globală pentru toate,
+     iar panoul marca 19 din 52 drept chilipiruri. Nu era o eroare de
+     calcul, era lipsa completă a datelor de intrare.
+
+     Aici ne uităm doar la elementele mici, care conțin exact parametrul
+     ("2015  225 000 km"). Textul întregului card rămâne ca rezervă, pentru
+     alte forme de pagină. */
+  function paramsDinCard(card) {
+    const out = { year: null, km: null };
+    if (!card || !card.querySelectorAll) return out;
+    const els = card.querySelectorAll("span, p, div, li");
+
+    const curat = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
+    const anValid = (n) => n >= 1980 && n <= NOW_YEAR + 1;
+    const kmValid = (n) => isFinite(n) && n > 0 && n <= 1000000;
+    const nr = (t) => parseInt(String(t).replace(/[.\s\u00a0]/g, ""), 10);
+
+    // Forma obișnuită: an și km împreună, în același element
+    for (const el of els) {
+      const t = curat(el);
+      if (!t || t.length > 40) continue;
+      const m = t.match(/^(\d{4})\s+([\d.\s\u00a0]+)km$/i);
+      if (!m) continue;
+      const y = parseInt(m[1], 10);
+      const k = nr(m[2]);
+      if (anValid(y)) out.year = y;
+      if (kmValid(k)) out.km = k;
+      if (out.year != null || out.km != null) return out;
+    }
+
+    // Forma în care sunt separate, sau lipsește unul dintre ele
+    for (const el of els) {
+      const t = curat(el);
+      if (!t || t.length > 40) continue;
+      if (out.km == null) {
+        const mk = t.match(/^([\d.\s\u00a0]+)km$/i);
+        if (mk) {
+          const k = nr(mk[1]);
+          if (kmValid(k)) out.km = k;
+        }
+      }
+      if (out.year == null) {
+        const my = t.match(/^(19[89]\d|20[0-5]\d)$/);
+        if (my) {
+          const y = parseInt(my[1], 10);
+          if (anValid(y)) out.year = y;
+        }
+      }
+      if (out.year != null && out.km != null) break;
+    }
+    return out;
+  }
+
   // Extrage anul (1980..anul curent+1). Caută în text după ce am scos km-ul.
   function parseYear(text) {
     if (!text) return null;
@@ -889,8 +952,12 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
         if (alt && alt.model) bm = alt;
       }
 
-      const yearTxt = parseYear(txt);
-      const kmTxt = parseKm(txt);
+      /* Întâi din elementul de parametri, apoi din textul cardului.
+         Ordinea contează: pe markup-ul de azi, a doua variantă aproape
+         nu mai găsește nimic. */
+      const par = paramsDinCard(card);
+      const yearTxt = par.year != null ? par.year : parseYear(txt);
+      const kmTxt = par.km != null ? par.km : parseKm(txt);
       items.push({
         card,
         price,
