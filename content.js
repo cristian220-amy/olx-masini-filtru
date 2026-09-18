@@ -384,6 +384,7 @@
       fuel: item.fuel || hint.fuel,
       engineCc: item.engineCc || hint.engineCc,
       engineCcMax: hint.engineCcMax,
+      engineCcMin: hint.engineCcMin,
       cutie: item.gearbox || hint.cutie,
       gpl: hint.gpl,
       titlu: item.title,

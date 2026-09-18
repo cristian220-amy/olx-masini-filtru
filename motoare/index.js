@@ -91,6 +91,10 @@ function getEngineInfo(car) {
   // 1.5, 1.6 sau 2.0, însă sigur nu 3.0. Fără asta, un plafon necunoscut
   // lăsa să treacă motoare de altă clasă.
   const ccMax = car.engineCcMax != null ? Number(car.engineCcMax) : null;
+  // Perechea lui: "35 TFSI" nu ne spune exact cât are, dar ne spune sigur
+  // că NU e un 1.0 sau un 1.2. Fără o limită de jos, orice siglă Audi fără
+  // litri în titlu lua motorul cel mai mic din gamă.
+  const ccMin = car.engineCcMin != null ? Number(car.engineCcMin) : null;
   const cp = car.enginePower != null ? Number(car.enginePower) : null;
   const year = car.year != null ? Number(car.year) : null;
 
@@ -134,6 +138,7 @@ function getEngineInfo(car) {
     if (m.titluDa) known += 2;
     if (m.cc) {
       if (ccMax != null && m.cc[0] > ccMax) continue;
+      if (ccMin != null && m.cc[1] < ccMin) continue;
       if (cc != null) {
         if (cc < m.cc[0] || cc > m.cc[1]) continue;
         known += 2;
@@ -295,6 +300,7 @@ function olxmfEngineFromTitle(title) {
   const t = String(title || "");
   let cc = null;
   let ccMax = null;
+  let ccMin = null;
   let fuel = null;
 
   if (FUEL_SUFFIX.diesel.test(t)) fuel = "diesel";
@@ -373,6 +379,25 @@ function olxmfEngineFromTitle(title) {
       else if (n >= 25) cc = 2000;
     }
 
+    // Aceeași numerotare, la benzină. Aici e mai încurcată decât la diesel,
+    // fiindcă 35 TFSI e 1.5 pe A3 și Q2, dar 2.0 pe A4 și A5 - deci acolo
+    // nu ghicim capacitatea, ci doar o încadrăm între două limite. Fără
+    // regula asta, orice "A6 45 TFSI" primea motorul de 1.0-1.4, adică
+    // exact motorul de Polo pe o mașină de executiv.
+    // "55 TFSI e" e hibridul plug-in, care e de 2.0, nu V6 - de aia îl
+    // scoatem din calcul.
+    const audiTfsi = !/tfsi\s?e\b/i.test(t) && t.match(/\b(\d{2})\s?tfsi\b/i);
+    if (audiTfsi) {
+      const n = parseInt(audiTfsi[1], 10);
+      if (n >= 60) cc = 4000; // V8
+      else if (n >= 50) cc = 3000; // V6
+      else if (n >= 40) cc = 2000;
+      else if (n >= 35) {
+        ccMin = 1450; // 1.5 sau 2.0, dar niciodată 1.0-1.4
+        ccMax = 2010;
+      } else ccMax = 1440; // 25 și 30 TFSI: 1.0 sau 1.4, niciodată 1.5
+    }
+
     const bmw =
       t.match(/\bm?[1-8](\d{2})\s?([di])\b/i) ||
       t.match(/\b[sx]\s?drive\s?(\d{2})\s?([di])\b/i) ||
@@ -411,5 +436,5 @@ function olxmfEngineFromTitle(title) {
   else if (/\bautomat[ăa]?\b/i.test(t)) cutie = "automata";
   else if (/\bmanual[ăa]?\b/i.test(t)) cutie = "manuala";
 
-  return { engineCc: cc, engineCcMax: ccMax, fuel, cutie, gpl };
+  return { engineCc: cc, engineCcMax: ccMax, engineCcMin: ccMin, fuel, cutie, gpl };
 }

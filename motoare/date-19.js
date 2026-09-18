@@ -289,7 +289,12 @@ olxmfRegisterEngine({
   id: "vag-bsg-48v",
   nume: "Generator-demaror de 48V (sistem hibrid ușor Audi)",
   verificat: false,
-  potrivire: { marci: VAG, ani: [2018, 2025] },
+  // Sistemul de 48V e pe V6 și V8, nu pe motoarele mici. Fără limita
+  // asta, orice VAG de după 2018 - inclusiv un Golf 1.5 TSI sau un
+  // A1 25 TFSI - primea avertizarea despre o piesă pe care n-o are.
+  // Mașinile cu 2.0 au hibrid ușor de 12V, care e altceva și e tratat
+  // la nivel de model (A5 B9, A6 C8).
+  potrivire: { marci: VAG, cc: [2900, 4200], ani: [2018, 2025] },
   modele: ["Q7 4M (45/50 TDI)", "Q8 4M", "A6 C8", "A7 C8", "A8 D5", "Touareg CR"],
   probleme: [
     {

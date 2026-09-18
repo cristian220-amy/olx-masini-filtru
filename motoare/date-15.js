@@ -89,6 +89,39 @@ olxmfRegisterEngine({
       intreaba: [],
     },
     {
+      ce: "valva de antigel și garnitura de la răcitorul de ulei, în V-ul motorului",
+      cand: "peste 150.000 km",
+      cost_lei: [2500, 8000],
+      gravitate: "mare",
+      semne:
+        "antigel sau ulei care scad fără baltă pe jos; urme albe " +
+        "cristalizate sau umezeală între cele două bănci de cilindri",
+      intreaba: [],
+      nota:
+        "Piesele în sine nu sunt scumpe. Manopera e, fiindcă totul stă " +
+        "ADÂNC în V-ul motorului și se desface jumătate din el ca să " +
+        "ajungi. Verificare gratuită și dintre cele mai bune de pe " +
+        "motorul ăsta: deschizi capota și te uiți ÎNTRE chiulase, nu pe " +
+        "deasupra motorului.",
+    },
+    {
+      ce: "presiune mică de ulei la ralanti (pompă cu comandă variabilă, EA897 evo)",
+      cand: "pe exemplarele fabricate înainte de martie 2020",
+      cost_lei: [900, 14000],
+      gravitate: "mare",
+      semne:
+        "de obicei niciunul, până apare o avertizare pe bord sau se " +
+        "aude lanțul de distribuție",
+      intreaba: ["s-a făcut actualizarea de software pentru pompa de ulei?"],
+      nota:
+        "Pompa e comandată după hartă și ține presiunea INTENȚIONAT mică " +
+        "la ralanti, ca să scadă consumul. Pe exemplarele vechi, asta " +
+        "uzează lanțul de distribuție și lagărele de turbină - adică " +
+        "exact cele două reparații scumpe ale motorului. Există " +
+        "actualizare de software. Se aplică doar versiunilor moderne " +
+        "(A6 C8, A7 C8, Q7 4M, Q8, Touareg CR).",
+    },
+    {
       ce: "cutia automată Tiptronic trepidează dacă nu i s-a schimbat uleiul",
       cand: "peste 150.000 km fără schimb",
       cost_lei: [3000, 10000],

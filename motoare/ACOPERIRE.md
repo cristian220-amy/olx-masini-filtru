@@ -98,25 +98,35 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 - [x] 2.5 TDI V6 vechi — A6 C5, A4 B6
 - [x] **Generator-demaror 48V** — Q7 4M, Q8, A6 C8, A7. Piesa care lasă
       mașina în drum, și n-are legătură cu motorul
-- [ ] 3.0 TFSI TURBO (EA839) — pe A6 C8 și A7. Al nostru acoperă varianta
+- [x] **1.5 TFSI (EA211 evo / evo2)** - A1, A3, Q2, plus Golf 7.5/8,
+      Octavia 4, Leon 4, T-Roc, Karoq. Lipsea complet: intervalul de
+      capacitate de la EA211 se oprea la 1.420 cmc, deci orice 1.5
+      rămânea fără niciun motor
+- [x] **1.6 aspirat cu 8 supape** - A4 B5/B6, A3 8L, plus Golf 4/5,
+      Octavia 1/2, Leon 1. Motorul mașinilor de sub 4.000 de euro
+- [ ] 3.0 TFSI TURBO (EA839) - pe A6 C8 și A7. Al nostru acoperă varianta
       cu compresor; pe Q7/Q8 diesel-ul e oricum motorul de volum
-- [ ] 4.2 TDI V8 — Q7, A8. Volum mic la noi
+- [ ] 4.2 TDI V8 - Q7, A8. Volum mic la noi
 
 ## Audi — caroserii
 
-- A1: [x] 8X · [ ] GB
-- A3: [x] 8L · [x] 8P · [x] 8V · [ ] 8Y
-- A4: [x] B7 · [x] B8 · [x] B9 · [ ] B6 · [ ] B5
-- A5: [x] B8 · [ ] B9
-- A6: [x] C5 · [x] C6 · [x] C7 · [ ] C8
-- A7: [ ] C7 · [ ] C8
+- A1: [x] 8X · [x] GB
+- A3: [x] 8L · [x] 8P · [x] 8V · [x] 8Y
+- A4: [x] B5 · [x] B6 · [x] B7 · [x] B8 · [x] B9
+- A5: [x] B8 · [x] B9
+- A6: [x] C5 · [x] C6 · [x] C7 · [x] C8
+- A7: [x] C7 · [x] C8
 - A8: [ ] D3 · [ ] D4
-- Q2: [ ] GA
+- Q2: [x] GA
 - Q3: [x] 8U · [ ] F3
-- Q5: [ ] **8R** · [ ] FY
+- Q5: [x] **8R** · [x] FY
 - Q7: [x] **4L** · [x] 4M
 - Q8: [x] 4M
-- TT: [x] 8N · [x] 8J · [ ] 8S
+- TT: [x] 8N · [x] 8J · [x] 8S
+
+Audi e închis pentru piața românească. Au mai rămas A8 (D3, D4) și
+Q3 F3 - un sedan de lux vechi și un SUV compact recent, amândouă de
+volum mic față de ce avem deja.
 
 ---
 
@@ -127,7 +137,7 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 | VW | acoperit prin VAG | 6 (Golf 3-8) | lipsesc Passat, Polo, Tiguan, Touran |
 | Skoda | acoperit prin VAG | 4 (Octavia 1-4) | lipsesc Fabia, Superb, Kodiaq, Karoq |
 | Seat | acoperit prin VAG | 1 (Leon Mk3) | lipsesc Ibiza, Ateca, Leon Mk1/2/4 |
-| Dacia | 9 | 4 | cel mai bine acoperită ca raport |
+| Dacia | 9 | 4 | lipsește **1.0 SCe** (aspirat, B4D) - Logan/Sandero de bază |
 | Renault | prin Dacia | 0 | Clio, Megane, Captur, Kadjar — zero caroserii |
 | **Mercedes** | **2** | **0** | OM646, OM651. Nimic altceva |
 | **Ford** | **1** | **0** | doar 1.0 EcoBoost |
@@ -142,7 +152,7 @@ mică decât la un 530d. De lăsat la urmă, nu de sărit.
 1. ~~B57~~ — FĂCUT
 2. **Mercedes** — C-Class și E-Class se vând masiv și n-avem nicio caroserie
 3. **Ford, Opel, PSA** — volum mare pe OLX, câte un singur motor fiecare
-4. **Audi Q5** — singurul SUV Audi de volum rămas
+4. ~~Audi Q5~~ - FĂCUT (8R și FY)
 5. ~~BMW X5 G05, N63 V8~~ — FĂCUT
 6. Renault, Skoda, Seat, VW — caroserii peste motoare deja scrise
 7. Toyota, Hyundai, Kia, Mazda — mărci întregi lipsă
