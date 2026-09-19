@@ -1007,3 +1007,144 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   color: var(--primary);
   font-weight: 600;
 }
+
+
+/* ---- graficul de preturi: axe, median, zona verde ---- */
+.olxmf-hist-title {
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #9A9F98;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.olxmf-hist-row { display: flex; gap: 7px; }
+.olxmf-hist-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 76px;
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9.5px;
+  color: #B0B5AE;
+  padding-bottom: 1px;
+}
+.olxmf-hist-main { flex: 1; min-width: 0; }
+.olxmf-hist {
+  position: relative;
+  height: 76px;
+  border: none;
+  border-bottom: 1px solid #DCDAD2;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  display: block;
+}
+.olxmf-hist-grid { position: absolute; inset: 0; border-top: 1px dashed #EDEBE3; }
+.olxmf-hist-zone {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  background: rgba(14, 107, 79, .07);
+  border-right: 1.5px dashed #0E6B4F;
+}
+.olxmf-hist-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 1px;
+}
+.olxmf-bar {
+  flex: 1;
+  background: #DCD8CD;
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}
+.olxmf-bar-deal { background: #0E6B4F; }
+.olxmf-hist-med {
+  position: absolute;
+  top: 0; bottom: 0;
+  border-left: 1px solid #A8ADA6;
+}
+.olxmf-hist-medlab {
+  position: absolute;
+  top: -2px;
+  transform: translateX(-50%);
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9px;
+  color: #8A8F88;
+  background: #FFF;
+  padding: 0 3px;
+}
+.olxmf-hist-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9.5px;
+  color: #A8ADA6;
+}
+.olxmf-hist-note {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: #3E453F;
+  line-height: 1.4;
+}
+.olxmf-hist-note b { font-weight: 650; }
+
+
+/* ---- lista de chilipiruri din panou ---- */
+.olxmf-gasite-wrap { margin-top: 14px; }
+.olxmf-gasit {
+  display: block;
+  border: 1px solid #E4E2DA;
+  border-radius: 11px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+.olxmf-gasit:hover { border-color: #0E6B4F; transform: translateY(-1px); }
+.olxmf-gasit-sus { display: flex; gap: 10px; align-items: baseline; }
+.olxmf-gasit-titlu {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olxmf-gasit-pret { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.olxmf-gasit-mij { margin-top: 4px; display: flex; gap: 7px; align-items: center; }
+.olxmf-gasit-delta {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0E6B4F;
+  background: #E6F2EC;
+  padding: 2px 6px;
+  border-radius: 5px;
+  flex: none;
+}
+.olxmf-gasit-meta {
+  font-size: 11px;
+  color: #6F756F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olxmf-gasit-nota {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed #EDEBE3;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #3E453F;
+}

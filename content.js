@@ -950,33 +950,85 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     badgeBox(card).appendChild(b);
   }
 
-  /* ================= Histogramă prețuri (#3) ================= */
+  /* ================= Graficul de prețuri =================
+
+     Înainte erau opt bare colorate, fără axă, fără scală și fără niciun
+     reper. Arătau ca o decorație și nu se putea citi nimic din ele: nici
+     unde stă un anunț față de restul, nici de unde începe să fie ieftin.
+
+     Acum are tot ce trebuie ca să însemne ceva:
+       - axa Y, cu numărul de anunțuri din cea mai înaltă bară
+       - axa X, cu prețurile în mii, ca să încapă
+       - linia de median, etichetată
+       - zona verde: sub ce preț un anunț intră în pragul tău
+       - o propoziție dedesubt care spune în cuvinte ce arată desenul
+
+     Ultima parte e cea care contează. Un grafic pe care trebuie să-l
+     descifrezi nu ajută pe nimeni care se uită la mașini seara, obosit. */
+
+  function miiScurt(n) {
+    if (!isFinite(n)) return "";
+    if (n >= 1000) {
+      const k = n / 1000;
+      return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10) + "k";
+    }
+    return String(Math.round(n));
+  }
 
   function histogramHTML(prices) {
     if (!prices || prices.length < 4) return "";
-    const vals = prices.map((p) => p.price);
-    const min = Math.min(...vals), max = Math.max(...vals);
+    const vals = prices.map((p) => p.price).sort((a, b) => a - b);
+    const min = vals[0], max = vals[vals.length - 1];
     if (max <= min) return "";
-    const BINS = 8;
+
+    const med = vals[Math.floor(vals.length / 2)];
+    // Pragul, tradus într-un preț: "sub atât e chilipir pe pagina asta".
+    const taiere = Math.round(med * (1 - settings.threshold / 100));
+    const subTaiere = vals.filter((v) => v <= taiere).length;
+
+    const BINS = 14;
     const counts = new Array(BINS).fill(0);
-    const dealCounts = new Array(BINS).fill(0);
-    for (const p of prices) {
-      let idx = Math.floor(((p.price - min) / (max - min)) * BINS);
-      if (idx >= BINS) idx = BINS - 1;
-      counts[idx]++;
-      if (p.deal) dealCounts[idx]++;
+    for (const v of vals) {
+      let i = Math.floor(((v - min) / (max - min)) * BINS);
+      if (i >= BINS) i = BINS - 1;
+      counts[i]++;
     }
     const maxC = Math.max(...counts) || 1;
-    let bars = "";
+    const poz = (v) => Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+
+    let bare = "";
     for (let i = 0; i < BINS; i++) {
-      const h = Math.round((counts[i] / maxC) * 40) + 4;
-      const cls = dealCounts[i] ? "olxmf-bar olxmf-bar-deal" : "olxmf-bar";
-      bars += `<div class="${cls}" style="height:${h}px" title="${counts[i]} anunțuri"></div>`;
+      const h = counts[i] ? Math.max(3, Math.round((counts[i] / maxC) * 100)) : 2;
+      const capat = min + ((i + 1) / BINS) * (max - min);
+      const cls = capat <= taiere ? "olxmf-bar olxmf-bar-deal" : "olxmf-bar";
+      const de = min + (i / BINS) * (max - min);
+      bare +=
+        `<div class="${cls}" style="height:${h}%" title="${counts[i]} anunțuri · ` +
+        `${fromLei(Math.round(de))} - ${fromLei(Math.round(capat))}"></div>`;
     }
+
+    let repere = "";
+    for (let i = 0; i < 5; i++) {
+      repere += `<span>${miiScurt(min + (i / 4) * (max - min))}</span>`;
+    }
+
     return `<div class="olxmf-hist-wrap">
-      <div class="olxmf-hist-title">Distribuția prețurilor</div>
-      <div class="olxmf-hist">${bars}</div>
-      <div class="olxmf-hist-axis"><span>${fromLei(min)}</span><span>${fromLei(max)}</span></div>
+      <div class="olxmf-hist-title">Prețuri · ${prices.length} anunțuri</div>
+      <div class="olxmf-hist-row">
+        <div class="olxmf-hist-y"><span>${maxC}</span><span>0</span></div>
+        <div class="olxmf-hist-main">
+          <div class="olxmf-hist">
+            <div class="olxmf-hist-grid"></div>
+            <div class="olxmf-hist-zone" style="width:${poz(taiere)}%"></div>
+            <div class="olxmf-hist-bars">${bare}</div>
+            <div class="olxmf-hist-med" style="left:${poz(med)}%"></div>
+            <div class="olxmf-hist-medlab" style="left:${poz(med)}%">median</div>
+          </div>
+          <div class="olxmf-hist-x">${repere}</div>
+        </div>
+      </div>
+      <div class="olxmf-hist-note">Sub <b>${fromLei(taiere)}</b> intră
+        <b>${subTaiere}</b> ${subTaiere === 1 ? "anunț" : "anunțuri"} — zona verde.</div>
     </div>`;
   }
 
@@ -1804,14 +1856,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
         addBadge(card, "⚠ preț suspect", "olxmf-badge olxmf-badge-warn");
       }
 
-      // --- #1: scor de deal (în stiva din stânga-sus, ca să nu acopere prețul) ---
-      const scoreCls =
-        item.score >= 8 ? "olxmf-score-hi" : item.score >= 5 ? "olxmf-score-mid" : "olxmf-score-lo";
-      const sb = document.createElement("div");
-      sb.className = "olxmf-score olxmf-mono " + scoreCls;
-      sb.textContent = item.score + "/10";
-      sb.title = "Scor deal (preț + km + an)";
-      badgeBox(card).appendChild(sb);
+      /* Scorul, DOAR la capete. Înainte apărea pe absolut fiecare card,
+         iar o etichetă pe care o are tot nu mai separă nimic - doar ocupa
+         locul de care avea nevoie banda cu motorul. Acum iese din tipar
+         doar ce chiar iese din tipar: 8 în sus sau 2 în jos. */
+      if (item.score >= 8 || item.score <= 2) {
+        const sb = document.createElement("div");
+        sb.className =
+          "olxmf-score olxmf-mono " + (item.score >= 8 ? "olxmf-score-hi" : "olxmf-score-lo");
+        sb.textContent = item.score + "/10";
+        sb.title = "Scor deal (preț + km + an)";
+        badgeBox(card).appendChild(sb);
+      }
 
       // Ce se strică la motorul ăsta nu mai stă pe card: pe un card sunt
       // deja procentul, "preț suspect", scorul și eticheta OLX, iar un text
@@ -1870,6 +1926,33 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       // legitim un pool gol, iar mesajul ar rămâne pe ecran la nesfârșit.
       extraPagesLoading: settings.extraPages > 0 && !extraPoolIsFresh(base),
       prices: items.map((i) => ({ price: i.price, deal: i.isDeal })),
+      /* Chilipirurile, ca listă în panou. Pe pagină ele sunt împrăștiate
+         printre zeci de anunțuri; aici stau una sub alta, cu riscul
+         motorului sub fiecare - adică exact ce trebuie ca să alegi între
+         ele fără să dai scroll înapoi. */
+      gasite: items
+        .filter((i) => i.isDeal)
+        .sort((a, b) => a.price / a.fair - b.price / b.fair)
+        .slice(0, 4)
+        .map((i) => {
+          const pb = i.raport && i.raport.probleme && i.raport.probleme[0];
+          return {
+            title: i.title || "(fără titlu)",
+            link: i.link,
+            price: fromLei(i.price),
+            delta: i.deltaPct + "%",
+            /* NU folosi lei() aici: în scan() există deja o variabilă
+               numită "lei" - câte anunțuri sunt în lei, din collectItems -
+               care umbrește funcția cu același nume. Apelul dădea
+               "lei is not a function" și lăsa tot blocul de statistici gol,
+               fără nicio eroare vizibilă în panou. */
+            meta: [i.year, i.km ? Number(i.km).toLocaleString("ro-RO") + " km" : null]
+              .filter(Boolean)
+              .join(" · "),
+            nota: pb ? pb.ce : null,
+            grav: pb ? pb.gravitate : null,
+          };
+        }),
     });
 
     // Dacă nu avem încă (sau nu mai e proaspăt) eșantionul extins pentru
@@ -2553,7 +2636,41 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
         <span>Cu date complete <b>${s.withData}</b></span>
       </div>
       ${tags ? `<div class="olxmf-tags">${tags}</div>` : ""}
-    ` + histogramHTML(s.prices);
+    ` + histogramHTML(s.prices) + gasiteHTML(s.gasite);
+  }
+
+  /* Lista de chilipiruri din panou. Fiecare rând spune trei lucruri:
+     ce e, cât costă față de piață, și ce se strică la el. Fără al treilea,
+     e doar încă o listă de prețuri. */
+  function gasiteHTML(gasite) {
+    if (!gasite || !gasite.length) return "";
+    const randuri = gasite
+      .map((g) => {
+        const clsDot =
+          g.grav === "mare" ? "hi" : g.grav === "medie" ? "mid" : "lo";
+        const nota = g.nota
+          ? `<div class="olxmf-gasit-nota">
+               <span class="olxmf-eng-dot olxmf-eng-dot-${clsDot}"></span>
+               <span>${esc(g.nota)}</span>
+             </div>`
+          : "";
+        return `<a class="olxmf-gasit" href="${esc(g.link || "#")}" target="_blank" rel="noopener">
+          <div class="olxmf-gasit-sus">
+            <span class="olxmf-gasit-titlu">${esc(g.title)}</span>
+            <span class="olxmf-gasit-pret olxmf-mono">${esc(g.price)}</span>
+          </div>
+          <div class="olxmf-gasit-mij">
+            <span class="olxmf-gasit-delta olxmf-mono">${esc(g.delta)}</span>
+            <span class="olxmf-gasit-meta">${esc(g.meta)}</span>
+          </div>
+          ${nota}
+        </a>`;
+      })
+      .join("");
+    return `<div class="olxmf-gasite-wrap">
+      <div class="olxmf-hist-title">Găsite pe pagina asta</div>
+      ${randuri}
+    </div>`;
   }
 
   /* ================= Drag ================= */
