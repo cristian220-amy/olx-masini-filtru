@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.36.0",
+  "version": "1.37.0",
   "description": "Îți arată ce se strică la motorul din anunț, cât costă și ce să întrebi vânzătorul. Plus prețul față de piață.",
   "permissions": [
     "storage",

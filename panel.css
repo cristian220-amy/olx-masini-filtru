@@ -408,6 +408,13 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   padding: 0 4px;
 }
 .olxmf-section-list { max-height: 158px; overflow-y: auto; }
+
+/* Sectiunea de motoare NU se taie si nu are bara proprie: acum arata un
+   singur motor, cu sageti, deci incape. Asta era toata problema - cel
+   mai valoros text din extensie statea in cea mai strimta cutie de pe
+   ecran, cu doua bare de derulare una in alta. Panoul se deruleaza el,
+   daca e nevoie. */
+#olxmf-engines-list { max-height: none; overflow: visible; }
 .olxmf-section-list.olxmf-collapsed { display: none; }
 .olxmf-favs-empty { padding: 4px 2px 8px; font-size: 11.5px; color: var(--text-mute); line-height: 1.45; }
 .olxmf-section-btn {
@@ -686,6 +693,86 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   line-height: 1.45;
 }
 .olxmf-eng-item { margin-bottom: 10px; }
+
+/* Un motor pe ecran, cu sageti. Vezi comentariul din content.js:
+   inainte era un teanc cu scrollbar propriu intr-un panou care avea si
+   el scrollbar. */
+/* Numele motorului pe randul lui, iar numarul si sagetile dedesubt.
+   Inghesuite pe acelasi rand, un nume lung imprastia sagetile. */
+.olxmf-eng-head { flex-wrap: wrap; }
+.olxmf-eng-nume {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: -0.015em;
+  flex: 1 1 100%;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+.olxmf-eng-n { flex: 1 1 auto; }
+.olxmf-eng-pager { display: flex; align-items: center; gap: 2px; flex: none; }
+.olxmf-eng-arrow {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-soft);
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.olxmf-eng-arrow:hover { border-color: var(--primary); color: var(--primary); }
+.olxmf-eng-poz { color: var(--text-mute); font-size: 10.5px; min-width: 26px; text-align: center; }
+
+.olxmf-eng-prob {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.olxmf-eng-dot {
+  flex: none;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 5px;
+  align-self: flex-start;
+}
+.olxmf-eng-dot-hi  { background: #b05a34; }
+.olxmf-eng-dot-mid { background: #c9a227; }
+.olxmf-eng-dot-lo  { background: #a99e8f; }
+.olxmf-eng-mij { flex: 1 1 auto; min-width: 0; }
+.olxmf-eng-ce { display: block; font-size: 11.5px; line-height: 1.35; }
+.olxmf-eng-cand { display: block; font-size: 10.5px; color: var(--text-mute); line-height: 1.3; }
+.olxmf-eng-cost { flex: none; font-size: 11px; color: var(--text-soft); white-space: nowrap; }
+
+/* Blocul de negociere. Fond inchis, ca sa se vada ca nu e inca un rand
+   de informatie, ci lucrul pe care il faci efectiv. */
+.olxmf-ask {
+  margin: 11px 0 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #14201d;
+  color: #f2efe8;
+}
+.olxmf-ask-et {
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #8fa39c;
+  margin-bottom: 5px;
+}
+.olxmf-ask-q { font-size: 12px; font-weight: 600; line-height: 1.4; }
+.olxmf-ask-imp {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c7d2cc;
+}
+
 .olxmf-eng-head {
   display: flex;
   justify-content: space-between;

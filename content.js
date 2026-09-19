@@ -502,6 +502,47 @@
     });
   }
 
+  // Ce motor e afișat acum în secțiunea de motoare (se schimbă din săgeți).
+  let engIndex = 0;
+
+  /* Blocul negru "Întreabă vânzătorul".
+     Se construiește din cea mai gravă problemă a motorului: întrebarea pe
+     care i-o pui, plus cât valorează un răspuns prost. Suma e mijlocul
+     intervalului de cost, rotunjit - nu ca să fie exactă, ci ca omul să
+     aibă o cifră cu care să se târguiască. */
+  function blocIntrebare(e) {
+    const probleme = e.probleme || [];
+    const pb = probleme.find((x) => x.gravitate === "mare") || probleme[0];
+    if (!pb) return null;
+
+    const intrebare =
+      (pb.intreaba && pb.intreaba[0]) || "s-a umblat vreodată la " + pb.ce + "?";
+
+    const box = document.createElement("div");
+    box.className = "olxmf-ask";
+
+    const et = document.createElement("div");
+    et.className = "olxmf-ask-et";
+    et.textContent = "Întreabă vânzătorul";
+    box.appendChild(et);
+
+    const q = document.createElement("div");
+    q.className = "olxmf-ask-q";
+    q.textContent = intrebare.charAt(0).toUpperCase() + intrebare.slice(1);
+    box.appendChild(q);
+
+    if (Array.isArray(pb.cost_lei) && pb.cost_lei[1]) {
+      const mij = Math.round((pb.cost_lei[0] + pb.cost_lei[1]) / 2 / 100) * 100;
+      if (mij > 0) {
+        const imp = document.createElement("div");
+        imp.className = "olxmf-ask-imp";
+        imp.textContent = "Fără hârtie, ăsta e un motiv real să ceri " + lei(mij) + " lei mai puțin.";
+        box.appendChild(imp);
+      }
+    }
+    return box;
+  }
+
   /* Secțiunea din panou: ce se strică la mașinile de pe pagina asta.
      Adunată o singură dată, nu împrăștiată pe fiecare card - pe un card
      sunt deja patru etichete, iar a cincea acoperea poza. */
@@ -527,6 +568,7 @@
     const motoare = [...perEngine.values()].sort((a, b) => b.n - a.n);
     count.textContent = motoare.length;
     list.textContent = "";
+    if (engIndex >= motoare.length) engIndex = 0;
 
     if (!motoare.length && !model) {
       const d = document.createElement("div");
@@ -551,43 +593,99 @@
       if (model.ce_conteaza) line("▸ " + model.ce_conteaza, "olxmf-eng-key");
     }
 
-    for (const { e, n } of motoare) {
-      const box = document.createElement("div");
-      box.className = "olxmf-eng-item";
+    /* UN motor pe ecran, cu săgeți, în loc de un teanc cu scrollbar.
+
+       Înainte toate motoarele stăteau unul sub altul într-o cutie de
+       158px cu derulare proprie, înăuntrul unui panou care avea și el
+       derulare. Două bare una în alta, iar textul cel mai valoros din
+       extensie în cel mai strâmt loc de pe ecran.
+
+       Aici se schimbă conținutul pe loc. Panoul rămâne cu o singură bară. */
+    if (motoare.length) {
+      const { e, n } = motoare[engIndex];
 
       const head = document.createElement("div");
       head.className = "olxmf-eng-head";
       const nm = document.createElement("span");
+      nm.className = "olxmf-eng-nume";
       nm.textContent = e.nume;
+      head.appendChild(nm);
+
       const cnt = document.createElement("span");
       cnt.className = "olxmf-mono olxmf-eng-n";
-      cnt.textContent = n;
-      head.append(nm, cnt);
-      box.appendChild(head);
+      cnt.textContent = n + (n === 1 ? " anunț" : " anunțuri");
+      head.appendChild(cnt);
+
+      if (motoare.length > 1) {
+        const pager = document.createElement("span");
+        pager.className = "olxmf-eng-pager";
+        const sageata = (txt, delta) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "olxmf-eng-arrow";
+          b.textContent = txt;
+          b.addEventListener("click", () => {
+            engIndex = (engIndex + delta + motoare.length) % motoare.length;
+            renderEngineSection();
+          });
+          return b;
+        };
+        const poz = document.createElement("span");
+        poz.className = "olxmf-mono olxmf-eng-poz";
+        poz.textContent = engIndex + 1 + "/" + motoare.length;
+        pager.append(sageata("‹", -1), poz, sageata("›", 1));
+        head.appendChild(pager);
+      }
+      list.appendChild(head);
 
       // Motoarele bune se spun la fel de tare ca cele proaste: dacă fiecare
       // rând e o avertizare, omul le ignoră pe toate după o săptămână.
       if (e.bun) {
         const g = document.createElement("div");
         g.className = "olxmf-eng-good";
-        g.textContent = "✅ " + e.bun;
-        box.appendChild(g);
+        g.textContent = e.bun;
+        list.appendChild(g);
       }
 
-      for (const p of (e.probleme || []).slice(0, 3)) {
+      for (const pb of (e.probleme || []).slice(0, 4)) {
         const row = document.createElement("div");
-        row.className = "olxmf-eng-prob" + (p.gravitate === "mare" ? " olxmf-eng-hi" : "");
+        row.className = "olxmf-eng-prob";
+
+        const dot = document.createElement("span");
+        const g =
+          pb.gravitate === "mare" ? "hi" : pb.gravitate === "medie" ? "mid" : "lo";
+        dot.className = "olxmf-eng-dot olxmf-eng-dot-" + g;
+        row.appendChild(dot);
+
+        const mij = document.createElement("span");
+        mij.className = "olxmf-eng-mij";
         const what = document.createElement("span");
-        what.textContent = p.ce;
-        const cost = document.createElement("b");
-        cost.className = "olxmf-mono";
-        cost.textContent = p.cost_lei ? `${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])}` : "";
-        row.append(what, cost);
-        if (p.semne) row.title = "Semne: " + p.semne;
-        box.appendChild(row);
+        what.className = "olxmf-eng-ce";
+        what.textContent = pb.ce;
+        mij.appendChild(what);
+        if (pb.cand) {
+          const cand = document.createElement("span");
+          cand.className = "olxmf-eng-cand";
+          cand.textContent = pb.cand;
+          mij.appendChild(cand);
+        }
+        row.appendChild(mij);
+
+        if (Array.isArray(pb.cost_lei) && pb.cost_lei[1]) {
+          const cost = document.createElement("b");
+          cost.className = "olxmf-mono olxmf-eng-cost";
+          cost.textContent = lei(pb.cost_lei[0]) + "-" + lei(pb.cost_lei[1]);
+          row.appendChild(cost);
+        }
+        if (pb.semne) row.title = "Semne: " + pb.semne;
+        list.appendChild(row);
       }
 
-      list.appendChild(box);
+      /* Blocul de negociere. E singurul lucru din tot panoul pe care nu-l
+         poate scoate nimeni cu un scraper: nu spune ce se strică, ci ce
+         ceri de la om și cât valorează răspunsul lui. */
+      const bloc = blocIntrebare(e);
+      if (bloc) list.appendChild(bloc);
     }
 
     if (model) {
