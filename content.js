@@ -2302,6 +2302,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
             <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span>
           </div>
           <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
+          <!-- Praguri gata puse: cine nu stie ce inseamna 16% alege dintr-o
+               lista, nu trage de un potentiometru pana nimereste. -->
+          <div class="olxmf-presets">
+            ${[10, 15, 25, 35]
+              .map(
+                (v) =>
+                  `<button type="button" class="olxmf-preset${
+                    settings.threshold === v ? " olxmf-active" : ""
+                  }" data-prag="${v}">−${v}%</button>`
+              )
+              .join("")}
+          </div>
         </div>
 
         <div class="olxmf-modes">
@@ -2382,6 +2394,25 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       panel.querySelector("#olxmf-thval").textContent = settings.threshold + "%";
     });
     thumb.addEventListener("change", () => save(scan));
+
+    /* Butoanele de prag. Potențiometrul rămâne, pentru cine vrea exact;
+       butoanele sunt pentru cine nu știe ce înseamnă 16% și vrea doar
+       "mai strict" sau "mai larg". */
+    const sincronPraguri = () => {
+      panel.querySelectorAll(".olxmf-preset").forEach((b) => {
+        b.classList.toggle("olxmf-active", parseInt(b.dataset.prag, 10) === settings.threshold);
+      });
+      thumb.value = settings.threshold;
+      panel.querySelector("#olxmf-thval").textContent = settings.threshold + "%";
+    };
+    panel.querySelectorAll(".olxmf-preset").forEach((b) => {
+      b.addEventListener("click", () => {
+        settings.threshold = parseInt(b.dataset.prag, 10);
+        sincronPraguri();
+        save(scan);
+      });
+    });
+    thumb.addEventListener("input", sincronPraguri);
 
     panel.querySelector("#olxmf-rate").addEventListener("change", (e) => {
       const v = parseFloat(e.target.value);

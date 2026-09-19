@@ -805,3 +805,205 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   margin: 2px 0 4px;
 }
 .olxmf-eng-warn { font-size: 10px; color: var(--text-mute); margin-top: 8px; }
+
+
+/* =========================================================
+   TEMA v2
+   ---------------------------------------------------------
+   Vine peste regulile de mai sus, nu in locul lor: aproape tot
+   panoul e scris cu variabile, deci redefinirea lor schimba culorile
+   dintr-o data. Ce ramane sunt formele - antetul inchis, pastilele,
+   comutatorul in doua stari, randurile de sectiuni.
+
+   Fata de tema veche: fond alb in loc de crem, antet inchis in loc de
+   deschis, verde mai rece, colturi mai mari, cifre cu latime fixa
+   peste tot unde se compara ceva.
+   ========================================================= */
+
+#olxmf-panel {
+  --text:       #14181C;
+  --text-soft:  #3E453F;
+  --text-mute:  #6F756F;
+  --bg:         #FFFFFF;
+  --surface:    #F7F6F0;
+  --primary:    #0E6B4F;
+  --primary-dp: #0A5540;
+  --accent:     #8A5A12;
+  --border:     #DFDDD4;
+  --border-soft:#EFEDE5;
+  --r-lg: 16px;
+  --r-md: 11px;
+  --r-sm: 7px;
+
+  /* Latimea urmareste ecranul, in loc sa fie fixa: pe 1280 nu musca din
+     coloana de anunturi, pe 1920 nu lasa titlurile sa se taie. */
+  width: clamp(300px, 24vw, 380px);
+  box-shadow: 0 18px 44px -18px rgba(20, 24, 28, .32),
+              0 2px 6px rgba(20, 24, 28, .05);
+}
+
+/* ---- antetul: inchis, cu punctul care pulseaza ---- */
+#olxmf-head {
+  background: #0F1A16;
+  color: #F4F2EA;
+  border-bottom: none;
+  padding-left: 14px;
+}
+#olxmf-head b { color: #F4F2EA; font-weight: 600; }
+#olxmf-head::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #3ED598;
+  flex: none;
+  margin-right: 2px;
+  animation: olxmfPuls 2.4s ease-in-out infinite;
+}
+@keyframes olxmfPuls {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #olxmf-head::before { animation: none; }
+}
+#olxmf-head button,
+#olxmf-head .olxmf-section-toggle {
+  color: #B9C4BE;
+  background: rgba(255, 255, 255, .07);
+  border: none;
+  border-radius: 6px;
+}
+#olxmf-head button:hover { color: #F4F2EA; background: rgba(255, 255, 255, .16); }
+
+/* ---- numarul mare ---- */
+.olxmf-hero-num {
+  font-family: var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: .9;
+  letter-spacing: -.03em;
+  color: var(--primary);
+}
+
+/* ---- pastilele de sub numar ---- */
+.olxmf-tag {
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-mute);
+}
+.olxmf-tag-warn {
+  color: #8A5A12;
+  background: #FDF6EC;
+  border-color: #F2E7D4;
+}
+
+/* ---- pragul: pastila verde + potenţiometru verde ---- */
+.olxmf-val {
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-weight: 600;
+  color: var(--primary);
+  background: #E6F2EC;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+}
+#olxmf-panel input[type="range"] { accent-color: var(--primary); }
+
+/* ---- comutatorul in doua stari, pe tavita ---- */
+.olxmf-modes {
+  display: flex;
+  gap: 0;
+  padding: 3px;
+  background: #F3F1EA;
+  border-radius: 9px;
+  border: none;
+}
+.olxmf-modes button {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-mute);
+  cursor: pointer;
+}
+.olxmf-modes button.olxmf-active {
+  background: #FFFFFF;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(20, 24, 28, .12);
+}
+
+/* ---- butoane ---- */
+.olxmf-btn {
+  border-radius: var(--r-md);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.olxmf-btn-primary {
+  box-shadow: 0 6px 14px -6px rgba(14, 107, 79, .6);
+  border-color: transparent;
+}
+.olxmf-btn-secondary, .olxmf-btn-ghost { border-color: var(--border); }
+.olxmf-btn-secondary:hover, .olxmf-btn-ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---- randurile de sectiuni, jos ---- */
+.olxmf-panel-section { border-top: 1px solid var(--border-soft); background: #FBFAF6; }
+.olxmf-section-head { padding: 10px 14px; }
+.olxmf-section-head b {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* ---- blocul de negociere, pe paleta noua ---- */
+.olxmf-ask { background: #0F1A16; color: #DDE6E1; border-radius: 10px; }
+.olxmf-ask-et { color: #7F8F88; }
+.olxmf-ask-q { color: #F2F0E8; }
+.olxmf-ask-imp { color: #B6C4BD; }
+
+/* ---- banda de pe card ---- */
+.olxmf-engline { background: rgba(255, 255, 255, .97); border-top: 1px solid #E4E2DA; }
+.olxmf-engline-hi  { box-shadow: inset 4px 0 0 #C2410C; }
+.olxmf-engline-mid { box-shadow: inset 4px 0 0 #E8A33D; }
+.olxmf-engline-lo  { box-shadow: inset 4px 0 0 #C9CEC7; }
+
+/* ---- marcajele de pe carduri ---- */
+.olxmf-deal { outline-color: #0E6B4F !important; border-radius: 11px; }
+.olxmf-badge { background: #0E6B4F; box-shadow: 0 3px 10px rgba(14, 107, 79, .3); }
+.olxmf-badge-over { background: #A8ADA6; }
+.olxmf-score-hi { background: #0E6B4F; }
+.olxmf-eng-dot-hi  { background: #C2410C; }
+.olxmf-eng-dot-mid { background: #E8A33D; }
+.olxmf-eng-dot-lo  { background: #C9CEC7; }
+
+/* ---- pragurile gata puse ---- */
+.olxmf-presets { display: flex; gap: 6px; margin-top: 7px; }
+.olxmf-preset {
+  flex: 1;
+  text-align: center;
+  padding: 5px 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-mute);
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.olxmf-preset:hover { border-color: var(--primary); color: var(--primary); }
+.olxmf-preset.olxmf-active {
+  border-color: var(--primary);
+  background: #E6F2EC;
+  color: var(--primary);
+  font-weight: 600;
+}
