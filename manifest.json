@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OLX Mașini - Filtru sub preț piață",
-  "version": "1.30.0",
-  "description": "Chilipiruri auto pe OLX.",
+  "version": "1.39.0",
+  "description": "Îți arată ce se strică la motorul din anunț, cât costă și ce să întrebi vânzătorul. Plus prețul față de piață.",
   "permissions": [
     "storage",
     "alarms",
@@ -47,6 +47,8 @@
         "motoare/date-22.js",
         "motoare/date-23.js",
         "motoare/date-24.js",
+        "motoare/date-25.js",
+        "motoare/date-26.js",
         "motoare/modele.js",
         "motoare/modele-2.js",
         "motoare/modele-3.js",
@@ -73,6 +75,9 @@
         "motoare/modele-24.js",
         "motoare/modele-25.js",
         "motoare/modele-26.js",
+        "motoare/modele-27.js",
+        "motoare/modele-28.js",
+        "motoare/modele-29.js",
         "content.js"
       ],
       "css": [

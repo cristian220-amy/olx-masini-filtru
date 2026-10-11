@@ -319,9 +319,15 @@ olxmfRegisterEngine({
       nota:
         "Cea mai concretă verificare de pe motorul ăsta, și e gratuită: " +
         "revizia e ȘTANȚATĂ pe chiulasă, după codul piesei 03G 103 308, " +
-        "urmat de o literă. A înseamnă risc mare, B e incert, C sau mai " +
-        "departe înseamnă rezolvat. Se citește cu capota deschisă, cu " +
-        "lanterna de pe telefon. " +
+        "urmat de o literă. " +
+        "UNDE O CAUȚI: pe partea DREAPTĂ a chiulasei, SUB conductele " +
+        "metalice de combustibil - și e scrisă cu susul în jos, de aia " +
+        "o ratează lumea. Lanterna de pe telefon ajunge. " +
+        "CE ÎNSEAMNĂ: A (2003 - mijlocul lui 2005) - aproape toate " +
+        "crapă până la urmă. B (mijlocul lui 2005 - mijlocul lui 2006) - " +
+        "doar câteva. C și mai departe (din mijlocul lui 2006) - nu s-a " +
+        "raportat niciuna. " +
+        "(verificat pe surse independente, septembrie 2026) " +
         "Antigelul trece prin porii turnării direct în cilindri - de aia " +
         "fumul e alb și dulceag, iar nivelul scade fără să vezi vreo " +
         "scurgere pe jos.",
@@ -372,7 +378,7 @@ olxmfRegisterEngine({
       ce: "lanț de distribuție",
       unde: "în SPATELE motorului, lângă volantă",
       cand: "100.000-200.000 km",
-      cost_lei: [4500, 10000],
+      cost_lei: [4000, 7000],
       gravitate: "mare",
       semne:
         "zăngănit metalic la pornirea la rece, mai mult de câteva secunde, " +
@@ -875,7 +881,7 @@ olxmfRegisterEngine({
     {
       ce: "mecatronica cutiei DSG",
       cand: "oricând peste 80.000 km",
-      cost_lei: [3000, 7000],
+      cost_lei: [1000, 4000],
       gravitate: "mare",
       semne:
         "smucituri la treptele 1-2, ezitare la pornirea din loc, " +

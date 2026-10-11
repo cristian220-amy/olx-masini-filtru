@@ -131,8 +131,15 @@ olxmfRegisterEngine({
       ],
       nota:
         "Cea mai concretă verificare de pe motorul ăsta: injectoarele au un " +
-        "INDEX, iar 11 sau 12 sunt versiunile bune. Unul mai mic înseamnă " +
-        "că trebuie bugetate. Se schimbă toate șase odată, nu pe bucată.",
+        "INDEX, iar de la 11 în sus sunt versiunile bune. Unul mai mic " +
+        "înseamnă că trebuie bugetate. " +
+        "ȘI O REGULĂ CARE SE RATEAZĂ DES: injectoarele cu index 10 sau " +
+        "mai mic au altă calibrare și NU pot fi amestecate cu cele de " +
+        "index 11 sau mai mare pe același rând de cilindri. Deci dacă " +
+        "vânzătorul zice că a schimbat \"două\", întreabă ce index au " +
+        "toate șase, nu doar cele noi. " +
+        "Codul piesei actuale e 13538616079. " +
+        "(verificat pe surse independente, septembrie 2026)",
     },
     {
       ce: "pompa de înaltă presiune (HPFP)",

@@ -408,6 +408,13 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   padding: 0 4px;
 }
 .olxmf-section-list { max-height: 158px; overflow-y: auto; }
+
+/* Sectiunea de motoare NU se taie si nu are bara proprie: acum arata un
+   singur motor, cu sageti, deci incape. Asta era toata problema - cel
+   mai valoros text din extensie statea in cea mai strimta cutie de pe
+   ecran, cu doua bare de derulare una in alta. Panoul se deruleaza el,
+   daca e nevoie. */
+#olxmf-engines-list { max-height: none; overflow: visible; }
 .olxmf-section-list.olxmf-collapsed { display: none; }
 .olxmf-favs-empty { padding: 4px 2px 8px; font-size: 11.5px; color: var(--text-mute); line-height: 1.45; }
 .olxmf-section-btn {
@@ -544,6 +551,43 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
 .olxmf-seller-dealer { background: #4a5f5c; }
 .olxmf-seller-private { background: #0a6f65; }
 
+/* Banda de jos: ce se strica la motorul din anuntul asta.
+   Sta pe toata latimea, nu ca autocolant peste poza, si are o dunga
+   colorata in stanga dupa cat de grava e problema. */
+.olxmf-engline {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 46px 5px 12px;
+  background: rgba(251, 248, 244, .97);
+  border-top: 1px solid #eee7dd;
+  font-family: 'OLXMF Nunito', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #1b2b29;
+  pointer-events: none;
+}
+.olxmf-engline-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.olxmf-engline-per {
+  flex: none;
+  color: #7b8e8b;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.olxmf-engline-hi  { box-shadow: inset 4px 0 0 #b05a34; }
+.olxmf-engline-mid { box-shadow: inset 4px 0 0 #a99e8f; }
+.olxmf-engline-lo  { box-shadow: inset 4px 0 0 #d8d0c4; }
+
 .olxmf-perunit {
   position: absolute;
   bottom: 8px;
@@ -649,6 +693,86 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   line-height: 1.45;
 }
 .olxmf-eng-item { margin-bottom: 10px; }
+
+/* Un motor pe ecran, cu sageti. Vezi comentariul din content.js:
+   inainte era un teanc cu scrollbar propriu intr-un panou care avea si
+   el scrollbar. */
+/* Numele motorului pe randul lui, iar numarul si sagetile dedesubt.
+   Inghesuite pe acelasi rand, un nume lung imprastia sagetile. */
+.olxmf-eng-head { flex-wrap: wrap; }
+.olxmf-eng-nume {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: -0.015em;
+  flex: 1 1 100%;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+.olxmf-eng-n { flex: 1 1 auto; }
+.olxmf-eng-pager { display: flex; align-items: center; gap: 2px; flex: none; }
+.olxmf-eng-arrow {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-soft);
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.olxmf-eng-arrow:hover { border-color: var(--primary); color: var(--primary); }
+.olxmf-eng-poz { color: var(--text-mute); font-size: 10.5px; min-width: 26px; text-align: center; }
+
+.olxmf-eng-prob {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.olxmf-eng-dot {
+  flex: none;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 5px;
+  align-self: flex-start;
+}
+.olxmf-eng-dot-hi  { background: #b05a34; }
+.olxmf-eng-dot-mid { background: #c9a227; }
+.olxmf-eng-dot-lo  { background: #a99e8f; }
+.olxmf-eng-mij { flex: 1 1 auto; min-width: 0; }
+.olxmf-eng-ce { display: block; font-size: 11.5px; line-height: 1.35; }
+.olxmf-eng-cand { display: block; font-size: 10.5px; color: var(--text-mute); line-height: 1.3; }
+.olxmf-eng-cost { flex: none; font-size: 11px; color: var(--text-soft); white-space: nowrap; }
+
+/* Blocul de negociere. Fond inchis, ca sa se vada ca nu e inca un rand
+   de informatie, ci lucrul pe care il faci efectiv. */
+.olxmf-ask {
+  margin: 11px 0 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #14201d;
+  color: #f2efe8;
+}
+.olxmf-ask-et {
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #8fa39c;
+  margin-bottom: 5px;
+}
+.olxmf-ask-q { font-size: 12px; font-weight: 600; line-height: 1.4; }
+.olxmf-ask-imp {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c7d2cc;
+}
+
 .olxmf-eng-head {
   display: flex;
   justify-content: space-between;
@@ -681,3 +805,346 @@ details#olxmf-advanced[open] summary::after { transform: rotate(90deg); }
   margin: 2px 0 4px;
 }
 .olxmf-eng-warn { font-size: 10px; color: var(--text-mute); margin-top: 8px; }
+
+
+/* =========================================================
+   TEMA v2
+   ---------------------------------------------------------
+   Vine peste regulile de mai sus, nu in locul lor: aproape tot
+   panoul e scris cu variabile, deci redefinirea lor schimba culorile
+   dintr-o data. Ce ramane sunt formele - antetul inchis, pastilele,
+   comutatorul in doua stari, randurile de sectiuni.
+
+   Fata de tema veche: fond alb in loc de crem, antet inchis in loc de
+   deschis, verde mai rece, colturi mai mari, cifre cu latime fixa
+   peste tot unde se compara ceva.
+   ========================================================= */
+
+#olxmf-panel {
+  --text:       #14181C;
+  --text-soft:  #3E453F;
+  --text-mute:  #6F756F;
+  --bg:         #FFFFFF;
+  --surface:    #F7F6F0;
+  --primary:    #0E6B4F;
+  --primary-dp: #0A5540;
+  --accent:     #8A5A12;
+  --border:     #DFDDD4;
+  --border-soft:#EFEDE5;
+  --r-lg: 16px;
+  --r-md: 11px;
+  --r-sm: 7px;
+
+  /* Latimea urmareste ecranul, in loc sa fie fixa: pe 1280 nu musca din
+     coloana de anunturi, pe 1920 nu lasa titlurile sa se taie. */
+  width: clamp(300px, 24vw, 380px);
+  box-shadow: 0 18px 44px -18px rgba(20, 24, 28, .32),
+              0 2px 6px rgba(20, 24, 28, .05);
+}
+
+/* ---- antetul: inchis, cu punctul care pulseaza ---- */
+#olxmf-head {
+  background: #0F1A16;
+  color: #F4F2EA;
+  border-bottom: none;
+  padding-left: 14px;
+}
+#olxmf-head b { color: #F4F2EA; font-weight: 600; }
+#olxmf-head::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #3ED598;
+  flex: none;
+  margin-right: 2px;
+  animation: olxmfPuls 2.4s ease-in-out infinite;
+}
+@keyframes olxmfPuls {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #olxmf-head::before { animation: none; }
+}
+#olxmf-head button,
+#olxmf-head .olxmf-section-toggle {
+  color: #B9C4BE;
+  background: rgba(255, 255, 255, .07);
+  border: none;
+  border-radius: 6px;
+}
+#olxmf-head button:hover { color: #F4F2EA; background: rgba(255, 255, 255, .16); }
+
+/* ---- numarul mare ---- */
+.olxmf-hero-num {
+  font-family: var(--mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: .9;
+  letter-spacing: -.03em;
+  color: var(--primary);
+}
+
+/* ---- pastilele de sub numar ---- */
+.olxmf-tag {
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-mute);
+}
+.olxmf-tag-warn {
+  color: #8A5A12;
+  background: #FDF6EC;
+  border-color: #F2E7D4;
+}
+
+/* ---- pragul: pastila verde + potenţiometru verde ---- */
+.olxmf-val {
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-weight: 600;
+  color: var(--primary);
+  background: #E6F2EC;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+}
+#olxmf-panel input[type="range"] { accent-color: var(--primary); }
+
+/* ---- comutatorul in doua stari, pe tavita ---- */
+.olxmf-modes {
+  display: flex;
+  gap: 0;
+  padding: 3px;
+  background: #F3F1EA;
+  border-radius: 9px;
+  border: none;
+}
+.olxmf-modes button {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-mute);
+  cursor: pointer;
+}
+.olxmf-modes button.olxmf-active {
+  background: #FFFFFF;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(20, 24, 28, .12);
+}
+
+/* ---- butoane ---- */
+.olxmf-btn {
+  border-radius: var(--r-md);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.olxmf-btn-primary {
+  box-shadow: 0 6px 14px -6px rgba(14, 107, 79, .6);
+  border-color: transparent;
+}
+.olxmf-btn-secondary, .olxmf-btn-ghost { border-color: var(--border); }
+.olxmf-btn-secondary:hover, .olxmf-btn-ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---- randurile de sectiuni, jos ---- */
+.olxmf-panel-section { border-top: 1px solid var(--border-soft); background: #FBFAF6; }
+.olxmf-section-head { padding: 10px 14px; }
+.olxmf-section-head b {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* ---- blocul de negociere, pe paleta noua ---- */
+.olxmf-ask { background: #0F1A16; color: #DDE6E1; border-radius: 10px; }
+.olxmf-ask-et { color: #7F8F88; }
+.olxmf-ask-q { color: #F2F0E8; }
+.olxmf-ask-imp { color: #B6C4BD; }
+
+/* ---- banda de pe card ---- */
+.olxmf-engline { background: rgba(255, 255, 255, .97); border-top: 1px solid #E4E2DA; }
+.olxmf-engline-hi  { box-shadow: inset 4px 0 0 #C2410C; }
+.olxmf-engline-mid { box-shadow: inset 4px 0 0 #E8A33D; }
+.olxmf-engline-lo  { box-shadow: inset 4px 0 0 #C9CEC7; }
+
+/* ---- marcajele de pe carduri ---- */
+.olxmf-deal { outline-color: #0E6B4F !important; border-radius: 11px; }
+.olxmf-badge { background: #0E6B4F; box-shadow: 0 3px 10px rgba(14, 107, 79, .3); }
+.olxmf-badge-over { background: #A8ADA6; }
+.olxmf-score-hi { background: #0E6B4F; }
+.olxmf-eng-dot-hi  { background: #C2410C; }
+.olxmf-eng-dot-mid { background: #E8A33D; }
+.olxmf-eng-dot-lo  { background: #C9CEC7; }
+
+/* ---- pragurile gata puse ---- */
+.olxmf-presets { display: flex; gap: 6px; margin-top: 7px; }
+.olxmf-preset {
+  flex: 1;
+  text-align: center;
+  padding: 5px 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-mute);
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.olxmf-preset:hover { border-color: var(--primary); color: var(--primary); }
+.olxmf-preset.olxmf-active {
+  border-color: var(--primary);
+  background: #E6F2EC;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+
+/* ---- graficul de preturi: axe, median, zona verde ---- */
+.olxmf-hist-title {
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #9A9F98;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.olxmf-hist-row { display: flex; gap: 7px; }
+.olxmf-hist-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 76px;
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9.5px;
+  color: #B0B5AE;
+  padding-bottom: 1px;
+}
+.olxmf-hist-main { flex: 1; min-width: 0; }
+.olxmf-hist {
+  position: relative;
+  height: 76px;
+  border: none;
+  border-bottom: 1px solid #DCDAD2;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  display: block;
+}
+.olxmf-hist-grid { position: absolute; inset: 0; border-top: 1px dashed #EDEBE3; }
+.olxmf-hist-zone {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  background: rgba(14, 107, 79, .07);
+  border-right: 1.5px dashed #0E6B4F;
+}
+.olxmf-hist-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 1px;
+}
+.olxmf-bar {
+  flex: 1;
+  background: #DCD8CD;
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}
+.olxmf-bar-deal { background: #0E6B4F; }
+.olxmf-hist-med {
+  position: absolute;
+  top: 0; bottom: 0;
+  border-left: 1px solid #A8ADA6;
+}
+.olxmf-hist-medlab {
+  position: absolute;
+  top: -2px;
+  transform: translateX(-50%);
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9px;
+  color: #8A8F88;
+  background: #FFF;
+  padding: 0 3px;
+}
+.olxmf-hist-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--mono, ui-monospace, Menlo, monospace);
+  font-size: 9.5px;
+  color: #A8ADA6;
+}
+.olxmf-hist-note {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: #3E453F;
+  line-height: 1.4;
+}
+.olxmf-hist-note b { font-weight: 650; }
+
+
+/* ---- lista de chilipiruri din panou ---- */
+.olxmf-gasite-wrap { margin-top: 14px; }
+.olxmf-gasit {
+  display: block;
+  border: 1px solid #E4E2DA;
+  border-radius: 11px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+.olxmf-gasit:hover { border-color: #0E6B4F; transform: translateY(-1px); }
+.olxmf-gasit-sus { display: flex; gap: 10px; align-items: baseline; }
+.olxmf-gasit-titlu {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olxmf-gasit-pret { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.olxmf-gasit-mij { margin-top: 4px; display: flex; gap: 7px; align-items: center; }
+.olxmf-gasit-delta {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0E6B4F;
+  background: #E6F2EC;
+  padding: 2px 6px;
+  border-radius: 5px;
+  flex: none;
+}
+.olxmf-gasit-meta {
+  font-size: 11px;
+  color: #6F756F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.olxmf-gasit-nota {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed #EDEBE3;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #3E453F;
+}

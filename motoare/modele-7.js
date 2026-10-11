@@ -328,7 +328,7 @@ olxmfRegisterModel({
     {
       ce: "cutia DSG uscată DQ200, pe exemplarele care o au",
       cand: "oricând",
-      cost_lei: [4000, 9000],
+      cost_lei: [1200, 5000],
       gravitate: "mare",
       semne: "smucituri la viteză mică, tremurat la plecarea din loc, pierdere de treaptă",
       intreaba: ["a dat vreodată eroare de cutie? s-a schimbat mecatronica?"],
@@ -437,7 +437,7 @@ olxmfRegisterModel({
     {
       ce: "cutia DSG uscată DQ200",
       cand: "oricând",
-      cost_lei: [4000, 9000],
+      cost_lei: [1200, 5000],
       gravitate: "mare",
       semne: "smucituri la viteză mică, tremurat la plecarea din loc",
       intreaba: ["a dat vreodată eroare de cutie?"],

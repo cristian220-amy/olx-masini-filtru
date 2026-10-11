@@ -31,6 +31,8 @@
     sellerBadge: true,  // etichetă dealer / persoană fizică pe card
     extraPages: 2,      // pagini suplimentare preluate în fundal pt. un eșantion mai mare
                         // (o pagină OLX are ~3,5 MB, deci ținem default-ul mic)
+    citesteAnunturi: true, // intră în pagina anunțurilor la care lista nu dă
+                           // motorizarea, ca să o citească de acolo
   };
 
   let settings = { ...DEFAULTS };
@@ -159,6 +161,69 @@
     return read(String(text));
   }
 
+  /* Anul și kilometrii citiți din ELEMENTUL lor, nu din tot cardul.
+
+     De ce a fost nevoie: textContent pe un card lipește elementele fără
+     niciun separator. Pe markup-ul real de azi, titlul "Seat Leon FR 2017"
+     urmat de prețul "8 700 €" devine șirul "20178 700", iar anul dispare
+     complet - nu mai există graniță de cuvânt în jurul lui 2017. La fel
+     se strica și kilometrajul.
+
+     Rezultatul, măsurat pe o pagină reală salvată de pe OLX: din 52 de
+     anunțuri, UNUL singur dădea kilometri și NICIUNUL nu avea și an, și
+     km. Adică estimarea de preț mergea pe mediana globală pentru toate,
+     iar panoul marca 19 din 52 drept chilipiruri. Nu era o eroare de
+     calcul, era lipsa completă a datelor de intrare.
+
+     Aici ne uităm doar la elementele mici, care conțin exact parametrul
+     ("2015  225 000 km"). Textul întregului card rămâne ca rezervă, pentru
+     alte forme de pagină. */
+  function paramsDinCard(card) {
+    const out = { year: null, km: null };
+    if (!card || !card.querySelectorAll) return out;
+    const els = card.querySelectorAll("span, p, div, li");
+
+    const curat = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
+    const anValid = (n) => n >= 1980 && n <= NOW_YEAR + 1;
+    const kmValid = (n) => isFinite(n) && n > 0 && n <= 1000000;
+    const nr = (t) => parseInt(String(t).replace(/[.\s\u00a0]/g, ""), 10);
+
+    // Forma obișnuită: an și km împreună, în același element
+    for (const el of els) {
+      const t = curat(el);
+      if (!t || t.length > 40) continue;
+      const m = t.match(/^(\d{4})\s+([\d.\s\u00a0]+)km$/i);
+      if (!m) continue;
+      const y = parseInt(m[1], 10);
+      const k = nr(m[2]);
+      if (anValid(y)) out.year = y;
+      if (kmValid(k)) out.km = k;
+      if (out.year != null || out.km != null) return out;
+    }
+
+    // Forma în care sunt separate, sau lipsește unul dintre ele
+    for (const el of els) {
+      const t = curat(el);
+      if (!t || t.length > 40) continue;
+      if (out.km == null) {
+        const mk = t.match(/^([\d.\s\u00a0]+)km$/i);
+        if (mk) {
+          const k = nr(mk[1]);
+          if (kmValid(k)) out.km = k;
+        }
+      }
+      if (out.year == null) {
+        const my = t.match(/^(19[89]\d|20[0-5]\d)$/);
+        if (my) {
+          const y = parseInt(my[1], 10);
+          if (anValid(y)) out.year = y;
+        }
+      }
+      if (out.year != null && out.km != null) break;
+    }
+    return out;
+  }
+
   // Extrage anul (1980..anul curent+1). Caută în text după ce am scos km-ul.
   function parseYear(text) {
     if (!text) return null;
@@ -185,7 +250,10 @@
     { brand: "Ford", aliases: [], models: ["Focus", "Fiesta", "Mondeo", "Kuga", "Puma", "EcoSport", "Transit", "C-Max", "S-Max", "Galaxy"] },
     { brand: "Renault", aliases: [], models: ["Megane", "Clio", "Scenic", "Laguna", "Captur", "Kadjar", "Talisman", "Fluence"] },
     { brand: "Peugeot", aliases: [], models: ["208", "308", "3008", "5008", "508", "2008", "207", "407", "108"] },
-    { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 7", "X1", "X2", "X3", "X4", "X5", "X6"] },
+    // Seria 6, Seria 8 si Z4 lipseau. Caroseria Z4 E89 era scrisa de mult
+    // in date, dar catalogul nu producea niciodata modelul "Z4", deci nu se
+    // potrivea cu nimic. X7 lipsea la fel, desi ii aveam caroseria.
+    { brand: "BMW", aliases: [], models: ["Seria 1", "Seria 2", "Seria 3", "Seria 4", "Seria 5", "Seria 6", "Seria 7", "Seria 8", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "Z4"] },
     { brand: "Audi", aliases: [], models: ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8"] },
     // Mercedes e singura marca unde numele din catalog nu apare aproape
     // niciodata in titlu: nimeni nu scrie "Clasa C", toata lumea scrie
@@ -403,9 +471,18 @@
     return Number(n).toLocaleString("ro-RO");
   }
 
-  // Raportul pentru un anunț. Motorizarea vine din titlu, fiindcă pagina de
-  // căutare OLX nu dă combustibilul (verificat pe HTML salvat: cuvântul
-  // "Diesel" apare de zero ori).
+  /* Raportul pentru un anunț.
+
+     Motorizarea vine, în ordinea asta:
+       1. parametrii OLX (dropdown-uri) - completi și de încredere
+       2. ce se poate citi din titlu - acoperă anunțurile la care
+          parametrii lipsesc
+
+     Comentariul de dinainte spunea că pagina de căutare nu dă
+     combustibilul. Era adevărat despre HTML-ul AFIȘAT, dar nu și despre
+     blobul de hidratare, unde parametrii există. Sunt două lucruri
+     diferite, iar confuzia asta ne-a ținut pe ghicit din titlu mult
+     mai mult decât trebuia. */
   function carReport(item) {
     if (typeof getCarReport !== "function") return null;
     const hint = olxmfEngineFromTitle(item.title);
@@ -415,12 +492,55 @@
       year: item.year,
       fuel: item.fuel || hint.fuel,
       engineCc: item.engineCc || hint.engineCc,
+      enginePower: item.enginePower || null,
       engineCcMax: hint.engineCcMax,
       engineCcMin: hint.engineCcMin,
       cutie: item.gearbox || hint.cutie,
       gpl: hint.gpl,
       titlu: item.title,
+      sursaSpec: item.specsReale ? "olx" : "titlu",
     });
+  }
+
+  // Ce motor e afișat acum în secțiunea de motoare (se schimbă din săgeți).
+  let engIndex = 0;
+
+  /* Blocul negru "Întreabă vânzătorul".
+     Se construiește din cea mai gravă problemă a motorului: întrebarea pe
+     care i-o pui, plus cât valorează un răspuns prost. Suma e mijlocul
+     intervalului de cost, rotunjit - nu ca să fie exactă, ci ca omul să
+     aibă o cifră cu care să se târguiască. */
+  function blocIntrebare(e) {
+    const probleme = e.probleme || [];
+    const pb = probleme.find((x) => x.gravitate === "mare") || probleme[0];
+    if (!pb) return null;
+
+    const intrebare =
+      (pb.intreaba && pb.intreaba[0]) || "s-a umblat vreodată la " + pb.ce + "?";
+
+    const box = document.createElement("div");
+    box.className = "olxmf-ask";
+
+    const et = document.createElement("div");
+    et.className = "olxmf-ask-et";
+    et.textContent = "Întreabă vânzătorul";
+    box.appendChild(et);
+
+    const q = document.createElement("div");
+    q.className = "olxmf-ask-q";
+    q.textContent = intrebare.charAt(0).toUpperCase() + intrebare.slice(1);
+    box.appendChild(q);
+
+    if (Array.isArray(pb.cost_lei) && pb.cost_lei[1]) {
+      const mij = Math.round((pb.cost_lei[0] + pb.cost_lei[1]) / 2 / 100) * 100;
+      if (mij > 0) {
+        const imp = document.createElement("div");
+        imp.className = "olxmf-ask-imp";
+        imp.textContent = "Fără hârtie, ăsta e un motiv real să ceri " + lei(mij) + " lei mai puțin.";
+        box.appendChild(imp);
+      }
+    }
+    return box;
   }
 
   /* Secțiunea din panou: ce se strică la mașinile de pe pagina asta.
@@ -448,6 +568,7 @@
     const motoare = [...perEngine.values()].sort((a, b) => b.n - a.n);
     count.textContent = motoare.length;
     list.textContent = "";
+    if (engIndex >= motoare.length) engIndex = 0;
 
     if (!motoare.length && !model) {
       const d = document.createElement("div");
@@ -472,43 +593,99 @@
       if (model.ce_conteaza) line("▸ " + model.ce_conteaza, "olxmf-eng-key");
     }
 
-    for (const { e, n } of motoare) {
-      const box = document.createElement("div");
-      box.className = "olxmf-eng-item";
+    /* UN motor pe ecran, cu săgeți, în loc de un teanc cu scrollbar.
+
+       Înainte toate motoarele stăteau unul sub altul într-o cutie de
+       158px cu derulare proprie, înăuntrul unui panou care avea și el
+       derulare. Două bare una în alta, iar textul cel mai valoros din
+       extensie în cel mai strâmt loc de pe ecran.
+
+       Aici se schimbă conținutul pe loc. Panoul rămâne cu o singură bară. */
+    if (motoare.length) {
+      const { e, n } = motoare[engIndex];
 
       const head = document.createElement("div");
       head.className = "olxmf-eng-head";
       const nm = document.createElement("span");
+      nm.className = "olxmf-eng-nume";
       nm.textContent = e.nume;
+      head.appendChild(nm);
+
       const cnt = document.createElement("span");
       cnt.className = "olxmf-mono olxmf-eng-n";
-      cnt.textContent = n;
-      head.append(nm, cnt);
-      box.appendChild(head);
+      cnt.textContent = n + (n === 1 ? " anunț" : " anunțuri");
+      head.appendChild(cnt);
+
+      if (motoare.length > 1) {
+        const pager = document.createElement("span");
+        pager.className = "olxmf-eng-pager";
+        const sageata = (txt, delta) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "olxmf-eng-arrow";
+          b.textContent = txt;
+          b.addEventListener("click", () => {
+            engIndex = (engIndex + delta + motoare.length) % motoare.length;
+            renderEngineSection();
+          });
+          return b;
+        };
+        const poz = document.createElement("span");
+        poz.className = "olxmf-mono olxmf-eng-poz";
+        poz.textContent = engIndex + 1 + "/" + motoare.length;
+        pager.append(sageata("‹", -1), poz, sageata("›", 1));
+        head.appendChild(pager);
+      }
+      list.appendChild(head);
 
       // Motoarele bune se spun la fel de tare ca cele proaste: dacă fiecare
       // rând e o avertizare, omul le ignoră pe toate după o săptămână.
       if (e.bun) {
         const g = document.createElement("div");
         g.className = "olxmf-eng-good";
-        g.textContent = "✅ " + e.bun;
-        box.appendChild(g);
+        g.textContent = e.bun;
+        list.appendChild(g);
       }
 
-      for (const p of (e.probleme || []).slice(0, 3)) {
+      for (const pb of (e.probleme || []).slice(0, 4)) {
         const row = document.createElement("div");
-        row.className = "olxmf-eng-prob" + (p.gravitate === "mare" ? " olxmf-eng-hi" : "");
+        row.className = "olxmf-eng-prob";
+
+        const dot = document.createElement("span");
+        const g =
+          pb.gravitate === "mare" ? "hi" : pb.gravitate === "medie" ? "mid" : "lo";
+        dot.className = "olxmf-eng-dot olxmf-eng-dot-" + g;
+        row.appendChild(dot);
+
+        const mij = document.createElement("span");
+        mij.className = "olxmf-eng-mij";
         const what = document.createElement("span");
-        what.textContent = p.ce;
-        const cost = document.createElement("b");
-        cost.className = "olxmf-mono";
-        cost.textContent = p.cost_lei ? `${lei(p.cost_lei[0])}-${lei(p.cost_lei[1])}` : "";
-        row.append(what, cost);
-        if (p.semne) row.title = "Semne: " + p.semne;
-        box.appendChild(row);
+        what.className = "olxmf-eng-ce";
+        what.textContent = pb.ce;
+        mij.appendChild(what);
+        if (pb.cand) {
+          const cand = document.createElement("span");
+          cand.className = "olxmf-eng-cand";
+          cand.textContent = pb.cand;
+          mij.appendChild(cand);
+        }
+        row.appendChild(mij);
+
+        if (Array.isArray(pb.cost_lei) && pb.cost_lei[1]) {
+          const cost = document.createElement("b");
+          cost.className = "olxmf-mono olxmf-eng-cost";
+          cost.textContent = lei(pb.cost_lei[0]) + "-" + lei(pb.cost_lei[1]);
+          row.appendChild(cost);
+        }
+        if (pb.semne) row.title = "Semne: " + pb.semne;
+        list.appendChild(row);
       }
 
-      list.appendChild(box);
+      /* Blocul de negociere. E singurul lucru din tot panoul pe care nu-l
+         poate scoate nimeni cu un scraper: nu spune ce se strică, ci ce
+         ceri de la om și cât valorează răspunsul lui. */
+      const bloc = blocIntrebare(e);
+      if (bloc) list.appendChild(bloc);
     }
 
     if (model) {
@@ -536,8 +713,28 @@
       list.appendChild(print);
     }
 
+    /* Două avertismente diferite, care nu trebuie confundate:
+       - de unde am luat motorizarea (parametri OLX vs ghicit din titlu)
+       - dacă datele despre motor au fost verificate de un om
+       Primul spune cât de sigur e CARE motor e. Al doilea, cât de sigure
+       sunt informațiile despre el. */
+    const ghicit = lastItems.some(
+      (it) => it.raport && it.raport.sursaSpec === "titlu" && it.raport.motoare.length
+    );
+    if (ghicit) {
+      line(
+        "Pentru o parte din anunțuri, motorizarea e dedusă din titlu - " +
+        "acolo motorul poate fi greșit. Unde anunțul are specificațiile " +
+        "completate, le folosim pe alea.",
+        "olxmf-eng-warn"
+      );
+    }
     if (motoare.some((m) => !m.e.verificat)) {
-      line("Date neverificate încă de un om.", "olxmf-eng-warn");
+      line(
+        "Datele despre motoare n-au fost verificate de un om. Costurile " +
+        "sunt estimări convertite din prețuri din vest - vezi COSTURI.md.",
+        "olxmf-eng-warn"
+      );
     }
   }
 
@@ -626,6 +823,9 @@
 
     if (!rep.verificat) {
       L.push("", "(date neverificate - punct de pornire, nu adevar absolut)");
+      if (rep.sursaSpec === "titlu") {
+        L.push("(motorizarea e dedusa din titlu, nu din specificatiile anuntului)");
+      }
     }
     return L.join("\n");
   }
@@ -733,7 +933,7 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
 <div class="note">
   ${it.link ? esc(it.link) + "<br>" : ""}
   Costurile sunt estimări pentru România, manoperă inclusă; variază mult între service-uri.
-  ${rep.verificat ? "" : "Date neverificate încă de un om — tratează-le ca punct de pornire, nu ca adevăr."}
+  ${rep.sursaSpec === "titlu" ? "Motorizarea e dedusă din titlul anunțului, nu din specificațiile lui — verific-o înainte să te bazezi pe ea. " : ""}${rep.verificat ? "" : "Datele n-au fost verificate de un om — tratează-le ca punct de pornire, nu ca adevăr. Costurile sunt estimări."}
 </div>
 </body></html>`;
 
@@ -750,40 +950,92 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     badgeBox(card).appendChild(b);
   }
 
-  /* ================= Histogramă prețuri (#3) ================= */
+  /* ================= Graficul de prețuri =================
+
+     Înainte erau opt bare colorate, fără axă, fără scală și fără niciun
+     reper. Arătau ca o decorație și nu se putea citi nimic din ele: nici
+     unde stă un anunț față de restul, nici de unde începe să fie ieftin.
+
+     Acum are tot ce trebuie ca să însemne ceva:
+       - axa Y, cu numărul de anunțuri din cea mai înaltă bară
+       - axa X, cu prețurile în mii, ca să încapă
+       - linia de median, etichetată
+       - zona verde: sub ce preț un anunț intră în pragul tău
+       - o propoziție dedesubt care spune în cuvinte ce arată desenul
+
+     Ultima parte e cea care contează. Un grafic pe care trebuie să-l
+     descifrezi nu ajută pe nimeni care se uită la mașini seara, obosit. */
+
+  function miiScurt(n) {
+    if (!isFinite(n)) return "";
+    if (n >= 1000) {
+      const k = n / 1000;
+      return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10) + "k";
+    }
+    return String(Math.round(n));
+  }
 
   function histogramHTML(prices) {
     if (!prices || prices.length < 4) return "";
-    const vals = prices.map((p) => p.price);
-    const min = Math.min(...vals), max = Math.max(...vals);
+    const vals = prices.map((p) => p.price).sort((a, b) => a - b);
+    const min = vals[0], max = vals[vals.length - 1];
     if (max <= min) return "";
-    const BINS = 8;
+
+    const med = vals[Math.floor(vals.length / 2)];
+    // Pragul, tradus într-un preț: "sub atât e chilipir pe pagina asta".
+    const taiere = Math.round(med * (1 - settings.threshold / 100));
+    const subTaiere = vals.filter((v) => v <= taiere).length;
+
+    const BINS = 14;
     const counts = new Array(BINS).fill(0);
-    const dealCounts = new Array(BINS).fill(0);
-    for (const p of prices) {
-      let idx = Math.floor(((p.price - min) / (max - min)) * BINS);
-      if (idx >= BINS) idx = BINS - 1;
-      counts[idx]++;
-      if (p.deal) dealCounts[idx]++;
+    for (const v of vals) {
+      let i = Math.floor(((v - min) / (max - min)) * BINS);
+      if (i >= BINS) i = BINS - 1;
+      counts[i]++;
     }
     const maxC = Math.max(...counts) || 1;
-    let bars = "";
+    const poz = (v) => Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+
+    let bare = "";
     for (let i = 0; i < BINS; i++) {
-      const h = Math.round((counts[i] / maxC) * 40) + 4;
-      const cls = dealCounts[i] ? "olxmf-bar olxmf-bar-deal" : "olxmf-bar";
-      bars += `<div class="${cls}" style="height:${h}px" title="${counts[i]} anunțuri"></div>`;
+      const h = counts[i] ? Math.max(3, Math.round((counts[i] / maxC) * 100)) : 2;
+      const capat = min + ((i + 1) / BINS) * (max - min);
+      const cls = capat <= taiere ? "olxmf-bar olxmf-bar-deal" : "olxmf-bar";
+      const de = min + (i / BINS) * (max - min);
+      bare +=
+        `<div class="${cls}" style="height:${h}%" title="${counts[i]} anunțuri · ` +
+        `${fromLei(Math.round(de))} - ${fromLei(Math.round(capat))}"></div>`;
     }
+
+    let repere = "";
+    for (let i = 0; i < 5; i++) {
+      repere += `<span>${miiScurt(min + (i / 4) * (max - min))}</span>`;
+    }
+
     return `<div class="olxmf-hist-wrap">
-      <div class="olxmf-hist-title">Distribuția prețurilor</div>
-      <div class="olxmf-hist">${bars}</div>
-      <div class="olxmf-hist-axis"><span>${fromLei(min)}</span><span>${fromLei(max)}</span></div>
+      <div class="olxmf-hist-title">Prețuri · ${prices.length} anunțuri</div>
+      <div class="olxmf-hist-row">
+        <div class="olxmf-hist-y"><span>${maxC}</span><span>0</span></div>
+        <div class="olxmf-hist-main">
+          <div class="olxmf-hist">
+            <div class="olxmf-hist-grid"></div>
+            <div class="olxmf-hist-zone" style="width:${poz(taiere)}%"></div>
+            <div class="olxmf-hist-bars">${bare}</div>
+            <div class="olxmf-hist-med" style="left:${poz(med)}%"></div>
+            <div class="olxmf-hist-medlab" style="left:${poz(med)}%">median</div>
+          </div>
+          <div class="olxmf-hist-x">${repere}</div>
+        </div>
+      </div>
+      <div class="olxmf-hist-note">Sub <b>${fromLei(taiere)}</b> intră
+        <b>${subTaiere}</b> ${subTaiere === 1 ? "anunț" : "anunțuri"} — zona verde.</div>
     </div>`;
   }
 
   /* ================= Curățenie ================= */
 
   function clearMarks() {
-    document.querySelectorAll(".olxmf-badges, .olxmf-right, .olxmf-perunit, .olxmf-fav").forEach((e) => e.remove());
+    document.querySelectorAll(".olxmf-badges, .olxmf-right, .olxmf-perunit, .olxmf-engline, .olxmf-fav").forEach((e) => e.remove());
     document.querySelectorAll(".olxmf-deal").forEach((e) => e.classList.remove("olxmf-deal"));
     document.querySelectorAll(".olxmf-hidden").forEach((e) => e.classList.remove("olxmf-hidden"));
   }
@@ -794,6 +1046,28 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
   // pentru un document obținut prin fetch, la reverificarea din fundal)
   function collectItems(doc) {
     const cards = getCards(doc);
+
+    /* Specificațiile REALE ale anunțului - combustibil, capacitate, cutie -
+       nu sunt în HTML-ul afișat, dar sunt în blobul de hidratare al paginii.
+       Diferența e mare: titlul îl scrie vânzătorul cum vrea el, pe când
+       parametrii ăștia vin din dropdown-uri, deci sunt completi și
+       comparabili.
+
+       Până acum le citeam, dar le foloseam DOAR pentru baza de date de
+       prețuri. Raportul de motor ghicea mai departe din titlu, așa că un
+       anunț scris "VW Golf 2015 impecabil" nu primea nimic - nu fiindcă
+       n-am fi avut datele, ci fiindcă nu ajungeau unde trebuie. */
+    const specs = new Map();
+    try {
+      const state = readPrerenderedState(doc);
+      for (const ad of adsFromState(state)) {
+        const rec = adFromState(ad);
+        if (rec) specs.set(rec.id, rec);
+      }
+    } catch (_) {
+      /* structură schimbată la OLX: mergem mai departe doar pe titlu */
+    }
+
     const items = [];
     const noPrice = []; // carduri fără preț utilizabil (candidate la "gunoi")
     let eur = 0, lei = 0;
@@ -804,17 +1078,52 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       if (pr.info.currency === "eur") eur++; else lei++;
       const txt = card.textContent || "";
       const title = getCardTitle(card);
-      const bm = detectBrandModel(title);
+      const link = getCardLink(card);
+      const adId = olxIdFromUrl(link);
+      let sp = specs.get(adId) || {};
+      /* Dacă lista nu ne-a dat motorizarea, poate am citit-o deja din
+         pagina anunțului la o vizită anterioară. */
+      if (!sp.fuel && !sp.engineCc) {
+        const dinCache = specDinCache(adId);
+        if (dinCache && (dinCache.fuel || dinCache.engineCc || dinCache.gearbox)) {
+          sp = Object.assign({}, sp, dinCache);
+        }
+      }
+
+      let bm = detectBrandModel(title);
+      /* Modelul din dropdown e ales dintr-o listă, deci e scris corect.
+         Titlul nu. Dacă titlul n-a dat modelul, încercăm cu el - așa
+         prindem anunțurile scrise prost, care sunt fix cele pe care
+         cumpărătorul le înțelege cel mai greu singur. */
+      if ((!bm || !bm.model) && sp.modelParam) {
+        const alt = detectBrandModel(
+          (bm && bm.brand ? bm.brand + " " : "") + sp.modelParam
+        );
+        if (alt && alt.model) bm = alt;
+      }
+
+      /* Întâi din elementul de parametri, apoi din textul cardului.
+         Ordinea contează: pe markup-ul de azi, a doua variantă aproape
+         nu mai găsește nimic. */
+      const par = paramsDinCard(card);
+      const yearTxt = par.year != null ? par.year : parseYear(txt);
+      const kmTxt = par.km != null ? par.km : parseKm(txt);
       items.push({
         card,
         price,
         currency: pr.info.currency,
-        year: parseYear(txt),
-        km: parseKm(txt),
-        link: getCardLink(card),
+        year: yearTxt != null ? yearTxt : sp.year != null ? sp.year : null,
+        km: kmTxt != null ? kmTxt : sp.km != null ? sp.km : null,
+        link,
         title,
         brand: bm ? bm.brand : null,
         model: bm ? bm.model : null,
+        // de aici încolo: date de la OLX, nu ghicite din titlu
+        fuel: sp.fuel || null,
+        engineCc: sp.engineCc || null,
+        enginePower: sp.enginePower || null,
+        gearbox: sp.gearbox || null,
+        specsReale: !!(sp.fuel || sp.engineCc || sp.gearbox),
       });
     }
     return { items, noPrice, cardCount: cards.length, eur, lei };
@@ -1209,6 +1518,269 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       });
   }
 
+  /* ============ Motorizarea din pagina anunțului ============
+
+     Lista de căutare OLX dă parametrii doar la o parte din anunțuri. La
+     restul, singurul loc unde există combustibilul și capacitatea e
+     pagina anunțului în sine.
+
+     Intrăm acolo, dar cu măsură. Nu fiindcă ne-ar opri cineva, ci fiindcă
+     o extensie care trage zeci de pagini pe secundă e o extensie care
+     ajunge blocată, și atunci nu mai ajută pe nimeni:
+
+       - una pe rând, niciodată în paralel
+       - pauză între cereri
+       - cel mult câteva pe scanare
+       - un anunț se citește O SINGURĂ DATĂ, pentru totdeauna
+
+     Ultima regulă e cea care face toată treaba suportabilă: specificațiile
+     unei mașini nu se schimbă niciodată. Deci al doilea om care se uită
+     la același anunț primește răspunsul din memorie, fără nicio cerere.
+     Un eșec se reîncearcă după câteva ore - poate a fost doar rețeaua. */
+
+  const SPEC_KEY = "olxmf_spec_cache";
+  const SPEC_PAUZA_MS = 1500;
+  const SPEC_PE_SCANARE = 10;
+  const SPEC_MAX_TINUTE = 4000;
+  const SPEC_ESEC_TTL = 6 * 3600 * 1000;
+
+  let specCache = null; // null = încă neîncărcat din storage
+  let specQueue = [];
+  let specBusy = false;
+  let specSaveTimer = null;
+
+  function specCacheLoad(cb) {
+    if (specCache) return void (cb && cb());
+    try {
+      chrome.storage.local.get({ [SPEC_KEY]: {} }, (res) => {
+        /* Atenție la momentul verificării: paza de mai sus se uită dacă
+           memoria e încărcată ACUM, dar callback-ul ăsta vine mai târziu.
+           Dacă între timp au pornit două citiri, a doua ștergea tot ce
+           apucase prima să marcheze - și anunțurile intrau iar și iar în
+           coadă, la nesfârșit. */
+        if (!specCache) specCache = (res && res[SPEC_KEY]) || {};
+        cb && cb();
+      });
+    } catch (_) {
+      specCache = {};
+      cb && cb();
+    }
+  }
+
+  function specCacheSave() {
+    clearTimeout(specSaveTimer);
+    specSaveTimer = setTimeout(() => {
+      try {
+        const chei = Object.keys(specCache || {});
+        if (chei.length > SPEC_MAX_TINUTE) {
+          chei.sort((a, b) => (specCache[a].t || 0) - (specCache[b].t || 0));
+          for (const k of chei.slice(0, chei.length - SPEC_MAX_TINUTE)) delete specCache[k];
+        }
+        chrome.storage.local.set({ [SPEC_KEY]: specCache });
+      } catch (_) {}
+    }, 2000);
+  }
+
+  // {} = am încercat și n-a ieșit (nu reîncercăm încă)
+  // null = nu știm nimic despre anunțul ăsta
+  function specDinCache(id) {
+    if (!specCache || !id) return null;
+    const v = specCache[id];
+    if (!v) return null;
+    // "cerut" = e deja în coadă sau se citește acum. Contează ca știut,
+    // ca să nu ajungă a doua oară acolo.
+    if (v.cerut) return {};
+    if (v.esec) return Date.now() - (v.t || 0) < SPEC_ESEC_TTL ? {} : null;
+    return v;
+  }
+
+  /* Specificațiile scrise ca TEXT în pagina anunțului.
+
+     Verificat pe o pagină reală de OLX, nu presupus: blobul de hidratare
+     nu mai există nici pe lista de căutare, nici pe pagina anunțului.
+     Ce există, pe pagina anunțului, sunt rândurile scrise omenește:
+
+       Combustibil: Diesel
+       Capacitate motor: 2 000 cm³
+       Cutie de viteze: Automata
+       Putere: 184 CP
+
+     Deci le citim de acolo. E mai fragil decât un JSON - dacă își schimbă
+     cuvintele, ne oprim - dar e singurul loc unde datele chiar sunt. */
+  const SPEC_ETICHETE = [
+    ["fuel", /^combustibil$/i],
+    ["engineCc", /^capacitate\s+motor$/i],
+    ["gearbox", /^cutie\s+de\s+viteze$/i],
+    ["enginePower", /^putere$/i],
+    ["modelParam", /^model$/i],
+  ];
+
+  function specDinPagina(doc) {
+    const out = {};
+    let gasite = 0;
+
+    // Forma 1: eticheta și valoarea în ACELAȘI element ("Combustibil: Diesel")
+    const noduri = doc.querySelectorAll("p, li, span, div");
+    for (const el of noduri) {
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 60) continue; // un bloc lung nu e o etichetă
+      const sep = t.indexOf(":");
+      if (sep <= 0) continue;
+      const eticheta = t.slice(0, sep).trim();
+      const valoare = t.slice(sep + 1).trim();
+      if (!valoare) continue;
+      for (const [cheie, re] of SPEC_ETICHETE) {
+        if (out[cheie] || !re.test(eticheta)) continue;
+        out[cheie] = valoare;
+        gasite++;
+      }
+    }
+
+    // Forma 2: eticheta într-un element, valoarea în următorul.
+    // OLX a folosit și varianta asta, deci o încercăm dacă prima n-a dat nimic.
+    if (!gasite) {
+      for (const el of noduri) {
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 30) continue;
+        for (const [cheie, re] of SPEC_ETICHETE) {
+          if (out[cheie] || !re.test(t)) continue;
+          const urm = el.nextElementSibling;
+          const v = urm ? (urm.textContent || "").trim() : "";
+          if (v && v.length < 40) {
+            out[cheie] = v;
+            gasite++;
+          }
+        }
+      }
+    }
+
+    if (!gasite) return null;
+    if (out.engineCc) out.engineCc = firstInt(out.engineCc);
+    if (out.enginePower) out.enginePower = firstInt(out.enginePower);
+    return out;
+  }
+
+  async function citesteSpecDinAnunt(url, id) {
+    const res = await fetch(url, { credentials: "include" });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    /* Întâi blobul de hidratare: nu mai apare pe OLX azi, dar dacă revine
+       e sursa mai sigură, fiindcă valorile vin din dropdown-uri. */
+    const ads = adsFromState(readPrerenderedState(doc));
+    let fallback = null;
+    for (const ad of ads) {
+      const rec = adFromState(ad);
+      if (!rec) continue;
+      if (id && rec.id === id) return rec;
+      if (!fallback) fallback = rec;
+    }
+    if (ads.length === 1 && fallback) return fallback;
+
+    // Apoi textul din pagină, care e ce există de fapt acum.
+    return specDinPagina(doc);
+  }
+
+  async function ruleazaCoadaSpec() {
+    if (specBusy) return;
+    specBusy = true;
+    let citite = 0;
+    try {
+      while (specQueue.length && citite < SPEC_PE_SCANARE) {
+        const { id, url } = specQueue.shift();
+        try {
+          const rec = await citesteSpecDinAnunt(url, id);
+          specCache[id] =
+            rec && (rec.fuel || rec.engineCc || rec.gearbox)
+              ? {
+                  fuel: rec.fuel,
+                  engineCc: rec.engineCc,
+                  enginePower: rec.enginePower,
+                  gearbox: rec.gearbox,
+                  modelParam: rec.modelParam,
+                  t: Date.now(),
+                }
+              : { esec: true, t: Date.now() };
+          citite++;
+        } catch (_) {
+          specCache[id] = { esec: true, t: Date.now() };
+          break; // eroare de rețea: ne oprim, reluăm la scanarea următoare
+        }
+        await new Promise((r) => setTimeout(r, SPEC_PAUZA_MS));
+      }
+    } finally {
+      specBusy = false;
+      specCacheSave();
+      // redesenăm o singură dată la final, nu după fiecare anunț
+      if (citite) scan();
+    }
+  }
+
+  function cereSpecPentru(items) {
+    if (!settings.citesteAnunturi) return;
+    specCacheLoad(() => {
+      const noi = [];
+      for (const it of items) {
+        if (it.specsReale || !it.link || it.notACar) continue;
+        const id = olxIdFromUrl(it.link);
+        if (!id || specDinCache(id)) continue;
+        /* Îl marcăm ca cerut ÎN CLIPA în care intră în coadă, nu când
+           începem să-l citim. Între cele două momente pot trece secunde,
+           iar o scanare pornită între timp îl găsea necunoscut și îl
+           cerea a doua oară. Marcajul se șterge când vine răspunsul. */
+        specCache[id] = { cerut: true, t: Date.now() };
+        noi.push({ id, url: it.link });
+      }
+      if (!noi.length) return;
+      specQueue = specQueue.concat(noi).slice(0, 60);
+      ruleazaCoadaSpec();
+    });
+  }
+
+  /* O singură bandă, jos pe card, cu ce se strică la motorul din anunț.
+
+     Până acum nu era deloc. Fusese scoasă fiindcă pe card se adunaseră
+     procentul, scorul, "preț suspect", prețul pe an și eticheta de
+     vânzător - iar toate împreună acopereau poza.
+
+     Dar s-a scos fix ce trebuia păstrat. Ce se strică la motor e
+     singurul lucru din extensie pe care nu-l are nimeni altcineva;
+     procentul de sub piață îl poate calcula oricine. Așa că am tăiat
+     zgomotul din jur și am lăsat locul liber pentru el.
+
+     Banda stă JOS, pe toată lățimea, nu ca autocolant peste poză. Ia o
+     singură problemă - cea mai gravă - fiindcă un card nu e un raport.
+     Restul rămâne în panou. */
+  function addEngineLine(card, raport, perText) {
+    const prob = raport && raport.probleme && raport.probleme[0];
+    if (!prob && !perText) return;
+
+    const strip = document.createElement("div");
+    strip.className = "olxmf-engline";
+
+    if (prob) {
+      const g =
+        prob.gravitate === "mare" ? "hi" : prob.gravitate === "medie" ? "mid" : "lo";
+      strip.classList.add("olxmf-engline-" + g);
+      const c = prob.cost_lei;
+      const cost =
+        Array.isArray(c) && c[1] ? " · " + lei(c[0]) + "-" + lei(c[1]) + " lei" : "";
+      const txt = document.createElement("span");
+      txt.className = "olxmf-engline-txt";
+      txt.textContent = "🔧 " + prob.ce + cost;
+      txt.title = prob.ce + cost + (prob.nota ? "\n\n" + prob.nota : "");
+      strip.appendChild(txt);
+    }
+    if (perText) {
+      const per = document.createElement("span");
+      per.className = "olxmf-engline-per olxmf-mono";
+      per.textContent = perText;
+      strip.appendChild(per);
+    }
+    card.appendChild(strip);
+  }
+
   /* ================= Scanare principală ================= */
 
   function scan() {
@@ -1229,6 +1801,10 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
     if (!items.length) return updateStats({ total: cardCount, allHidden: true, hidden: hidden + parts });
 
     dominantCurrency = eur >= lei ? "eur" : "lei";
+
+    /* Cerem motorizarea pentru anunțurile la care lista n-a dat-o. Se
+       întâmplă în fundal; când vin datele, se redesenează singur. */
+    cereSpecPentru(items);
 
     const base = baseSearchUrl();
     const extraPool = extraPoolIsFresh(base) ? extraPoolCache.pool : [];
@@ -1267,7 +1843,10 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       } else if (settings.mode === "filter") {
         card.classList.add("olxmf-hidden");
         continue; // ascuns => nu mai adăugăm restul
-      } else if (item.deltaPct > 5) {
+      } else if (item.deltaPct > 15) {
+        /* Era de la 5%. La pragul ăla primeau badge aproape toate
+           anunțurile care nu erau chilipir, deci nu mai spunea nimic -
+           doar umplea cardurile. Peste 15% chiar e o abatere. */
         addBadge(card, `+${item.deltaPct}%`, "olxmf-badge olxmf-badge-over olxmf-mono");
       }
 
@@ -1277,14 +1856,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
         addBadge(card, "⚠ preț suspect", "olxmf-badge olxmf-badge-warn");
       }
 
-      // --- #1: scor de deal (în stiva din stânga-sus, ca să nu acopere prețul) ---
-      const scoreCls =
-        item.score >= 8 ? "olxmf-score-hi" : item.score >= 5 ? "olxmf-score-mid" : "olxmf-score-lo";
-      const sb = document.createElement("div");
-      sb.className = "olxmf-score olxmf-mono " + scoreCls;
-      sb.textContent = item.score + "/10";
-      sb.title = "Scor deal (preț + km + an)";
-      badgeBox(card).appendChild(sb);
+      /* Scorul, DOAR la capete. Înainte apărea pe absolut fiecare card,
+         iar o etichetă pe care o are tot nu mai separă nimic - doar ocupa
+         locul de care avea nevoie banda cu motorul. Acum iese din tipar
+         doar ce chiar iese din tipar: 8 în sus sau 2 în jos. */
+      if (item.score >= 8 || item.score <= 2) {
+        const sb = document.createElement("div");
+        sb.className =
+          "olxmf-score olxmf-mono " + (item.score >= 8 ? "olxmf-score-hi" : "olxmf-score-lo");
+        sb.textContent = item.score + "/10";
+        sb.title = "Scor deal (preț + km + an)";
+        badgeBox(card).appendChild(sb);
+      }
 
       // Ce se strică la motorul ăsta nu mai stă pe card: pe un card sunt
       // deja procentul, "preț suspect", scorul și eticheta OLX, iar un text
@@ -1294,20 +1877,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       if (item.raport && item.raport.probleme.length) engineWarnings++;
 
       // --- #2: preț pe an de vechime / pe 1000 km ---
+      /* Pe bandă încape o singură cifră, nu două. Prețul pe an spune mai
+         mult decât cel pe 1000 km, fiindcă vechimea se vede mai greu
+         decât kilometrajul. Cel pe 1000 km rămâne în panou. */
       const perParts = [];
       if (item.year) {
         const age = Math.max(1, NOW_YEAR - item.year);
         perParts.push(`${fromLei(Math.round(item.price / age))}/an`);
       }
-      if (item.km) {
-        perParts.push(`${fromLei(Math.round(item.price / (item.km / 1000)))}/1000km`);
-      }
-      if (perParts.length) {
-        const info = document.createElement("div");
-        info.className = "olxmf-perunit olxmf-mono";
-        info.textContent = perParts.join(" · ");
-        card.appendChild(info);
-      }
+      // Prețul pe an stătea ca autocolant peste poză, se tăia la
+      // marginea ei și se bătea cap în cap cu restul. Acum merge în
+      // aceeași bandă cu motorul, la dreapta.
+      addEngineLine(card, item.raport, perParts.join(" · "));
 
       if (settings.sellerBadge && item.seller) addSellerBadge(card, item.seller);
       addFavButton(card, item);
@@ -1345,6 +1926,33 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       // legitim un pool gol, iar mesajul ar rămâne pe ecran la nesfârșit.
       extraPagesLoading: settings.extraPages > 0 && !extraPoolIsFresh(base),
       prices: items.map((i) => ({ price: i.price, deal: i.isDeal })),
+      /* Chilipirurile, ca listă în panou. Pe pagină ele sunt împrăștiate
+         printre zeci de anunțuri; aici stau una sub alta, cu riscul
+         motorului sub fiecare - adică exact ce trebuie ca să alegi între
+         ele fără să dai scroll înapoi. */
+      gasite: items
+        .filter((i) => i.isDeal)
+        .sort((a, b) => a.price / a.fair - b.price / b.fair)
+        .slice(0, 4)
+        .map((i) => {
+          const pb = i.raport && i.raport.probleme && i.raport.probleme[0];
+          return {
+            title: i.title || "(fără titlu)",
+            link: i.link,
+            price: fromLei(i.price),
+            delta: i.deltaPct + "%",
+            /* NU folosi lei() aici: în scan() există deja o variabilă
+               numită "lei" - câte anunțuri sunt în lei, din collectItems -
+               care umbrește funcția cu același nume. Apelul dădea
+               "lei is not a function" și lăsa tot blocul de statistici gol,
+               fără nicio eroare vizibilă în panou. */
+            meta: [i.year, i.km ? Number(i.km).toLocaleString("ro-RO") + " km" : null]
+              .filter(Boolean)
+              .join(" · "),
+            nota: pb ? pb.ce : null,
+            grav: pb ? pb.gravitate : null,
+          };
+        }),
     });
 
     // Dacă nu avem încă (sau nu mai e proaspăt) eșantionul extins pentru
@@ -1777,6 +2385,18 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
             <span class="olxmf-val" id="olxmf-thval">${settings.threshold}%</span>
           </div>
           <input type="range" id="olxmf-threshold" min="5" max="40" step="1" value="${settings.threshold}">
+          <!-- Praguri gata puse: cine nu stie ce inseamna 16% alege dintr-o
+               lista, nu trage de un potentiometru pana nimereste. -->
+          <div class="olxmf-presets">
+            ${[10, 15, 25, 35]
+              .map(
+                (v) =>
+                  `<button type="button" class="olxmf-preset${
+                    settings.threshold === v ? " olxmf-active" : ""
+                  }" data-prag="${v}">−${v}%</button>`
+              )
+              .join("")}
+          </div>
         </div>
 
         <div class="olxmf-modes">
@@ -1857,6 +2477,25 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
       panel.querySelector("#olxmf-thval").textContent = settings.threshold + "%";
     });
     thumb.addEventListener("change", () => save(scan));
+
+    /* Butoanele de prag. Potențiometrul rămâne, pentru cine vrea exact;
+       butoanele sunt pentru cine nu știe ce înseamnă 16% și vrea doar
+       "mai strict" sau "mai larg". */
+    const sincronPraguri = () => {
+      panel.querySelectorAll(".olxmf-preset").forEach((b) => {
+        b.classList.toggle("olxmf-active", parseInt(b.dataset.prag, 10) === settings.threshold);
+      });
+      thumb.value = settings.threshold;
+      panel.querySelector("#olxmf-thval").textContent = settings.threshold + "%";
+    };
+    panel.querySelectorAll(".olxmf-preset").forEach((b) => {
+      b.addEventListener("click", () => {
+        settings.threshold = parseInt(b.dataset.prag, 10);
+        sincronPraguri();
+        save(scan);
+      });
+    });
+    thumb.addEventListener("input", sincronPraguri);
 
     panel.querySelector("#olxmf-rate").addEventListener("change", (e) => {
       const v = parseFloat(e.target.value);
@@ -1997,7 +2636,41 @@ ${rep.rechemari.length ? `<h2>Rechemări de verificat cu VIN-ul</h2><ul>${rep.re
         <span>Cu date complete <b>${s.withData}</b></span>
       </div>
       ${tags ? `<div class="olxmf-tags">${tags}</div>` : ""}
-    ` + histogramHTML(s.prices);
+    ` + histogramHTML(s.prices) + gasiteHTML(s.gasite);
+  }
+
+  /* Lista de chilipiruri din panou. Fiecare rând spune trei lucruri:
+     ce e, cât costă față de piață, și ce se strică la el. Fără al treilea,
+     e doar încă o listă de prețuri. */
+  function gasiteHTML(gasite) {
+    if (!gasite || !gasite.length) return "";
+    const randuri = gasite
+      .map((g) => {
+        const clsDot =
+          g.grav === "mare" ? "hi" : g.grav === "medie" ? "mid" : "lo";
+        const nota = g.nota
+          ? `<div class="olxmf-gasit-nota">
+               <span class="olxmf-eng-dot olxmf-eng-dot-${clsDot}"></span>
+               <span>${esc(g.nota)}</span>
+             </div>`
+          : "";
+        return `<a class="olxmf-gasit" href="${esc(g.link || "#")}" target="_blank" rel="noopener">
+          <div class="olxmf-gasit-sus">
+            <span class="olxmf-gasit-titlu">${esc(g.title)}</span>
+            <span class="olxmf-gasit-pret olxmf-mono">${esc(g.price)}</span>
+          </div>
+          <div class="olxmf-gasit-mij">
+            <span class="olxmf-gasit-delta olxmf-mono">${esc(g.delta)}</span>
+            <span class="olxmf-gasit-meta">${esc(g.meta)}</span>
+          </div>
+          ${nota}
+        </a>`;
+      })
+      .join("");
+    return `<div class="olxmf-gasite-wrap">
+      <div class="olxmf-hist-title">Găsite pe pagina asta</div>
+      ${randuri}
+    </div>`;
   }
 
   /* ================= Drag ================= */

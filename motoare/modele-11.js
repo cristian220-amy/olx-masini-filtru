@@ -227,10 +227,14 @@ olxmfRegisterModel({
       faza: "La mașină",
       ce: "DACĂ e pe benzină: scoate bușonul de ulei, nu joja",
       cum:
-        "Generația asta pe benzină n-are jojă deloc. Uită-te pe dedesubtul " +
-        "bușonului: o depunere ca o cremă maro-deschisă înseamnă antigel " +
-        "amestecat cu ulei, de obicei de la carcasa filtrului de ulei " +
-        "crăpată. Aia oprește discuția.",
+        "Generația asta n-are jojă deloc - nivelul se citește electronic, " +
+        "din iDrive: Car (Mașină) > Vehicle status (Stare vehicul) > " +
+        "Engine oil level. Merită cerut, fiindcă un nivel scăzut pe o " +
+        "mașină recentă înseamnă consum de ulei, nu neglijență. " +
+        "Apoi scoate bușonul de ulei și uită-te pe dedesubtul lui: o " +
+        "depunere ca o cremă maro-deschisă înseamnă antigel amestecat cu " +
+        "ulei, de obicei de la carcasa filtrului de ulei crăpată. Aia " +
+        "oprește discuția.",
     },
     {
       faza: "La mașină",

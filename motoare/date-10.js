@@ -217,10 +217,12 @@ olxmfRegisterEngine({
         "ce cod are turbina? cele care se termină în 702N sunt seria veche",
       ],
       nota:
-        "Asta e o verificare rară, fiindcă e concretă: codul turbinei care " +
-        "se termină în 702N e seria problematică, iar 722 sau mai nou e " +
-        "varianta revizuită. Exemplarele de după 2016 au deja versiunea " +
-        "bună. Se citește direct de pe turbină.",
+        "Asta e o verificare rară, fiindcă e concretă: codul complet al " +
+        "seriei problematice e 06K 145 702N, iar 722 sau mai nou e " +
+        "varianta revizuită. Cedările sunt concentrate pe exemplarele " +
+        "din 2015-2016; cele de după au deja versiunea bună. " +
+        "(verificat pe surse independente, septembrie 2026) " +
+        "Se citește direct de pe turbină.",
     },
     {
       ce: "actuatorul de wastegate capătă joc și zornăie",

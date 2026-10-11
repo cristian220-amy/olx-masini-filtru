@@ -55,7 +55,22 @@ function olxmfNormFuel(s) {
   // e tot cel pe benzină. Un Duster ECO-G are exact motorul H4Dt de pe
   // varianta pe benzină, plus instalația. Deci îl normalizăm la "benzina"
   // și ținem GPL-ul separat, în olxmfIsGpl.
-  if (/benzin|petrol|gasolin|gpl|lpg|eco-?g/.test(t)) return "benzina";
+  // "Hibrid" la OLX inseamna aproape intotdeauna hibrid pe benzina - blocul
+  // e tot unul pe benzina, cu un motor electric langa. Fara randul asta,
+  // orice hibrid ramanea fara combustibil, deci fara niciun motor.
+  if (/benzin|petrol|gasolin|gpl|lpg|eco-?g|hibrid|hybrid/.test(t)) return "benzina";
+  return null;
+}
+
+/* Cutia vine din doua locuri cu formate diferite: din titlu ("DSG", "automat")
+   sau din dropdown-ul OLX ("Automată", "Manuală"). Potrivirea se face pe
+   valori scurte, deci le aducem pe amandoua la aceeasi forma. Fara asta,
+   un anunt cu "Automată" de la OLX nu se potrivea cu nicio cutie. */
+function olxmfNormCutie(s) {
+  const t = String(s || "").toLowerCase();
+  if (/dsg|s[- ]?tronic|dct|dublu ?ambreiaj|powershift/.test(t)) return "dsg";
+  if (/automat/.test(t)) return "automata";
+  if (/manual/.test(t)) return "manuala";
   return null;
 }
 
@@ -159,7 +174,7 @@ function getEngineInfo(car) {
     // Cutia: la fel ca motorul, dacă o cere și n-o știm, nu presupunem.
     // O avertizare despre DSG pe o mașină cu manuală e pur și simplu greșită.
     if (m.cutie) {
-      if (car.cutie !== m.cutie) continue;
+      if (olxmfNormCutie(car.cutie) !== m.cutie) continue;
       known += 2;
     }
     if (fuel) known += 1;
@@ -230,6 +245,12 @@ function getCarReport(car) {
     rechemari: model ? model.rechemari || [] : [],
     rezumat: model ? model.rezumat || null : null,
     intretinere: model ? model.intretinere || null : null,
+    /* De unde știm motorizarea contează la fel de mult ca ce știm.
+       "olx" = din parametrii anunțului, aleși de vânzător din dropdown.
+       "titlu" = citită din cum a scris el titlul, deci o deducție.
+       Omul are dreptul să vadă diferența, fiindcă în al doilea caz putem
+       nimeri motorul greșit fără să greșim nimic altceva. */
+    sursaSpec: car && car.sursaSpec === "olx" ? "olx" : "titlu",
     // "verificat" doar dacă TOT ce am folosit a fost verificat de un om
     verificat:
       motoare.concat(modele).length > 0 &&
@@ -340,6 +361,11 @@ function olxmfEngineFromTitle(title) {
   // forma veche, "X5 3.0d", care scrie capacitatea în litri.
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?d\b/i.test(t)) fuel = "diesel";
   if (!fuel && /\b[0-6][.,][0-9]\s?d\b/i.test(t)) fuel = "diesel";
+  // Perechea ei la benzina: "X5 3.0i", "Z4 2.5i", "X5 4.4i". BMW scria asa
+  // pe masinile vechi, cu litrii in loc de trei cifre. Regula de mai jos
+  // cere TREI cifre, deci forma asta nu intra pe ea si masinile ramaneau
+  // fara combustibil - adica fara niciun motor.
+  if (!fuel && /\b[0-6][.,][0-9]\s?i\b/i.test(t)) fuel = "benzina";
   if (!fuel && /\b[sx]\s?drive\s?\d{2}\s?i\b/i.test(t)) fuel = "benzina";
   // "M50i", "M60i" - siglele de V8 ale modelelor mari. Tot două cifre.
   if (!fuel && /\bm\d{2}\s?i\b/i.test(t)) fuel = "benzina";
